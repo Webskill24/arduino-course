@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 6 · Звук і п’єзобузер — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 6 з 20</p>
+    <h1>Звук і п’єзобузер</h1>
+    <p class="lead">Проєкт уроку: <b>піаніно на кнопках</b>. Чотири кнопки — чотири ноти: до, ре, мі, фа. Натискаєш кнопку — звучить нота, поки тримаєш. Після запуску плата сама вітається: до-ре-мі-фа.</p>
+    <div class="tags"><span>звук і частота</span><span>п’єзобузер</span><span>контакт … грати ноту</span><span>ноти C4–F4</span><span>чотири кнопки</span><span>масиви в коді</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Регулятор кольору: три ручки, аналогові входи і «вивести значення».</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Кнопки з резистором 10 кОм, «читати цифровий порт = 0», «якщо … тоді», власні блоки.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата співає: бузер, ноти і перший музичний інструмент.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Кнопки підключаємо як у <a href="../topic-02/">темі 2</a>, тільки тепер їх чотири — по одній на ноту.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зрозуміємо звук</h3><p class="muted">Що таке частота і чому одна нота вища за іншу.</p></div>
+    <div class="card"><div class="num">2</div><h3>Підключимо бузер і кнопки</h3><p class="muted">П’єзобузер на пін 8, чотири кнопки на піни 2, 3, 4, 5.</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимося грати ноти</h3><p class="muted">Блок «контакт 8 грати ноту C4» і назви нот латиницею.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зіграємо мелодію</h3><p class="muted">Натискаєш кнопку — звучить нота. Поки тримаєш — звучить.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Звук — це коливання</h2>
+  <div class="grid3">
+    <div class="card"><h3>Щось швидко тремтить</h3><p class="muted">Струна, мембрана колонки чи пластинка бузера штовхає повітря — і ми чуємо звук.</p></div>
+    <div class="card"><h3>Частота — у герцах (Гц)</h3><p class="muted">Скільки коливань за секунду. 440 Гц — це 440 поштовхів щосекунди.</p></div>
+    <div class="card accent"><h3>Більше Гц — вищий звук</h3><p class="muted">Людина чує приблизно від 20 до 20 000 Гц.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Низька нота до — 262 Гц, висока до — 523 Гц.</b> Удвічі більше коливань — та сама нота, але на октаву вище.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>П’єзобузер: маленький динамік</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/buzzer.png" alt="Чорний круглий бузер діаметром 12 мм зі знаком «+» на корпусі і двома ніжками" width="475" height="475" style="max-height:340px;width:auto;margin:0 auto">
+      <figcaption>Фото: jdx, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Як працює</h3><p class="muted">Усередині — пластинка з п’єзокристалом. Подаємо напругу то вмикаючи, то вимикаючи — пластинка тремтить і пищить.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Дві ніжки</h3><p class="muted">Довша «+» (часто є знак «+» на корпусі) — до піна 8. Коротша «−» — до GND.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Пасивний — для мелодій</h3><p class="muted">Грає ту частоту, яку задає програма. Знизу видно зелену плату, наклейки немає.</p></div>
+      <div class="card"><h3>Активний — лише писк</h3><p class="muted">Має свій генератор і пищить однією нотою. Часто з білою наклейкою зверху.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Блок «грати ноту»</h2>
+  <p><span class="blk-label" style="background:#4A90E2">контакт (8) грати ноту [C4 ▾] (0.25) долей</span> — блок із категорії піни. У коді Arduino він стає <code>tone()</code> і паузою.</p>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>контакт 8</h3><p class="muted">На якому піні стоїть бузер. У нас — пін 8.</p></div>
+    <div class="card"><h3>нота C4</h3><p class="muted">Вибираємо зі списку. C4 — це до першої октави, 262 Гц.</p></div>
+    <div class="card"><h3>0.25 долей</h3><p class="muted">Скільки звучить нота. У mBlock для Arduino одна доля — 1 секунда, тож 0.25 — це чверть секунди.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Блок чекає, поки нота дозвучить</h3><p class="muted">Наступний блок почнеться лише після ноти. Тому мелодію можна складати просто блоками один під одним.</p></div>
+    <div class="card"><h3>Один звук за раз</h3><p class="muted">Arduino Uno грає лише одну ноту одночасно — акорд не вийде.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Ноти — це просто числа</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Нота</th><th>до</th><th>ре</th><th>мі</th><th>фа</th><th>соль</th><th>ля</th><th>сі</th><th>до</th></tr>
+    <tr><td>У списку mBlock</td><td><b>C4</b></td><td><b>D4</b></td><td><b>E4</b></td><td><b>F4</b></td><td>G4</td><td>A4</td><td>B4</td><td>C5</td></tr>
+    <tr><td>Частота, Гц</td><td>262</td><td>294</td><td>330</td><td>349</td><td>392</td><td>440</td><td>494</td><td>523</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Наше піаніно</h3><p class="muted">Чотири кнопки — перші чотири ноти: C4, D4, E4, F4.</p></div>
+    <div class="card"><h3>Ля = 440</h3><p class="muted">За цією нотою (A4) настроюють гітари й оркестри.</p></div>
+    <div class="card"><h3>Цифра — октава</h3><p class="muted">C4 → C5: та сама до, але вдвічі вища (262 → 523 Гц).</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>П’єзобузер пасивний</td><td>Нова деталь: «−» і «+» ніжки</td></tr>
+    <tr><td>4</td><td>Тактові кнопки 6×6 мм</td><td>Як у темі 2 — через канавку</td></tr>
+    <tr><td>4</td><td>Резистори 10 кОм</td><td>Коричневий · чорний · помаранчевий — по одному на кнопку, «притягують» вхід до 5V</td></tr>
+    <tr><td>12</td><td>Дроти «тато–тато»</td><td>6 чорних (мінус), 1 червоний (5V) і 5 кольорових (до пінів)</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Пасивний чи активний?</b> Нам потрібен пасивний: активний уміє лише один писк.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: п’єзобузер у стовпчиках 1 і 6, чотири кнопки через канавку, чотири резистори 10 кОм від рейки «+» до стовпчиків 9, 15, 21, 27, дроти до пінів 8, 2, 3, 4, 5, 5V і GND" width="1171" height="1182">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Рейка «−»</h3><p class="muted">Чорний дріт: GND біля піна 13 → верхня рейка «−». З неї чорні дроти до лівих ніжок кнопок.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Кнопки → піни 2, 3, 4, 5</h3><p class="muted">Синій → 2 (до), жовтий → 3 (ре), фіолетовий → 4 (мі), зелений → 5 (фа).</p></div>
+      <div class="card" style="border-left:8px solid #E8A317;margin-bottom:10px"><h3>Чотири резистори 10 кОм і 5V</h3><p class="muted">З рейки «+» у стовпчики кнопок. Червоний дріт: 5V Arduino → верхня рейка «+».</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Бузер</h3><p class="muted">«+» — червоним до піна 8. «−» — чорним до GND біля 5V.</p></div>
+      <div class="card note"><h3>Бузер великий лише на схемі</h3><p>У Tinkercad він закриває частину першої кнопки. Справжній — менший і поміщається поруч.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Чорний дріт: GND біля піна 13 → верхня рейка «−».</li>
+    <li>Чотири кнопки через канавку: стовпчики 7–9, 13–15, 19–21, 25–27.</li>
+    <li>Чорні дроти з рейки «−» у ряд g: стовпчики 7, 13, 19, 25.</li>
+    <li>Кольорові дроти з ряду a: 9 → пін 2, 15 → 3, 21 → 4, 27 → 5.</li>
+    <li>Резистори 10 кОм: одна ніжка в рейку «+», друга — в i9, i15, i21, i27. Червоний дріт: 5V Arduino → верхня рейка «+».</li>
+    <li>Бузер: «+» у стовпчик 1, «−» у стовпчик 6. Червоний дріт: стовпчик 1 → пін 8.</li>
+    <li>Чорний дріт: стовпчик 6 → GND біля 5V. Перевір «+» бузера — і лише тоді USB.</li>
+  </ol>
+  <div class="card" style="margin-top:12px"><p class="muted"><b>Навіщо резистори?</b> Як у темі 2: блок «читати цифровий порт» робить звичайний вхід без внутрішнього резистора. Без резисторів 10 кОм піни «висять» і бузер пищить сам. З резисторами відпущена кнопка дає 1, натиснута — 0.</p></div>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить піаніно</h2>
+  <ol class="steps">
+    <li><b>Привітання:</b> один раз після запуску грає до-ре-мі-фа.</li>
+    <li><b>Яка кнопка натиснута?</b> Чотири «якщо» по черзі питають піни 2, 3, 4, 5.</li>
+    <li><b>Знайшли — граємо:</b> нота цієї кнопки звучить 0,1 секунди.</li>
+    <li><b>Знову і знову:</b> поки тримаєш кнопку, нота повторюється без пауз і звучить суцільно. Відпустив — тиша.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 3</p>
+  <h2>Тест: перший звук</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; контакт 8 грати ноту A4 1 долей" width="537" height="163"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Пін 8, нота A4, 1 доля</h3><p class="muted">Ля, 440 Гц, одна секунда — і тиша.</p></div>
+    <div class="card"><h3>Без «завжди»</h3><p class="muted">Звук пролунає один раз — після завантаження або кнопки RESET.</p></div>
+    <div class="card note"><h3>Поекспериментуй</h3><p>Спробуй C4, A5, C7. Яка нота найприємніша?</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 3</p>
+  <h2>Блок «привітання»: до-ре-мі-фа</h2>
+  <p>У <b>Мої блоки</b> створи блок «привітання» без входів.</p>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-greet.png" alt="Визначити привітання: контакт 8 грати ноту C4 0.15 долей; чекати 0.05 сек; так само D4, E4, F4, після кожної чекати 0.05 сек" width="554" height="588"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>0.15 + 0.05</h3><p class="muted">Нота звучить 0,15 секунди, потім 0,05 секунди тиші — і наступна. Без паузи ноти злилися б.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>C4, D4, E4, F4</h3><p class="muted">Ті самі ноти, що на кнопках, у тому самому порядку.</p></div>
+      <div class="card note"><h3>Перевірка без кнопок</h3><p>Почув до-ре-мі-фа одразу після запуску — бузер підключено правильно.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 3</p>
+  <h2>Головна програма: чотири клавіші</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; привітання; завжди: якщо читати цифровий порт 2 = 0 тоді контакт 8 грати ноту C4 0.1 долей; так само порт 3 і D4, порт 4 і E4, порт 5 і F4" width="655" height="903"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Натиснуто = 0</h3><p class="muted">Через резистор 10 кОм відпущена кнопка дає 1, натиснута — 0. Тому в кожному «якщо» стоїть <span class="blk-label" style="background:#59C059">читати цифровий порт 2 = 0</span>.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Кнопка → нота</h3><p class="muted">Пін 2 — C4 (до), 3 — D4 (ре), 4 — E4 (мі), 5 — F4 (фа). Зліва направо, як на справжньому піаніно.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Чому 0.1 долі?</h3><p class="muted">Коротка нота повторюється, поки тримаєш кнопку, тому звучить суцільно. А після відпускання тиша настає за 0,1 секунди.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Дві кнопки разом?</h3><p class="muted">Блоки по черзі грають обидві ноти — вийде трель.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> після запуску звучить привітання, без натискань — тиша. Кожна з чотирьох кнопок звучить, поки її тримаєш, і замовкає, коли відпускаєш.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Те саме піаніно кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут з’являються <b>масиви</b> — списки під одним ім’ям. <code>BUTTONS[]</code> зберігає піни кнопок, а <code>NOTES[]</code> — частоти в тому самому порядку. Цикл <code>for</code> перебирає номери від 0 до 3: кнопка <code>BUTTONS[i]</code> грає ноту <code>NOTES[i]</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">pianino.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Піаніно на кнопках · Тема 6</span>
+<span class="k">const int</span> BUZZER_PIN = <span class="n">8</span>;
+<span class="k">const int</span> BUTTONS[] = {<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>};
+<span class="k">const int</span> NOTES[] = {<span class="n">262</span>, <span class="n">294</span>, <span class="n">330</span>, <span class="n">349</span>}; <span class="m">// до, ре, мі, фа</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(BUZZER_PIN, <span class="n">OUTPUT</span>);
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++) {
+    <span class="f">pinMode</span>(BUTTONS[i], <span class="n">INPUT_PULLUP</span>);
+  }
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++) { <span class="m">// привітання</span>
+    <span class="f">tone</span>(BUZZER_PIN, NOTES[i], <span class="n">150</span>);
+    <span class="f">delay</span>(<span class="n">200</span>);
+  }
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> note = <span class="n">0</span>; <span class="m">// 0 — тиша</span>
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">4</span>; i++) {
+    <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTONS[i]) == <span class="n">LOW</span>) {
+      note = NOTES[i];
+    }
+  }
+  <span class="k">if</span> (note &gt; <span class="n">0</span>) {
+    <span class="f">tone</span>(BUZZER_PIN, note);
+  } <span class="k">else</span> {
+    <span class="f">noTone</span>(BUZZER_PIN);
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Рахуємо з нуля</h3><p class="muted">Перший елемент — <code>NOTES[0]</code> = 262, останній — <code>NOTES[3]</code> = 349. Елемента [4] у масиві немає.</p></div>
+    <div class="card"><h3>tone() без тривалості</h3><p class="muted"><code>tone(BUZZER_PIN, note)</code> звучить, доки <code>noTone()</code> не вимкне звук. Тому нота лунає рівно стільки, скільки тримаєш кнопку.</p></div>
+    <div class="card"><h3>Дві кнопки разом</h3><p class="muted">У коді грає та, що правіша: <code>for</code> перевіряє всі, і остання знайдена перезаписує <code>note</code>.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Рядок <code>pinMode(BUTTONS[i], INPUT_PULLUP)</code> вмикає резистор усередині Arduino, тому з цим кодом зовнішні резистори 10 кОм не обов’язкові (але й не заважають).</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Граємо мелодію</h2>
+  <div class="grid2">
+    <div>
+      <h3>Перевірка</h3>
+      <ol class="steps">
+        <li>Після завантаження — до-ре-мі-фа.</li>
+        <li>Тримай першу кнопку — звучить до.</li>
+        <li>Відпусти — тиша.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Увімкни звук на комп’ютері.</li>
+        <li>«Start Simulation», затисни кнопку мишкою і тримай.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Зіграй початок «Братика Якова»</h3>
+    <p style="font-size:1.6em;font-weight:700;letter-spacing:.08em;margin:8px 0">1 2 3 1 · 1 2 3 1 · 3 4</p>
+    <p class="muted">Цифри — номери кнопок зліва направо: 1 = до, 2 = ре, 3 = мі, 4 = фа. Склади свою мелодію і запиши її цифрами для сусіда по парті.</p>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Тиша навіть при старті</td><td>Бузер не на піні 8 або без «−»</td><td>«+» бузера → пін 8, «−» → GND</td></tr>
+    <tr><td>Лише «клац», а не нота</td><td>Активний бузер замість пасивного</td><td>Візьми пасивний (без наклейки, видно плату знизу)</td></tr>
+    <tr><td>Звучить весь час без кнопок</td><td>Вхід «висить»: немає резистора 10 кОм або дроту 5V</td><td>Резистори з рейки «+» у стовпчики кнопок, червоний дріт 5V → «+»</td></tr>
+    <tr><td>Кнопка нічого не робить</td><td>Дроти на ніжках однієї пари</td><td>Кнопка через канавку, дроти на ніжки навхрест</td></tr>
+    <tr><td>Ноти переплутані</td><td>Кнопки на інших пінах</td><td>Зліва направо: 2, 3, 4, 5</td></tr>
+    <tr><td>Нота звучить без натискання і не вимикається</td><td>У «якщо» стоїть 1 замість 0</td><td>Натиснуто = 0: «читати цифровий порт 2 = 0»</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ піаніно</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Інші ноти</h3><p class="muted">Заміни до-ре-мі-фа на соль-ля-сі-до: G4, A4, B4, C5.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Привітання навпаки</h3><p class="muted">Після до-ре-мі-фа зіграй фа-мі-ре-до.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Світло до ноти</h3><p class="muted">Додай світлодіод на пін 9: поки звучить нота — світить.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Октава ручкою</h3><p class="muted">Додай потенціометр з теми 5 на A0: повернув ручку — грають ноти на октаву вище (C5–F5).</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Музична шкатулка</h3><p>Власний блок «Братик Яків»: плата сама грає мелодію за натиском однієї кнопки.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для мелодії зручно: «грати ноту» на 0.25 долі, потім «чекати 0.05 сек». Довга нота — 0.5 долі.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Частота</h3><p class="muted">більше Гц — вищий звук</p></div>
+    <div class="card"><h3>П’єзобузер</h3><p class="muted">пасивний грає будь-яку ноту</p></div>
+    <div class="card"><h3>грати ноту</h3><p class="muted">нота і тривалість у долях (tone)</p></div>
+    <div class="card"><h3>Ноти</h3><p class="muted">до C4 262, ре D4 294, мі E4 330, фа F4 349</p></div>
+    <div class="card"><h3>Чотири «якщо»</h3><p class="muted">кожна кнопка — своя нота</p></div>
+    <div class="card"><h3>Масив у коді</h3><p class="muted">список під одним ім’ям, номери з нуля</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 7 · Датчик освітлення</h3>
+    <p>Автоматичний нічник: темніє в кімнаті — світло вмикається само. Збережи проєкт піаніно — блок «привітання» ще знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-05/">← Тема 5</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 6. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
