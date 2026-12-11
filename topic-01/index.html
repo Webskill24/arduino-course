@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 1 · Знайомство з Arduino Uno — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 1 з 20</p>
+    <h1>Знайомство з Arduino Uno</h1>
+    <p class="lead">Проєкт уроку: <b>RGB-світлофор</b> на одному світлодіоді. Збираємо схему на макетній платі й програмуємо її блоками в mBlock.</p>
+    <div class="tags"><span>плата Arduino Uno</span><span>макетна плата</span><span>RGB-світлодіод</span><span>резистор 220 Ом</span><span>перші блоки mBlock</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Розберемося з платою</h3><p class="muted">Як влаштована Arduino Uno, що таке піни і навіщо резистор.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зберемо схему</h3><p class="muted">RGB-світлодіод і три резистори на макетній платі — без паяльника.</p></div>
+    <div class="card"><div class="num">3</div><h3>Складемо блоки</h3><p class="muted">Від першого блимання до повного світлофора в mBlock.</p></div>
+    <div class="card"><div class="num">4</div><h3>Запустимо й змінимо</h3><p class="muted">Завантажимо програму на плату і налаштуємо світлофор під себе.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Що таке Arduino?</h2>
+  <p>Arduino — це маленький комп’ютер на одній платі. Він виконує програму, яку складеш ти, і керує світлом, звуком та моторами.</p>
+  <div class="grid3">
+    <div class="card"><h3>Входи</h3><p class="muted">«Що відбувається?» Кнопки, датчики світла, температури, відстані.</p></div>
+    <div class="card accent"><h3>Мікроконтролер</h3><p class="muted">«Що робити?» Виконує твою програму: 16 мільйонів тактів за секунду.</p></div>
+    <div class="card"><h3>Виходи</h3><p class="muted">«Дія!» Світлодіоди, звук, мотори, екрани.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>З чого складається плата Arduino Uno</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/uno.png" alt="Плата Arduino Uno: синя плата з USB-роз’ємом ліворуч, рядами пінів угорі й унизу та великою мікросхемою" width="900" height="631">
+      <figcaption>Фото: oomlout, CC BY-SA 2.0, Wikimedia Commons</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><b>USB-роз’єм</b> — живлення від комп’ютера і завантаження програми.</li>
+      <li><b>Гніздо живлення</b> — батарея або блок 7–12 В, коли немає USB.</li>
+      <li><b>Цифрові піни 0–13</b> — вмикають і вимикають (високий / низький); знак ~ означає ШІМ.</li>
+      <li><b>Аналогові входи A0–A5</b> — читають датчики (числа 0–1023).</li>
+      <li><b>Піни живлення</b> — 5V, 3.3V і GND («мінус», земля).</li>
+      <li><b>ATmega328P</b> — мікроконтролер, «мозок» плати.</li>
+      <li><b>Кнопка RESET</b> — запускає програму з початку.</li>
+      <li><b>Світлодіод L</b> — вбудований, підключений до піна 13.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Піни: увімкнено, вимкнено і «трошки»</h2>
+  <div class="grid3">
+    <div class="card"><h3>Високий = 5 В</h3><p class="muted">Струм іде — світлодіод світиться.</p><p><span class="blk-label c-pin">встановити цифровий порт 9 виводу на високий</span></p></div>
+    <div class="card"><h3>Низький = 0 В</h3><p class="muted">Струму немає — темно.</p><p><span class="blk-label c-pin">встановити цифровий порт 9 виводу на низький</span></p></div>
+    <div class="card accent"><h3>ШІМ: від 0 до 255</h3><p class="muted">Піни 3, 5, 6, 9, 10, 11 (зі знаком ~) блимають так швидко, що око бачить «проміжну» яскравість.</p><p><span class="blk-label c-pin">встановити ШІМ 9 виводу на 128</span></p></div>
+  </div>
+  <p class="muted" style="margin-top:14px">Наш світлодіод підключимо до пінів 9, 10 і 11 — усі вони з ~, тож зможемо змішувати кольори: 64 — тьмяно, 128 — середньо, 255 — максимум.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Макетна плата: збираємо без паяльника</h2>
+  <div class="grid2">
+    <figure class="photo"><img src="img/breadboard-top.png" alt="Макетна плата зверху: ряди отворів, підписані цифрами і літерами a–j, червона і синя рейки по краях" width="700" height="466"><figcaption>Зверху: отвори для ніжок</figcaption></figure>
+    <figure class="photo"><img src="img/breadboard-inside.png" alt="Макетна плата знизу без підкладки: металеві смужки, що з’єднують отвори" width="700" height="475"><figcaption>Знизу: металеві смужки всередині</figcaption></figure>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Рейки + і −</h3><p class="muted">Довгі рядки по краях з’єднані повністю — для 5V і GND.</p></div>
+    <div class="card"><h3>Стовпчики по 5 отворів</h3><p class="muted">Отвори a–e одного номера з’єднані смужкою (так само f–j).</p></div>
+    <div class="card"><h3>Канавка посередині</h3><p class="muted">Половини a–e та f–j між собою не з’єднані.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Фото: Guhuru, CC0, Wikimedia Commons</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>RGB-світлодіод: три кольори в одному</h2>
+  <div class="grid2">
+    <div class="card"><h3>Три світлодіоди в одному корпусі</h3><p class="muted">Червоний (Red), зелений (Green) і синій (Blue). Звідси назва RGB.</p></div>
+    <div class="card"><h3>Спільний катод (−) — найдовша ніжка</h3><p class="muted">Вона одна на всі три кольори. Її підключаємо до GND.</p></div>
+    <div class="card"><h3>Кожен колір — свій пін</h3><p class="muted">Ніжки R, G і B через резистори йдуть до пінів 9, 10 і 11. Порядок ніжок: R, −, G, B.</p></div>
+    <div class="card note"><h3>Буває спільний анод (+)</h3><p>Тоді довга ніжка йде на 5V, а логіка навпаки: 0 — світить, 255 — темно. Уточни, який у тебе!</p></div>
+  </div>
+  <h3 style="margin-top:24px">Змішуємо кольори світла</h3>
+  <div class="swatches">
+    <div class="sw" style="background:#E5484D">Червоний<small>R · стоп</small></div>
+    <div class="sw" style="background:#E8A317">Жовтий<small>R + G · увага</small></div>
+    <div class="sw" style="background:#2E9E57">Зелений<small>G · іди</small></div>
+    <div class="sw" style="background:#2E6BD6">Синій<small>B</small></div>
+    <div class="sw" style="background:#1FA9B8">Блакитний<small>G + B</small></div>
+    <div class="sw" style="background:#B04AC9">Пурпурний<small>R + B</small></div>
+    <div class="sw" style="background:#F2F2F2;color:#14242B;border:1px solid var(--line)">Білий<small>R + G + B</small></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Для світлофора потрібні три кольори: червоний, жовтий і зелений. Синій прибережемо для завдань.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Навіщо резистор і чому саме 220 Ом</h2>
+  <div class="split">
+    <div>
+      <p>Світлодіод «жадібний»: без обмеження він бере забагато струму і перегорає. Резистор — це «вузька труба», яка обмежує струм.</p>
+      <div class="tablewrap"><table>
+        <tr><th>Що знаємо</th><th>Значення</th></tr>
+        <tr><td>Напруга піна</td><td>5 В</td></tr>
+        <tr><td>Світлодіод «забирає» собі</td><td>≈ 2 В</td></tr>
+        <tr><td>Безпечний струм</td><td>15 мА = 0,015 А</td></tr>
+        <tr><td><b>R = (5 − 2) / 0,015</b></td><td><b>200 Ом</b></td></tr>
+      </table></div>
+    </div>
+    <div class="card note">
+      <h3>Беремо 220 Ом</h3>
+      <p>Найближчий стандартний номінал. Трохи більше — трохи безпечніше.</p>
+      <p>Смужки: червона · червона · коричнева · золота = 22 × 10 = 220 Ом.</p>
+      <p>Резистор не має «плюса» і «мінуса» — його можна ставити будь-яким боком. А от світлодіод — тільки правильно!</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>«Мозок» проєкту і зв’язок із комп’ютером</td></tr>
+    <tr><td>1</td><td>Макетна плата</td><td>Будь-якого розміру, підійде навіть міні на 170 отворів</td></tr>
+    <tr><td>1</td><td>RGB-світлодіод</td><td>5 мм, зі спільним катодом (4 ніжки)</td></tr>
+    <tr><td>3</td><td>Резистори 220 Ом</td><td>Червоний · червоний · коричневий — по одному на колір</td></tr>
+    <tr><td>4</td><td>Дроти «тато–тато»</td><td>Бажано різних кольорів: червоний, зелений, синій, чорний</td></tr>
+    <tr><td>1</td><td>Комп’ютер з браузером</td><td>Програмуємо на сайті <a href="https://ide.mblock.cc/" target="_blank" rel="noopener">ide.mblock.cc</a></td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: RGB-світлодіод на макетній платі, три резистори і дроти до пінів 9, 10, 11 та GND плати Arduino Uno" width="1000" height="904">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Червоний дріт → пін ~9</h3><p class="muted">через резистор 220 Ом до ніжки R</p></div>
+      <div class="card" style="border-left:8px solid #2E9E57;margin-bottom:10px"><h3>Зелений дріт → пін ~10</h3><p class="muted">через резистор 220 Ом до ніжки G</p></div>
+      <div class="card" style="border-left:8px solid #2E6BD6;margin-bottom:10px"><h3>Синій дріт → пін ~11</h3><p class="muted">через резистор 220 Ом до ніжки B</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Чорний дріт → GND</h3><p class="muted">від найдовшої ніжки (−), без резистора</p></div>
+      <p class="small muted" style="margin-top:10px">Порядок ніжок світлодіода: R, −, G, B (стовпчики 13–16).</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Встав RGB-світлодіод у макетну плату: кожна ніжка — в окремий стовпчик.</li>
+    <li>Найдовшу ніжку (−) з’єднай чорним дротом із піном GND на Arduino.</li>
+    <li>Від ніжок R, G і B постав по резистору 220 Ом у вільні стовпчики.</li>
+    <li>Дроти від резисторів: R → пін 9, G → пін 10, B → пін 11.</li>
+    <li>Перевір по схемі: жодні дві ніжки не стоять в одному стовпчику.</li>
+    <li>Лише після перевірки під’єднуй USB-кабель до комп’ютера.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Знайомимося з mBlock</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/mblock-window.jpg" alt="Вікно mBlock: ліворуч пристрої з Arduino Uno, посередині категорії блоків, праворуч програма світлофора і блок «визначити колір»" width="800" height="513">
+      <figcaption>Вікно ide.mblock.cc з програмою цього уроку</figcaption>
+    </figure>
+    <ol class="steps">
+      <li>Відкрий <a href="https://ide.mblock.cc/" target="_blank" rel="noopener">ide.mblock.cc</a>.</li>
+      <li>Унизу ліворуч, на вкладці <b>Пристрої</b>, натисни <b>Додати</b>, знайди <b>Arduino Uno</b> і натисни <b>OK</b>.</li>
+      <li>Посередині з’являться категорії блоків для плати: <b>Закріпити</b> (піни), <b>Події</b>, <b>Управління</b>, <b>Мої блоки</b> та інші.</li>
+      <li>Перетягуй блоки з палітри в робочу область праворуч і склеюй їх один під одним.</li>
+    </ol>
+  </div>
+  <div class="grid4" style="margin-top:16px">
+    <div class="card"><p><span class="blk-label c-event">when Arduino Uno starts up</span></p><p class="muted">Подія: з нього починається програма, коли плата вмикається.</p></div>
+    <div class="card"><p><span class="blk-label c-control">завжди</span></p><p class="muted">Повторює блоки всередині безкінечно.</p></div>
+    <div class="card"><p><span class="blk-label c-control">чекати 1 сек</span></p><p class="muted">Пауза. Можна писати дроби: 0.5 сек.</p></div>
+    <div class="card"><p><span class="blk-label c-pin">встановити ШІМ …</span></p><p class="muted">Категорія «Закріпити»: керує пінами плати.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Перше блимання червоним</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up, завжди: встановити цифровий порт 9 виводу на високий, чекати 1 сек, встановити цифровий порт 9 виводу на низький, чекати 1 сек" width="675" height="414"></div>
+    <div>
+      <ol class="steps">
+        <li>З категорії <b>Події</b> перетягни <span class="blk-label c-event">when Arduino Uno starts up</span>.</li>
+        <li>З <b>Управління</b> — <span class="blk-label c-control">завжди</span>, приклей знизу.</li>
+        <li>З <b>Закріпити</b> — <span class="blk-label c-pin">встановити цифровий порт</span>, впиши <b>9</b>, обери <b>високий</b>.</li>
+        <li>Додай <span class="blk-label c-control">чекати 1 сек</span>, потім ще раз порт 9 — <b>низький</b> і знову чекати.</li>
+      </ol>
+      <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> червоний світиться 1 с, 1 с темно — і так безкінечно.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Свій блок «колір»</h2>
+  <p>Щоб засвітити колір, треба задати яскравість трьох пінів. Щоб не повторювати три блоки щоразу, складемо <b>власний блок</b> з трьома числами.</p>
+  <div class="split">
+    <div>
+      <ol class="steps">
+        <li>Відкрий категорію <b>Мої блоки</b> і натисни <b>Створити блок</b>.</li>
+        <li>Назви блок <b>колір</b>, тричі натисни <b>Додати блок вводу число</b> і назви поля <b>червоний</b>, <b>зелений</b>, <b>синій</b>. Натисни <b>OK</b>.</li>
+        <li>Під блоком <span class="blk-label c-my">визначити колір</span> постав три блоки <span class="blk-label c-pin">встановити ШІМ</span> з пінами 9, 10 і 11.</li>
+        <li>Перетягни овальчики <b>червоний</b>, <b>зелений</b>, <b>синій</b> із «визначити» у віконця «виводу на».</li>
+      </ol>
+    </div>
+    <figure class="photo"><img src="img/mblock-make-block.png" alt="Вікно mBlock «Створити блок» з кнопками «Додати блок вводу число», «текст», «логічний» і «Додати мітку»" width="458" height="364"><figcaption>Вікно «Створити блок» у mBlock</figcaption></figure>
+  </div>
+  <div class="blocks" style="margin-top:16px"><img src="img/blocks-define.png" alt="Блоки: визначити колір (червоний) (зелений) (синій); встановити ШІМ 9 виводу на червоний; встановити ШІМ 10 виводу на зелений; встановити ШІМ 11 виводу на синій" width="562" height="295"></div>
+  <p class="muted" style="margin-top:12px">Тепер блок <span class="blk-label c-my">колір 255 0 0</span> вмикає червоний на повну, <span class="blk-label c-my">колір 255 120 0</span> — жовтий, а <span class="blk-label c-my">колір 0 0 0</span> гасить світлодіод.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · кроки 3 і 4 з 4</p>
+  <h2>Світлофор і блимання зеленим</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="Програма світлофора: when Arduino Uno starts up, завжди: колір 255 0 0, чекати 5 сек; колір 255 120 0, чекати 2 сек; колір 0 255 0, чекати 5 сек; повторити 3: колір 0 0 0, чекати 0.5 сек, колір 0 255 0, чекати 0.5 сек; колір 255 120 0, чекати 2 сек" width="308" height="970"></div>
+    <div>
+      <h3>Крок 3 · фази світлофора</h3>
+      <p class="muted">Кожна фаза — це блок <span class="blk-label c-my">колір</span> і пауза. Після останньої фази «завжди» починає все знову.</p>
+      <div class="timeline" style="margin:12px 0 20px">
+        <div style="background:#E5484D">Червоний<small>5 с</small></div>
+        <div style="background:#E8A317">Жовтий<small>2 с</small></div>
+        <div style="background:#2E9E57">Зелений<small>5 с</small></div>
+        <div style="background:#2E9E57">Блимає ×3<small>3 с</small></div>
+        <div style="background:#E8A317">Жовтий<small>2 с</small></div>
+      </div>
+      <h3>Крок 4 · зелений блимає</h3>
+      <p class="muted">Блок <span class="blk-label c-control">повторити 3</span> виконує блоки всередині рівно 3 рази: погасити на 0.5 с, засвітити зеленим на 0.5 с.</p>
+      <div class="card note" style="margin-top:12px">
+        <p><b>Перевірено в Tinkercad:</b> червоний 5 с → жовтий 2 с → зелений 5 с → 3 блимання → жовтий 2 с. Одне коло — 17 секунд.</p>
+      </div>
+      <details class="code" style="margin-top:12px">
+        <summary>Який код Arduino mBlock складає з цих блоків</summary>
+        <p class="small muted">Його видно в mBlock, якщо натиснути помаранчеву кнопку <code>&lt;/&gt;</code> праворуч. Блок «колір» став функцією <code>_D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N</code> — так mBlock записує українські назви латиницею. Кожен <code>analogWrite</code> задає яскравість піна, а <code>_delay</code> — паузу в секундах.</p>
+<pre>// generated by mBlock5 for &lt;your product&gt;
+// codes make you happy
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;SoftwareSerial.h&gt;
+
+void _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(double _D1_87_D0_B5_D1_80_D0_B2_D0_BE_D0_BD_D0_B8_D0_B9, double _D0_B7_D0_B5_D0_BB_D0_B5_D0_BD_D0_B8_D0_B9, double _D1_81_D0_B8_D0_BD_D1_96_D0_B9){
+  analogWrite(9,_D1_87_D0_B5_D1_80_D0_B2_D0_BE_D0_BD_D0_B8_D0_B9);
+  analogWrite(10,_D0_B7_D0_B5_D0_BB_D0_B5_D0_BD_D0_B8_D0_B9);
+  analogWrite(11,_D1_81_D0_B8_D0_BD_D1_96_D0_B9);
+
+}
+
+void _delay(float seconds) {
+  long endTime = millis() + seconds * 1000;
+  while(millis() &lt; endTime) _loop();
+}
+
+void setup() {
+  pinMode(9,OUTPUT);
+  pinMode(10,OUTPUT);
+  pinMode(11,OUTPUT);
+  while(1) {
+      _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(255, 0, 0);
+      _delay(5);
+      _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(255, 120, 0);
+      _delay(2);
+      _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(0, 255, 0);
+      _delay(5);
+      for(int count2=0;count2&lt;3;count2++){
+        _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(0, 0, 0);
+        _delay(0.5);
+        _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(0, 255, 0);
+        _delay(0.5);
+      }
+      _D0_BA_D0_BE_D0_BB_D1_96_D1_80_N_N_N(255, 120, 0);
+      _delay(2);
+
+      _loop();
+  }
+
+}
+
+void _loop() {
+}
+
+void loop() {
+  _loop();
+}</pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Завантажуємо програму на плату</h2>
+  <ol class="steps">
+    <li>Для роботи з платою з сайту mBlock потрібна безкоштовна програма <b>mLink</b>. Посилання на неї — у панелі пристрою, кнопка <b>Перемкнути на mLink</b>. Встанови її один раз.</li>
+    <li>Підключи Arduino USB-кабелем.</li>
+    <li>У панелі пристрою обери з’єднання <b>Serial</b> і порт своєї плати (COM…).</li>
+    <li>У «Режимі перемикання» обери <b>Завантажити</b>.</li>
+    <li>Натисни кнопку завантаження — блимнуть світлодіоди RX і TX, і світлофор запрацює.</li>
+  </ol>
+  <div class="card note" style="margin-top:14px"><p><b>Немає плати?</b> Відкрий попередній перегляд коду (кнопка <code>&lt;/&gt;</code>), скопіюй його в Tinkercad Circuits і запусти симуляцію. Рядок <code>#include &lt;Arduino.h&gt;</code> Tinkercad не приймає — його треба видалити.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Нічого не світиться</td><td>Немає дроту до GND або світлодіод стоїть не тією ніжкою</td><td>Найдовша ніжка → GND. Перевір, що ніжки в різних стовпчиках</td></tr>
+    <tr><td>Кольори переплутані</td><td>Дроти R, G, B на інших пінах</td><td>Поміняй дроти місцями або номери пінів у блоці «визначити колір»</td></tr>
+    <tr><td>Усе «навпаки»: замість темряви — білий</td><td>Світлодіод зі спільним анодом (+)</td><td>Довга ніжка → 5V, а в «визначити колір» став 255 − червоний (блок «−» з Операторів)</td></tr>
+    <tr><td>Жовтий зеленуватий</td><td>Зелений кристал яскравіший</td><td>Зменш друге число: колір 255 80 0</td></tr>
+    <tr><td>mBlock не бачить плату</td><td>Не встановлено mLink або не обрано порт</td><td>Встанови mLink, перепідключи USB і обери порт ще раз</td></tr>
+    <tr><td>Немає блоків для пінів</td><td>Не додано пристрій Arduino Uno</td><td>Пристрої → Додати → Arduino Uno</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: зроби світлофор своїм</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свій ритм</h3><p class="muted">Зміни тривалість фаз: зелений — 7 с, жовтий — 1 с, червоний — 4 с.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Ідеальний жовтий</h3><p class="muted">Підбери друге число в «колір 255 ? 0», щоб жовтий був справді жовтим.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Нічний режим</h3><p class="muted">Як уночі на перехресті: жовтий блимає — 1 с світиться, 1 с темно.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Червоний + жовтий</h3><p class="muted">В Україні перед зеленим горять червоний і жовтий разом. Покажи це помаранчевим (255, 40, 0) на 1 с.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px">Мигалка «швидкої»</h3><p>Додай фазу, де світлодіод 5 разів швидко перемикається між синім і червоним.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Нічний режим і мигалку зроби блоком «повторити» — як блимання зеленим на кроці 4.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid4">
+    <div class="card"><h3>Плата Arduino Uno</h3><p class="muted">піни, GND, ШІМ ~</p></div>
+    <div class="card"><h3>Макетна плата</h3><p class="muted">рейки і стовпчики по 5</p></div>
+    <div class="card"><h3>RGB-світлодіод</h3><p class="muted">спільний катод, змішування</p></div>
+    <div class="card"><h3>Резистор 220 Ом</h3><p class="muted">захищає світлодіод</p></div>
+    <div class="card"><h3>Подія старту</h3><p class="muted">when Arduino Uno starts up</p></div>
+    <div class="card"><h3>завжди · чекати</h3><p class="muted">безкінечний цикл і пауза</p></div>
+    <div class="card"><h3>Цифровий порт і ШІМ</h3><p class="muted">високий/низький, яскравість 0–255</p></div>
+    <div class="card"><h3>Мої блоки · повторити</h3><p class="muted">власний блок і повтори</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 2 · Кнопки й цифрові входи</h3>
+    <p>Світлофор для пішоходів: натискаєш кнопку — і він перемикається на зелений для тебе. Збережи проєкт світлофора — він знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../">← Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 1. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+</body>
+</html>
