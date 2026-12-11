@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 3 · ШІМ і плавне світло — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 3 з 20</p>
+    <h1>ШІМ і плавне світло</h1>
+    <p class="lead">Проєкт уроку: <b>«дихаючий» нічник</b>. Світло плавно розгорається і згасає, а кнопка перемикає режими: дихає → рівне світло → вимкнено.</p>
+    <div class="tags"><span>ШІМ</span><span>піни з ~</span><span>встановити ШІМ</span><span>змінні</span><span>режими</span><span>власні блоки</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Світлофор для пішоходів: кнопка запускала цикл, машини зупинялися, пішоходи йшли.</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Вмикати порти, читати кнопку, «якщо … тоді», «повторити», власні блоки.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Світло «трошки»: будь-яка яскравість між «увімкнено» і «вимкнено».</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Знадобляться один світлодіод і кнопка з минулої теми.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зрозуміємо ШІМ</h3><p class="muted">Як цифровий пін, що вміє лише 0 і 1, дає півсвітла.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зберемо схему</h3><p class="muted">Світлодіод на піні з ~ і кнопка для перемикання режимів.</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимо світло дихати</h3><p class="muted">Блок «встановити ШІМ», змінні яскравості й розворот на межах.</p></div>
+    <div class="card"><div class="num">4</div><h3>Додамо режими</h3><p class="muted">Кнопка: дихає → рівне світло → вимкнено → знову дихає.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>ШІМ: блимаємо так швидко, що око не встигає</h2>
+  <div class="grid4">
+    <div class="card"><h3>0%</h3><p class="muted">Пін весь час вимкнений — темно.</p></div>
+    <div class="card"><h3>25%</h3><p class="muted">Увімкнений чверть часу — бачимо чверть яскравості.</p></div>
+    <div class="card"><h3>50%</h3><p class="muted">Половину часу — половина яскравості.</p></div>
+    <div class="card"><h3>100%</h3><p class="muted">Увімкнений весь час — максимум.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card accent"><h3>ШІМ — широтно-імпульсна модуляція</h3><p class="muted">Пін дуже швидко вмикається й вимикається: близько 500 разів на секунду.</p></div>
+    <div class="card"><h3>Важить частка «увімкнено»</h3><p class="muted">Що довше пін увімкнений у кожному «блимі», то яскравіше світло.</p></div>
+    <div class="card"><h3>Чому не видно блимання?</h3><p class="muted">Око не розрізняє такі швидкі спалахи й «усереднює» їх. Так само в кіно окремі кадри зливаються в рух.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Які піни вміють ШІМ: шукаємо знак ~</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="../topic-01/img/uno.png" alt="Плата Arduino Uno: угорі ряд цифрових пінів, біля номерів 3, 5, 6, 9, 10 і 11 стоїть знак ~" width="900" height="646">
+      <figcaption>Фото: oomlout, CC BY-SA 2.0, Wikimedia Commons</figcaption>
+    </figure>
+    <div>
+      <div class="card accent" style="margin-bottom:10px"><h3>~3 ~5 ~6 ~9 ~10 ~11</h3><p class="muted">Шість пінів із хвилькою ~ уміють ШІМ — плавну яскравість.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Наш нічник — на піні 9</h3><p class="muted">Можна взяти будь-який пін з ~, але тоді зміни число в блоках.</p></div>
+      <div class="card note"><h3>Пін без ~ не вміє «трошки»</h3><p>На піні 8 або 12 світлодіод лише вмикатиметься й вимикатиметься, без плавності.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Блок «встановити ШІМ»: яскравість числом від 0 до 255</h2>
+  <p><span class="blk-label c-pin">встановити ШІМ 9 виводу на 128</span></p>
+  <p class="muted">Перше число — пін (лише з ~), друге — яскравість: ціле число від 0 до 255.</p>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Число</th><th>0</th><th>40</th><th>64</th><th>128</th><th>255</th></tr>
+    <tr><td>Світло</td><td>вимкнено</td><td>нічник</td><td>чверть</td><td>половина</td><td>максимум</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Чому 255?</h3><p class="muted">Плата ділить один «блим» на 256 частин: від 0 до 255.</p></div>
+    <div class="card"><h3>Пін стає виходом сам</h3><p class="muted">mBlock додає налаштування піна автоматично, як і для «встановити цифровий порт».</p></div>
+    <div class="card note"><h3>Число поза межами</h3><p>300 чи −5 плата «загорне» в інше значення. Тримай 0…255.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Змінна — «коробка» для числа, яке змінюється</h2>
+  <p>Змінні створюємо в категорії <b>Змінні</b> → <b>Створити змінну</b>. Нам знадобляться три:</p>
+  <div class="grid3">
+    <div class="card"><h3><span class="blk-label c-var">яскравість</span></h3><p class="muted">Скільки світла зараз: від 0 до 255. На початку — 0.</p></div>
+    <div class="card"><h3><span class="blk-label c-var">крок</span></h3><p class="muted">На скільки міняти яскравість за раз: +5 — вдих, −5 — видих.</p></div>
+    <div class="card"><h3><span class="blk-label c-var">режим</span></h3><p class="muted">0 — вимкнено, 1 — дихає, 2 — рівне світло. Після ввімкнення — 1.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Записуємо значення</h3><p><span class="blk-label c-var">задати яскравість значення 0</span></p><p class="muted">Кладе в коробку нове число, старе зникає.</p></div>
+    <div class="card"><h3>Змінюємо на крок</h3><p><span class="blk-label c-var">змінити значення яскравість на крок одиниць</span></p><p class="muted">«Візьми, що було, додай крок і поклади назад»: 0 → 5 → 10 → 15 … → 255.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як світло «дихає»</h2>
+  <div class="grid3">
+    <div class="card"><h3>Багато маленьких кроків</h3><p class="muted">Яскравість росте потроху: 0, 5, 10, 15 … 255. Після кожного кроку — коротка пауза.</p></div>
+    <div class="card"><h3>Дійшли до краю — розвертаємось</h3><p class="muted">На 255 починаємо зменшувати, на 0 — знову збільшувати. Для цього міняємо знак кроку: 5 стає −5.</p></div>
+    <div class="card"><h3>Кроки дрібні — око бачить плавність</h3><p class="muted">51 крок угору по 30 мс — це півтори секунди вдиху.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Один крок за прохід — і кнопку чути завжди</h2>
+  <div class="grid2">
+    <div class="card"><h3>Погано: довгий цикл</h3><p class="muted">Якщо «повторити 51» робить увесь вдих, кнопку перевіряємо лише раз на 3 секунди. Натиснув раніше — нічого не сталося.</p></div>
+    <div class="card accent"><h3>Добре: один крок за прохід</h3><p class="muted">Кожен прохід «завжди»: перевірили кнопку → змінили яскравість на 5 → 30 мс. Кнопку чуємо одразу.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Тому плата має пам’ятати між проходами, яка зараз яскравість і куди ми рухаємось — угору чи вниз. Для цього й потрібні змінні.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Режими нічника: кнопка перемикає по колу</h2>
+  <div class="grid3">
+    <div class="card accent"><h3>режим = 1 · Дихає</h3><p class="muted">Плавно 0 → 255 → 0. Вмикається першим.</p></div>
+    <div class="card"><h3>режим = 2 · Рівне світло</h3><p class="muted">Тьмяно: <span class="blk-label c-pin">встановити ШІМ 9 виводу на 40</span></p></div>
+    <div class="card"><h3>режим = 0 · Вимкнено</h3><p class="muted"><span class="blk-label c-pin">встановити ШІМ 9 виводу на 0</span></p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Кожен клац додає до режиму 1. Після 2 знову 0: 1 → 2 → 0 → 1 …</p>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Світлодіод 5 мм</td><td>Жовтий або білий — для нічника тепле світло</td></tr>
+    <tr><td>1</td><td>Резистор 220 Ом</td><td>Червоний · червоний · коричневий — для світлодіода</td></tr>
+    <tr><td>1</td><td>Резистор 10 кОм</td><td>Коричневий · чорний · помаранчевий — «притягує» вхід кнопки до 5V, як у темі 2</td></tr>
+    <tr><td>1</td><td>Тактова кнопка 6×6 мм</td><td>Та сама, що в темі 2: через канавку</td></tr>
+    <tr><td>6</td><td>Дроти «тато–тато»</td><td>3 чорні (мінус), червоний і синій до пінів 9 і 2, червоний для 5V</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Головне — пін з ~.</b> Світлодіод підключаємо до піна 9, а не 8 чи 12.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: світлодіод у стовпчиках 16–17 з резистором 220 Ом, кнопка в стовпчиках 25–27, резистор 10 кОм від рейки «+» до стовпчика 27, дроти до пінів 9, 2, 5V і GND" width="1182" height="1197">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E8A317;margin-bottom:10px"><h3>Світлодіод → пін ~9</h3><p class="muted">Довга ніжка (анод) → резистор 220 Ом → червоний дріт до піна 9.</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Коротка ніжка → мінус</h3><p class="muted">Катод світлодіода → чорний дріт до верхньої рейки «−».</p></div>
+      <div class="card" style="border-left:8px solid #2E6BD6;margin-bottom:10px"><h3>Кнопка → пін 2</h3><p class="muted">Синій дріт від a27 → пін 2, чорний від g25 → рейка «−». Як у темі 2.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Резистор 10 кОм і 5V</h3><p class="muted">Резистор з рейки «+» у стовпчик 27 (i27). Червоний дріт від 5V Arduino → верхня рейка «+».</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Мінус для всіх</h3><p class="muted">Чорний дріт від GND Arduino до верхньої рейки «−».</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Чорний дріт від GND Arduino до верхньої рейки «−».</li>
+    <li>Світлодіод у ряд h: коротка ніжка — стовпчик 16, довга — 17.</li>
+    <li>Резистор 220 Ом у стовпчику 17 через канавку: ряди f і e.</li>
+    <li>Чорний дріт від стовпчика 16 (ряд g) до рейки «−».</li>
+    <li>Кнопка через канавку (25–27): чорний дріт від g25 до «−», синій від a27 до піна 2.</li>
+    <li>Резистор 10 кОм: одна ніжка в рейку «+» над стовпчиком 27, друга — в i27. Червоний дріт від 5V Arduino до рейки «+».</li>
+    <li>Червоний дріт від стовпчика 17 (ряд a) до піна ~9. Перевір — і лише тоді USB.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить «завжди» щоразу</h2>
+  <ol class="steps">
+    <li><b>Перевір кнопку.</b> Натиснули — наступний режим: 1 → 2 → 0 → 1.</li>
+    <li><b>Подивись на режим.</b> Яке число зараз у змінній «режим»?</li>
+    <li><b>Зроби один крок світла.</b> 0 — темно, 1 — яскравість ± 5, 2 — рівно 40.</li>
+    <li><b>Зачекай 0.03 с</b> (30 мс) — і все спочатку.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Головна ідея:</b> «завжди» не застрягає на 3 секунди дихання. Кожен прохід — лише один маленький крок, тому кнопку перевіряємо приблизно 30 разів на секунду.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: світимо наполовину</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up, завжди: встановити ШІМ 9 виводу на 128" width="495" height="249"></div>
+    <div>
+      <ol class="steps">
+        <li>З <b>Подій</b> — <span class="blk-label c-event">when Arduino Uno starts up</span>, під нього <span class="blk-label c-control">завжди</span>.</li>
+        <li>З категорії <b>Пін</b> — <span class="blk-label c-pin">встановити ШІМ 9 виводу на 128</span>.</li>
+        <li>Завантаж і подивись: світлодіод світить наполовину.</li>
+      </ol>
+      <div class="card" style="margin-top:12px"><h3>Поекспериментуй</h3><p class="muted">Зміни 128 на 10, 40, 255 і щоразу завантажуй. Яке число найкраще для нічника?</p></div>
+      <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> світлодіод світить рівно, тьмяніше, ніж на повну. Це тимчасова програма — далі ми її замінимо.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Власний блок «дихати»: один крок дихання</h2>
+  <p>Створи змінні <span class="blk-label c-var">яскравість</span>, <span class="blk-label c-var">крок</span>, <span class="blk-label c-var">режим</span> (Змінні → Створити змінну), а потім у <b>Мої блоки → Створити блок</b> — блок «дихати» без входів.</p>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-breathe.png" alt="Визначити дихати: змінити значення яскравість на крок одиниць; якщо яскравість &lt; 1 або яскравість &gt; 254 тоді задати крок значення 0 − крок; встановити ШІМ 9 виводу на яскравість" width="761" height="422"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>змінити яскравість на крок</h3><p class="muted">Додаємо крок: 0 → 5 → 10 … або 255 → 250 → 245 …</p></div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="blk-label c-op">або</span></h3><p class="muted">Дійшли до 0 <b>або</b> до 255 — розвертаємось. «&lt; 1» означає «0 і менше», «&gt; 254» — «255 і більше».</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>задати крок значення 0 − крок</h3><p class="muted">Мінус міняє знак: 5 стає −5, а −5 знову 5.</p></div>
+      <div class="card"><h3>встановити ШІМ 9 на яскравість</h3><p class="muted">Овальний блок змінної можна вставити замість числа.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Власний блок «перевірити кнопку»: наступний режим</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-button.png" alt="Визначити перевірити кнопку: якщо читати цифровий порт 2 = 0 тоді змінити значення режим на 1 одиниць; якщо режим &gt; 2 тоді задати режим значення 0; чекати 0.05 сек; чекати, поки не читати цифровий порт 2 = 0; чекати 0.05 сек" width="744" height="647"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>змінити режим на 1</h3><p class="muted">Наступний режим. Після 2 повертаємось до 0.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3><span class="blk-label c-control">чекати, поки …</span></h3><p class="muted">Чекає, доки умова не стане правдою. Тут — доки палець не відпустить кнопку (<span class="blk-label c-op">не</span> натиснуто).</p></div>
+      <div class="card"><h3>Навіщо чекати 0.05 сек?</h3><p class="muted">Контакти кнопки «тремтять» кілька мілісекунд. Без пауз одне натискання могло б порахуватися двічі.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: три режими</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up: задати режим значення 1, задати яскравість значення 0, задати крок значення 5; завжди: перевірити кнопку; якщо режим = 0 тоді встановити ШІМ 9 виводу на 0; якщо режим = 1 тоді дихати; якщо режим = 2 тоді встановити ШІМ 9 виводу на 40; чекати 0.03 сек" width="501" height="969"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Три «задати» на старті</h3><p class="muted">Режим 1 (дихає), яскравість 0 (темно), крок 5 (вдих).</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>перевірити кнопку</h3><p class="muted">Спершу дізнаємося, чи не змінився режим.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>якщо режим = …</h3><p class="muted">Виконується лише один із трьох блоків — той, чий номер зараз у змінній «режим».</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>чекати 0.03 сек</h3><p class="muted">Пауза між кроками: менше число — швидше дихання.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> світло плавно дихає → клац → рівне тьмяне світло → клац → темно → клац → знову дихає.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий нічник кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Блок «встановити ШІМ» тут — <code>analogWrite</code>, змінні — <code>int brightness</code>, <code>fadeAmount</code>, <code>mode</code>, а власні блоки — функції <code>breathe</code> і <code>checkButton</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">nichnyk.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Дихаючий нічник · Тема 3</span>
+<span class="k">const int</span> LED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> BUTTON_PIN = <span class="n">2</span>;
+
+<span class="k">int</span> brightness = <span class="n">0</span>; <span class="m">// яскравість зараз</span>
+<span class="k">int</span> fadeAmount = <span class="n">5</span>; <span class="m">// крок: +5 або -5</span>
+<span class="k">int</span> mode = <span class="n">1</span>; <span class="m">// 0 вимк, 1 дихає, 2 рівне</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(LED_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BUTTON_PIN, <span class="n">INPUT_PULLUP</span>);
+}
+
+<span class="k">void</span> <span class="f">checkButton</span>() {
+  <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_PIN) == <span class="n">LOW</span>) {
+    mode = mode + <span class="n">1</span>;
+    <span class="k">if</span> (mode &gt; <span class="n">2</span>) {
+      mode = <span class="n">0</span>;
+    }
+    <span class="f">delay</span>(<span class="n">50</span>);
+    <span class="k">while</span> (<span class="f">digitalRead</span>(BUTTON_PIN) == <span class="n">LOW</span>) {
+      <span class="m">// чекаємо, поки відпустять</span>
+    }
+    <span class="f">delay</span>(<span class="n">50</span>);
+  }
+}
+
+<span class="k">void</span> <span class="f">breathe</span>() {
+  brightness = brightness + fadeAmount;
+  <span class="k">if</span> (brightness &lt;= <span class="n">0</span> || brightness &gt;= <span class="n">255</span>) {
+    fadeAmount = -fadeAmount; <span class="m">// розворот</span>
+  }
+  <span class="f">analogWrite</span>(LED_PIN, brightness);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">checkButton</span>();
+  <span class="k">if</span> (mode == <span class="n">0</span>) {
+    <span class="f">analogWrite</span>(LED_PIN, <span class="n">0</span>); <span class="m">// вимкнено</span>
+  }
+  <span class="k">if</span> (mode == <span class="n">1</span>) {
+    <span class="f">breathe</span>(); <span class="m">// дихає</span>
+  }
+  <span class="k">if</span> (mode == <span class="n">2</span>) {
+    <span class="f">analogWrite</span>(LED_PIN, <span class="n">40</span>); <span class="m">// рівне світло</span>
+  }
+  <span class="f">delay</span>(<span class="n">30</span>);
+}</code></pre>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Рядок <code>pinMode(BUTTON_PIN, INPUT_PULLUP)</code> вмикає резистор усередині Arduino, тому з цим кодом зовнішній резистор 10 кОм не обов’язковий (але й не заважає).</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо нічник</h2>
+  <div class="grid2">
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Підключи Arduino USB-кабелем, у mBlock обери з’єднання <b>Serial</b> і порт плати.</li>
+        <li>Режим <b>Завантажити</b> — і кнопка завантаження.</li>
+        <li>Світло дихає — клацни кнопку тричі.</li>
+        <li>Вимкни світло в класі й оціни нічник.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Збери схему, у вікні Code обери режим <b>Text</b>.</li>
+        <li>Натисни «Копіювати код» у розділі <a href="#code">«Код Arduino»</a> і встав його.</li>
+        <li>«Start Simulation», потім клацай мишкою по кнопці.</li>
+      </ol>
+      <p class="small muted">У симуляції дихання може йти повільніше, ніж на справжній платі — це нормально.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Світлодіод лише вмикається й вимикається</td><td>Він стоїть на піні без ~</td><td>Переставити дріт на пін 9 (або 3, 5, 6, 10, 11)</td></tr>
+    <tr><td>Світлодіод зовсім не світиться</td><td>Вставлений навпаки або немає чорного дроту</td><td>Довга ніжка — до резистора, коротка — до «−»</td></tr>
+    <tr><td>Світло різко «стрибає» з яскравого в темне</td><td>Яскравість виходить за 0…255 або крок не ділить 255</td><td>Крок 5 (або 1, 3, 15, 17) і перевірка «&lt; 1 або &gt; 254»</td></tr>
+    <tr><td>Одне натискання перемикає два режими</td><td>Немає пауз після натискання</td><td>«чекати 0.05 сек» до і після «чекати, поки»</td></tr>
+    <tr><td>Режими перемикаються самі</td><td>Вхід «висить»: немає резистора 10 кОм або дроту 5V</td><td>Резистор з рейки «+» у стовпчик кнопки, червоний дріт 5V → «+»</td></tr>
+    <tr><td>Кнопка не реагує взагалі</td><td>Дроти на ніжках однієї пари</td><td>Кнопка через канавку, синій дріт на пін 2 по діагоналі від чорного</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ нічник</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Спокійніше дихання</h3><p class="muted">Зроби вдих і видих по 3 секунди замість 1,5. Що змінити: крок чи паузу?</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Не до кінця темно</h3><p class="muted">Нехай у режимі «дихає» світло опускається лише до 20, а не до 0.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Режим «серцебиття»</h3><p class="muted">Додай режим 3: два швидкі спалахи, пауза, і знову. Не забудь змінити 2 на 3 у «перевірити кнопку».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Два світлодіоди навпереміну</h3><p class="muted">Другий світлодіод на піні 10: коли перший яскравішає, другий тьмяніє. Підказка: 255 − яскравість.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Таймер сну</h3><p>Через 60 секунд після ввімкнення нічник сам плавно згасає і переходить у режим 0. Підказка: блок «таймер» із категорії Датчик.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Час дихання = (255 ÷ крок) × пауза. Для 3 секунд: 51 крок × 0.06 сек.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid4">
+    <div class="card"><h3>ШІМ</h3><p class="muted">швидке блимання = проміжна яскравість</p></div>
+    <div class="card"><h3>Піни з ~</h3><p class="muted">3, 5, 6, 9, 10, 11</p></div>
+    <div class="card"><h3>встановити ШІМ</h3><p class="muted">яскравість від 0 до 255</p></div>
+    <div class="card"><h3>Змінні</h3><p class="muted">пам’ятають число між проходами «завжди»</p></div>
+    <div class="card"><h3>або · не</h3><p class="muted">складні умови з Операторів</p></div>
+    <div class="card"><h3>чекати, поки</h3><p class="muted">чекаємо, доки відпустять кнопку</p></div>
+    <div class="card"><h3>Режими</h3><p class="muted">одна кнопка, кілька поведінок</p></div>
+    <div class="card"><h3>Один крок за прохід</h3><p class="muted">кнопку чути завжди</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 4 · Монітор порту і змінні</h3>
+    <p>Колір лампи з комп’ютера: надсилаємо команди з клавіатури на плату. Збережи проєкт нічника — блок «дихати» ще знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-02/">← Тема 2</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 3. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
