@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 7 · Датчик освітлення — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 7 з 20</p>
+    <h1>Датчик освітлення</h1>
+    <p class="lead">Проєкт уроку: <b>автоматичний нічник</b>. Фоторезистор «бачить» світло, плата перетворює його на число. Стало темно — світлодіод вмикається сам, стало світло — гасне. Без жодної кнопки.</p>
+    <div class="tags"><span>датчик</span><span>фоторезистор</span><span>дільник напруги</span><span>читати аналоговий порт</span><span>поріг</span><span>калібрування</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Піаніно на кнопках: бузер і блок «грати ноту».</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">«Читати аналоговий порт» дає число 0–1023 з A0 (<a href="../topic-05/">тема 5</a>), «записати» — пише в монітор порту (<a href="../topic-04/">тема 4</a>).</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата бачить світло: перший справжній датчик і автоматика без кнопок.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Замість ручки потенціометра світло само «крутить» число на A0 — і плата вирішує, коли світити.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Дізнаємось, що таке датчик</h3><p class="muted">Як фоторезистор перетворює світло на число.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зберемо дільник напруги</h3><p class="muted">Фоторезистор + резистор 10 кОм → вхід A0.</p></div>
+    <div class="card"><div class="num">3</div><h3>Відкалібруємо поріг</h3><p class="muted">Подивимось числа в моніторі порту й оберемо межу «темно».</p></div>
+    <div class="card"><div class="num">4</div><h3>Увімкнемо нічник</h3><p class="muted">Темно — світлодіод світить. Світло — гасне. Сам.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Датчик — це «органи чуття» плати</h2>
+  <div class="grid3">
+    <div class="card"><h3>Що робить датчик</h3><p class="muted">Перетворює щось зі світу — світло, тепло, відстань — на напругу. Arduino вимірює напругу і отримує число.</p></div>
+    <div class="card"><h3>Цифровий датчик</h3><p class="muted">Лише «так» або «ні», як кнопка: 1 чи 0. Читаємо блоком «читати цифровий порт».</p></div>
+    <div class="card accent"><h3>Аналоговий датчик</h3><p class="muted">Каже «скільки»: від 0 до 1023. Читаємо блоком «читати аналоговий порт» на A0–A5. Фоторезистор — саме такий.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Ланцюжок:</b> світло → опір фоторезистора → напруга на A0 → число 0–1023.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Фоторезистор: опір залежить від світла</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/ldr.png" alt="Фоторезистор: круглий корпус із червоною хвилястою доріжкою зверху і дві довгі однакові ніжки" width="356" height="862" style="max-height:360px;width:auto;margin:0 auto">
+      <figcaption>Фото: Tiia Monto, Wikimedia Commons, CC BY 4.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Як працює</h3><p class="muted">Хвиляста доріжка зверху реагує на світло. Що більше світла падає на неї, то легше проходить струм.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Світло → малий опір</h3><p class="muted">На яскравому світлі — кілька кілоом.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Темрява → великий опір</h3><p class="muted">У темряві — сотні кілоом і більше.</p></div>
+      <div class="card"><h3>Ніжки однакові</h3><p class="muted">У фоторезистора немає «+» і «−» — можна ставити будь-яким боком.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Дільник напруги: як опір стає числом</h2>
+  <div class="grid2">
+    <div class="card"><h3>Два резистори ділять 5 В</h3><p class="muted">5V → фоторезистор → <b>точка до A0</b> → резистор 10 кОм → GND. Напруга в середній точці залежить від того, хто з двох «сильніший».</p></div>
+    <div class="card"><h3>Світло</h3><p class="muted">Опір фоторезистора малий → точка ближче до 5 В → <b>велике число</b>.</p></div>
+    <div class="card"><h3>Темрява</h3><p class="muted">Опір фоторезистора великий → точка ближче до GND → <b>мале число</b>.</p></div>
+    <div class="card note"><h3>Без резистора 10 кОм не працює</h3><p>A0 «висітиме в повітрі» і показуватиме випадкові числа.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Які числа дає датчик</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Освітлення</th><th>Опір фоторезистора</th><th>Напруга на A0</th><th>Число з A0</th></tr>
+    <tr><td>Темрява</td><td>дуже великий</td><td>майже 0 В</td><td><b>54</b></td></tr>
+    <tr><td>Сутінки</td><td>великий</td><td>близько 2 В</td><td><b>435</b></td></tr>
+    <tr><td>Кімната</td><td>середній</td><td>близько 3 В</td><td><b>579–716</b></td></tr>
+    <tr><td>Яскраве світло</td><td>малий</td><td>майже 5 В</td><td><b>913–974</b></td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Більше світла — більше число</h3><p class="muted">Саме так ми підключили дільник.</p></div>
+    <div class="card"><h3>Числа з Tinkercad</h3><p class="muted">Ми рухали повзунок світла і записували, що показує монітор порту.</p></div>
+    <div class="card"><h3>Справжня плата — інші числа</h3><p class="muted">Кожен фоторезистор трохи інший, тому поріг завжди перевіряємо.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Поріг: межа між «темно» і «світло»</h2>
+  <p>Поріг — це одне число. У нас <b>500</b>: усе, що менше, — «темно».</p>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>світло &lt; 500</h3><p class="muted"><b>Темно → світимо.</b> 54 і 435 — менші за 500.</p></div>
+    <div class="card"><h3>інакше</h3><p class="muted"><b>Світло → гасимо.</b> 579, 716, 974 — не менші за 500.</p></div>
+    <div class="card note"><h3>Калібрування</h3><p>Виведи числа в монітор порту: запиши «день» і «ніч» і візьми поріг посередині.</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Фоторезистор</td><td>Нова деталь: датчик світла, ніжки однакові</td></tr>
+    <tr><td>1</td><td>Резистор 10 кОм</td><td>Коричневий · чорний · помаранчевий — нижня половина дільника</td></tr>
+    <tr><td>1</td><td>Світлодіод + резистор 220 Ом</td><td>Як у темі 3: червоний · червоний · коричневий</td></tr>
+    <tr><td>6</td><td>Дроти «тато–тато»</td><td>3 чорні, червоний, синій і помаранчевий</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Не переплутай резистори:</b> 10 кОм — до фоторезистора, 220 Ом — до світлодіода.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: світлодіод у стовпчиках 16–17 з резистором 220 Ом і помаранчевим дротом до піна 9; фоторезистор у стовпчиках 23–24, резистор 10 кОм зі стовпчика 24; червоний дріт 5V, синій A0 і чорні дроти GND" width="1076" height="1083">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E8A317;margin-bottom:10px"><h3>Світлодіод → пін 9</h3><p class="muted">Як у темі 3: анод → резистор 220 Ом → помаранчевий дріт до піна 9. Катод → рейка «−».</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>5V → фоторезистор</h3><p class="muted">Червоний дріт: 5V → стовпчик 23, де ліва ніжка фоторезистора.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Середня точка → A0</h3><p class="muted">Стовпчик 24: права ніжка фоторезистора і верх резистора 10 кОм. Синій дріт → A0.</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>10 кОм → GND</h3><p class="muted">Низ резистора (ряд a, стовпчик 24) — чорним дротом до GND біля 5V.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Чорний дріт: GND біля піна 13 → верхня рейка «−».</li>
+    <li>Світлодіод у стовпчики 16–17, резистор 220 Ом через канавку, помаранчевий дріт → пін 9.</li>
+    <li>Фоторезистор ніжками в стовпчики 23 і 24 (ряд h).</li>
+    <li>Резистор 10 кОм у стовпчик 24 через канавку: з ряду f у ряд d.</li>
+    <li>Червоний: 5V → стовпчик 23. Синій: A0 → стовпчик 24 (ряд g).</li>
+    <li>Чорний: ряд a, стовпчик 24 → GND. Перевір, що 5V і GND не з’єднані напряму, — і лише тоді USB.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить нічник</h2>
+  <ol class="steps">
+    <li><b>Виміряти світло:</b> «читати аналоговий порт (A) 0» і запам’ятати число в змінній «світло».</li>
+    <li><b>Показати число</b> в моніторі порту — для калібрування.</li>
+    <li><b>Порівняти з порогом:</b> світло &lt; поріг?</li>
+    <li><b>Увімкнути або вимкнути</b> світлодіод на піні 9.</li>
+  </ol>
+  <p class="muted" style="margin-top:12px">«Завжди» повторює ці 4 кроки п’ять разів на секунду (чекати 0.2 сек). Тому нічник реагує майже миттєво, коли вимикаєш світло.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 2</p>
+  <h2>Тест: що бачить датчик?</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: записати читати аналоговий порт (A) 0 у послідовний порт; чекати 0.5 сек" width="788" height="307"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Тільки числа</h3><p class="muted">Плата двічі на секунду пише в монітор порту, що бачить A0.</p></div>
+    <div class="card"><h3>Рухай світло</h3><p class="muted">Накрий датчик долонею або рухай повзунок у Tinkercad: темніше — менше, світліше — більше.</p></div>
+    <div class="card note"><h3>Запиши два числа</h3><p>«Ніч» і «день» — з них оберемо поріг. У Tinkercad вийшло 54 у темряві і 974 на яскравому світлі.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 2</p>
+  <h2>Нічник: темно — світимо, світло — гасимо</h2>
+  <p>Створи дві змінні: <span class="blk-label c-var">поріг</span> і <span class="blk-label c-var">світло</span> (Змінні → Створити змінну). Склади:</p>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; задати поріг значення 500; завжди: задати світло значення читати аналоговий порт (A) 0; записати об’єднати Light: і світло конвертувати у ціле число у послідовний порт; якщо світло &lt; поріг тоді встановити цифровий порт 9 виводу на високий, інакше встановити цифровий порт 9 виводу на низький; чекати 0.2 сек" width="1120" height="699"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>поріг = 500</h3><p class="muted">Задаємо один раз на початку. Підібрав свій поріг — міняєш лише це число.</p></div>
+    <div class="card"><h3>світло</h3><p class="muted">Число від датчика 0–1023. Читаємо його один раз за прохід і далі використовуємо змінну.</p></div>
+    <div class="card"><h3>Light: 435</h3><p class="muted">«Об’єднати» склеює підпис і число. «Конвертувати у ціле число» прибирає «.00» в кінці.</p></div>
+    <div class="card"><h3>якщо … інакше</h3><p class="muted">Число менше за поріг — темно, вмикаємо. В усіх інших випадках — гасимо. Блок <span class="blk-label c-op">світло &lt; поріг</span> — з категорії «Оператори».</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> при 54 і 435 світлодіод світить, при 662, 841 і 974 — гасне. У моніторі порту видно «Light: 54», «Light: 435» і так далі.</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий нічник кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Поріг і піни винесені в константи на початку: <code>SENSOR_PIN</code>, <code>LED_PIN</code> і <code>DARK</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">nichnyk.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Автоматичний нічник · Тема 7</span>
+<span class="k">const int</span> SENSOR_PIN = A0;
+<span class="k">const int</span> LED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> DARK = <span class="n">500</span>; <span class="m">// поріг темряви</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(LED_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> light = <span class="f">analogRead</span>(SENSOR_PIN);
+  Serial.<span class="f">print</span>(<span class="n">"Light: "</span>);
+  Serial.<span class="f">println</span>(light);
+
+  <span class="k">if</span> (light &lt; DARK) {
+    <span class="f">digitalWrite</span>(LED_PIN, <span class="n">HIGH</span>); <span class="m">// темно — світимо</span>
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(LED_PIN, <span class="n">LOW</span>); <span class="m">// світло — гасимо</span>
+  }
+  <span class="f">delay</span>(<span class="n">200</span>);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>int light</h3><p class="muted">Змінна з числом від датчика: 0–1023. Це те саме, що наша змінна «світло».</p></div>
+    <div class="card"><h3>print + println</h3><p class="muted"><code>print</code> пише підпис, <code>println</code> — число і переходить на новий рядок.</p></div>
+    <div class="card"><h3>А pinMode для A0?</h3><p class="muted">Не потрібен: <code>analogRead</code> сам налаштовує аналоговий вхід.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо нічник</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation», відкрий Serial Monitor унизу панелі коду.</li>
+        <li>Клацни фоторезистор — з’явиться повзунок світла.</li>
+        <li>Тягни ліворуч — темніє, число менше, світлодіод світить.</li>
+        <li>Тягни праворуч — світліє, світлодіод гасне.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Відкрий монітор порту на швидкості 115200.</li>
+        <li>Накрий датчик долонею — число впаде, і світлодіод увімкнеться. Прибери руку — погасне.</li>
+        <li>Посвіти ліхтариком телефона — число злетить майже до 1023.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>Не вмикається в тіні?</b> Подивись числа в моніторі й зміни поріг.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Числа скачуть хаотично</td><td>Немає резистора 10 кОм або його дроту до GND</td><td>Резистор від стовпчика 24 до GND</td></tr>
+    <tr><td>Завжди 0</td><td>Немає 5V на фоторезисторі</td><td>Червоний дріт: 5V → стовпчик 23</td></tr>
+    <tr><td>Завжди 1023</td><td>Синій дріт стоїть у стовпчику 23</td><td>A0 — у стовпчик 24, між фоторезистором і 10 кОм</td></tr>
+    <tr><td>Світліше — число менше</td><td>Фоторезистор і 10 кОм помінялись місцями</td><td>Фоторезистор — до 5V, 10 кОм — до GND</td></tr>
+    <tr><td>Числа є, світлодіод мовчить</td><td>Поріг не підходить до твоєї кімнати</td><td>Подивись «день» і «ніч» у моніторі, зміни поріг</td></tr>
+    <tr><td>Монітор показує «кракозябри»</td><td>Різна швидкість</td><td>115200 для програми з mBlock (9600 для коду вище)</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ нічник</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свій поріг</h3><p class="muted">Заміряй числа у своїй кімнаті вдень і ввечері та підбери поріг.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Сигнал «ранок»</h3><p class="muted">Додай бузер з теми 6: коли стає світло — коротке «біп».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Плавний нічник</h3><p class="muted">Що темніше, то яскравіше: «вивести значення» і «встановити ШІМ» на пін 9.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Шкала світла</h3><p class="muted">Три світлодіоди: що світліше, то більше їх горить.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Без миготіння</h3><p>Два пороги: вмикай нижче 450, вимикай вище 550. Між ними нічого не міняй.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для плавного нічника: «вивести значення (світло) від (0, 1023) до (255, 0)» — темно дає 255.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Датчик</h3><p class="muted">перетворює світ на напругу й число</p></div>
+    <div class="card"><h3>Фоторезистор</h3><p class="muted">більше світла — менший опір</p></div>
+    <div class="card"><h3>Дільник напруги</h3><p class="muted">фоторезистор + 10 кОм → A0</p></div>
+    <div class="card"><h3>читати аналоговий порт</h3><p class="muted">темно — мале число, світло — велике</p></div>
+    <div class="card"><h3>світло &lt; поріг</h3><p class="muted">поріг вирішує, коли світити</p></div>
+    <div class="card"><h3>Калібрування</h3><p class="muted">поріг беремо з чисел у моніторі</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 8 · Датчик температури</h3>
+    <p>Міні-метеостанція: плата міряє температуру й світло і показує, холодно чи жарко. Збережи проєкт нічника — поріг і калібрування ще знадобляться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-06/">← Тема 6</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 7. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
