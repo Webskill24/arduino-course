@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 8 · Датчик температури — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 8 з 20</p>
+    <h1>Датчик температури</h1>
+    <p class="lead">Проєкт уроку: <b>міні-метеостанція</b>. Плата міряє температуру й світло. Синій світлодіод — холодно, зелений — комфортно, червоний — жарко. А в моніторі порту видно градуси і чи зараз день, чи ніч.</p>
+    <div class="tags"><span>TMP36</span><span>формула градусів</span><span>дробові числа</span><span>оператори * / −</span><span>якщо … інакше всередині інакше</span><span>два датчики</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Автоматичний нічник: фоторезистор, дільник напруги і поріг 500.</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">«Читати аналоговий порт» дає 0–1023, а «якщо … інакше» вирішує: більше чи менше за поріг.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата відчуває тепло: датчик температури і справжні градуси Цельсія.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Фоторезистор з <a href="../topic-07/">теми 7</a> залишається на макетці — тепер це дві «очі» метеостанції: тепло і світло.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Познайомимось з TMP36</h3><p class="muted">Датчик з трьома ніжками, який видає напругу залежно від температури.</p></div>
+    <div class="card"><div class="num">2</div><h3>Перетворимо число на градуси</h3><p class="muted">Формула з двох кроків і числа з комою.</p></div>
+    <div class="card"><div class="num">3</div><h3>Зберемо метеостанцію</h3><p class="muted">TMP36 на A1, фоторезистор на A0, три світлодіоди на 9, 10, 11.</p></div>
+    <div class="card"><div class="num">4</div><h3>Покажемо «погоду»</h3><p class="muted">Синій — холодно, зелений — комфортно, червоний — жарко. І «день» чи «ніч».</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>TMP36: датчик температури</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/tmp36.png" alt="Датчик TMP36: чорний корпус з пласкою стороною і написом TMP та три срібні ніжки" width="720" height="600" style="max-height:340px;width:auto;margin:0 auto">
+      <figcaption>Фото: oomlout, Wikimedia Commons, CC BY-SA 2.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Як працює</h3><p class="muted">Усередині — мікросхема. Що тепліше, то більша напруга на середній ніжці: 10 мВ на кожен градус.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Три ніжки</h3><p class="muted">Пласкою стороною до себе, зліва направо: <b>+5V</b>, <b>Vout</b> (сигнал), <b>GND</b>.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Діапазон</h3><p class="muted">Від −40 °C до +125 °C — від морозу до окропу.</p></div>
+      <div class="card note"><h3>Схожий на транзистор!</h3><p>У наборі є транзистори такої ж форми. Шукай напис TMP на пласкій стороні.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Від числа до градусів: два кроки</h2>
+  <div class="grid3">
+    <div class="card"><h3>Число з A1</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">153</p><p class="muted">«читати аналоговий порт (A) 1», 0–1023</p></div>
+    <div class="card"><h3>Крок 1 · вольти</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">0.747 В</p><p class="muted">153 × 5 / 1024</p></div>
+    <div class="card accent"><h3>Крок 2 · градуси</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">24.7 °C</p><p class="muted">(0.747 − 0.5) × 100</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>напруга = число × 5 / 1024</h3><p class="muted">Вхід ділить 5 В на 1024 сходинки. Множимо число на 5 і ділимо на 1024 — отримуємо напругу.</p></div>
+    <div class="card"><h3>температура = (напруга − 0.5) × 100</h3><p class="muted">При 0 °C датчик видає 0.5 В. Кожен градус додає 0.01 В, тому різницю множимо на 100.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Навіщо ці 0.5 В?</b> Щоб міряти мороз: −10 °C — це 0.4 В. Напруга не буває від’ємною, тому нуль градусів «підняли» до 0.5 В.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Числа з комою і пастка цілого ділення</h2>
+  <div class="grid3">
+    <div class="card"><h3>Ціле число</h3><p class="muted">153, 500, −7. Ділення цілих відкидає дробову частину: 765 / 1024 дає <b>0</b>.</p></div>
+    <div class="card"><h3>Дробове число</h3><p class="muted">0.747, 24.7, −3.5. У програмах замість коми пишемо крапку.</p></div>
+    <div class="card accent"><h3>Змінні mBlock — дробові</h3><p class="muted">Кожна змінна в mBlock для Arduino стає дробовим числом (<code>float</code>). Тому спершу кладемо число з датчика в змінну, а вже потім ділимо.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Пастка:</b> якщо в один блок скласти «читати аналоговий порт × 5 / 1024», mBlock порахує цілими числами: 153 × 5 / 1024 = 0, і температура завжди буде −50 °C. Ми перевірили це на згенерованому коді — тому в програмі нижче число з датчика спочатку йде в змінну «напруга».</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Що показує датчик у Tinkercad</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Число з A1</th><th>Напруга</th><th>Температура</th><th>Світлодіод</th></tr>
+    <tr><td>106</td><td>0.518 В</td><td><b>1.8 °C</b></td><td>синій — холодно</td></tr>
+    <tr><td>153</td><td>0.747 В</td><td><b>24.7 °C</b></td><td>зелений — комфортно</td></tr>
+    <tr><td>172</td><td>0.840 В</td><td><b>34.0 °C</b></td><td>червоний — жарко</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Тепліше — більше число</h3><p class="muted">Кожен градус — це приблизно 2 одиниці з A1.</p></div>
+    <div class="card"><h3>Числа з Tinkercad</h3><p class="muted">Ми рухали повзунок температури і записували, що показує монітор порту.</p></div>
+    <div class="card"><h3>Тримай пальцями — тепліє</h3><p class="muted">На справжній платі стисни TMP36 пальцями: число поповзе вгору.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Два пороги — три зони</h2>
+  <div class="grid3">
+    <div class="card" style="border-left:8px solid #2E7BD6"><h3>температура &lt; 18</h3><p class="muted"><b>Синій світлодіод.</b> Нижче 18 °C — холодно, вдягайся тепліше.</p></div>
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>інакше</h3><p class="muted"><b>Зелений світлодіод.</b> Від 18 до 26 °C — комфортно.</p></div>
+    <div class="card" style="border-left:8px solid #E5484D"><h3>температура &gt; 26</h3><p class="muted"><b>Червоний світлодіод.</b> Вище 26 °C — жарко, відкрий вікно.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>А світло?</b> Фоторезистор з теми 7 на A0: менше за 500 — у моніторі «Night», інакше «Day».</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Датчик TMP36</td><td>Нова деталь: датчик температури з набору</td></tr>
+    <tr><td>1</td><td>Фоторезистор + резистор 10 кОм</td><td>Як у темі 7: коричневий · чорний · помаранчевий</td></tr>
+    <tr><td>3</td><td>Світлодіоди</td><td>Синій, зелений і червоний</td></tr>
+    <tr><td>3</td><td>Резистори 220 Ом</td><td>По одному на світлодіод: червоний · червоний · коричневий</td></tr>
+    <tr><td>14</td><td>Дроти «тато–тато»</td><td>6 чорних, 3 червоні, синій, жовтий, фіолетовий, зелений, помаранчевий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: синій, зелений і червоний світлодіоди з резисторами 220 Ом і дротами до пінів 11, 10, 9; фоторезистор з резистором 10 кОм і синім дротом до A0; TMP36 у стовпчиках 27–29 з жовтим дротом до A1; червоні дроти від 5V через рейку «+»" width="1077" height="1088">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>5V → рейка «+»</h3><p class="muted">Червоні дроти: 5V → рейка «+», з неї — до фоторезистора (стовпчик 23) і до ніжки +5V датчика TMP36 (стовпчик 27).</p></div>
+      <div class="card" style="border-left:8px solid #E8C317;margin-bottom:10px"><h3>TMP36 → A1</h3><p class="muted">Середня ніжка (стовпчик 28) — жовтим дротом до A1. Права ніжка — до рейки «−».</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Фоторезистор → A0</h3><p class="muted">Без змін з теми 7: дільник з резистором 10 кОм.</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Світлодіоди → 11, 10, 9</h3><p class="muted">Синій → 11 (фіолетовий дріт), зелений → 10 (зелений), червоний → 9 (помаранчевий).</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Рейки: GND біля піна 13 → «−» (чорний), 5V → «+» (червоний, стовпчик 20).</li>
+    <li>Світлодіоди в стовпчики 6–7, 11–12, 16–17. Катоди — чорними дротами до «−».</li>
+    <li>Резистори 220 Ом через канавку під анодами; дроти з ряду a → піни 11, 10, 9.</li>
+    <li>Фоторезистор як у темі 7, але 5V тепер з рейки «+» у стовпчик 23.</li>
+    <li>TMP36 у стовпчики 27–28–29, напис TMP до себе. 27 → «+», 29 → «−», 28 → A1.</li>
+    <li>Вставлений навпаки TMP36 сильно гріється! Перевір ніжки — і лише тоді вмикай USB.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить метеостанція</h2>
+  <ol class="steps">
+    <li><b>Виміряти:</b> тепло з A1, світло з A0.</li>
+    <li><b>Порахувати °C</b> за формулою.</li>
+    <li><b>Показати</b> в моніторі: Temp, Light, Day/Night.</li>
+    <li><b>Погасити все:</b> три світлодіоди → низький.</li>
+    <li><b>Увімкнути один:</b> синій, зелений або червоний.</li>
+  </ol>
+  <p class="muted" style="margin-top:12px">І знову з початку — раз на секунду: температура змінюється повільно. Спершу гасимо всі світлодіоди, а потім вмикаємо потрібний — так ніколи не світять два одночасно.</p>
+  <p style="margin-top:12px">Програма складається з трьох власних блоків (<b>Мої блоки → Створити блок</b>, без входів) і короткої головної частини. Спершу створи змінні <span class="blk-label c-var">напруга</span>, <span class="blk-label c-var">температура</span> і <span class="blk-label c-var">світло</span>.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Тест: що бачить датчик?</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: записати читати аналоговий порт (A) 1 у послідовний порт; чекати 1 сек" width="791" height="303"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Сире число з A1</h3><p class="muted">Раз на секунду плата пише, що бачить датчик температури.</p></div>
+    <div class="card"><h3>Рухай повзунок температури</h3><p class="muted">Клацни TMP36 під час симуляції — з’явиться повзунок. Ліворуч холодніше, праворуч тепліше.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>При 24.7 °C на повзунку монітор показує 153.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Блок «виміряти»: градуси і світло</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати напруга значення читати аналоговий порт (A) 1; задати напруга значення напруга * 5 / 1024; задати температура значення (напруга − 0.5) * 100; задати світло значення читати аналоговий порт (A) 0" width="741" height="398"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Спершу — у змінну</h3><p class="muted">Число з A1 кладемо в «напруга». Змінна дробова, тому наступне ділення не загубить дріб.</p></div>
+    <div class="card"><h3>Дві формули</h3><p class="muted">«напруга × 5 / 1024» — вольти. «(напруга − 0.5) × 100» — градуси. Зелені блоки — з категорії «Оператори».</p></div>
+    <div class="card"><h3>Порядок у блоках</h3><p class="muted">Блок, вкладений усередину, рахується першим. Тому «напруга − 0.5» сидить усередині «× 100» — як дужки в математиці.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «табло»: що показує монітор</h2>
+  <div class="blocks"><img src="img/blocks-board.png" alt="Визначити табло: записати об’єднати Temp: і (об’єднати температура і C) у послідовний порт; записати об’єднати Light: і світло конвертувати у ціле число у послідовний порт; якщо світло &lt; 500 тоді записати Night, інакше записати Day" width="1100" height="536"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Три рядки</h3><p class="muted">«Записати» завжди починає новий рядок, тому табло виходить таким: Temp: 24.71 C, Light: 54, Night.</p></div>
+    <div class="card"><h3>Два знаки після крапки</h3><p class="muted">mBlock показує дробове число з двома знаками: 24.71. Світло — ціле, тому «конвертувати у ціле число».</p></div>
+    <div class="card"><h3>Чому англійською?</h3><p class="muted">Монітор Tinkercad псує українські літери, тому повідомлення латиницею.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «погода»: три зони — три світлодіоди</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-weather.png" alt="Визначити погода: встановити цифровий порт 11, 10, 9 виводу на низький; якщо температура &lt; 18 тоді порт 11 на високий, інакше: якщо температура &gt; 26 тоді порт 9 на високий, інакше порт 10 на високий" width="700" height="757"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Спершу все гасимо</h3><p class="muted">Щоб при переході із зони в зону старий світлодіод погас, а світив лише один.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>«Якщо» всередині «інакше»</h3><p class="muted">Друга перевірка — лише якщо перша не спрацювала. Так з двох «якщо … інакше» виходить три варіанти.</p></div>
+      <div class="card"><h3>Останнє «інакше»</h3><p class="muted">Не холодно і не жарко — отже, комфортно: зелений на піні 10.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; завжди: виміряти; табло; погода; чекати 1 сек" width="303" height="423"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Читається як план</h3><p class="muted">Виміряти → показати на табло → увімкнути потрібний світлодіод → чекати секунду.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> 1.76 °C — синій, 24.71 °C — зелений, 33.98 °C — червоний. При світлі 54 монітор пише «Night», при 974 — «Day».</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Та сама метеостанція кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут з’являється тип <code>float</code> — число з комою — і <code>else if</code> замість «якщо» всередині «інакше».</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">meteo.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Міні-метеостанція · Тема 8</span>
+<span class="k">const int</span> TEMP_PIN = A1;
+<span class="k">const int</span> LIGHT_PIN = A0;
+<span class="k">const int</span> BLUE_PIN = <span class="n">11</span>;
+<span class="k">const int</span> GREEN_PIN = <span class="n">10</span>;
+<span class="k">const int</span> RED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> COLD = <span class="n">18</span>; <span class="m">// нижче — холодно</span>
+<span class="k">const int</span> HOT = <span class="n">26</span>; <span class="m">// вище — жарко</span>
+<span class="k">const int</span> DARK = <span class="n">500</span>; <span class="m">// поріг темряви з теми 7</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(BLUE_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(GREEN_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(RED_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> raw = <span class="f">analogRead</span>(TEMP_PIN);
+  <span class="k">float</span> volts = raw * <span class="n">5.0</span> / <span class="n">1024.0</span>;
+  <span class="k">float</span> tempC = (volts - <span class="n">0.5</span>) * <span class="n">100.0</span>;
+  <span class="k">int</span> light = <span class="f">analogRead</span>(LIGHT_PIN);
+
+  Serial.<span class="f">print</span>(<span class="n">"Temp: "</span>);
+  Serial.<span class="f">print</span>(tempC, <span class="n">1</span>);
+  Serial.<span class="f">print</span>(<span class="n">" C | Light: "</span>);
+  Serial.<span class="f">print</span>(light);
+  <span class="k">if</span> (light &lt; DARK) {
+    Serial.<span class="f">println</span>(<span class="n">" | Night"</span>);
+  } <span class="k">else</span> {
+    Serial.<span class="f">println</span>(<span class="n">" | Day"</span>);
+  }
+
+  <span class="f">digitalWrite</span>(BLUE_PIN, <span class="n">LOW</span>);
+  <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">LOW</span>);
+  <span class="f">digitalWrite</span>(RED_PIN, <span class="n">LOW</span>);
+
+  <span class="k">if</span> (tempC &lt; COLD) {
+    <span class="f">digitalWrite</span>(BLUE_PIN, <span class="n">HIGH</span>); <span class="m">// холодно</span>
+  } <span class="k">else</span> <span class="k">if</span> (tempC &gt; HOT) {
+    <span class="f">digitalWrite</span>(RED_PIN, <span class="n">HIGH</span>); <span class="m">// жарко</span>
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">HIGH</span>); <span class="m">// комфортно</span>
+  }
+  <span class="f">delay</span>(<span class="n">1000</span>);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>5.0 і 1024.0</h3><p class="muted">Пишемо 5.0, а не 5 — тоді Arduino рахує з комою. З цілими <code>153 * 5 / 1024</code> = 0, і температура завжди буде −50 °C.</p></div>
+    <div class="card"><h3>print(tempC, 1)</h3><p class="muted">Друга цифра в дужках — скільки знаків після крапки показати: 24.7.</p></div>
+    <div class="card"><h3>else if</h3><p class="muted">Друга перевірка — лише якщо перша не спрацювала. Так можна мати три і більше варіантів.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо метеостанцію</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation», відкрий Serial Monitor.</li>
+        <li>Клацни TMP36 — з’явиться повзунок температури.</li>
+        <li>Ліворуч — холодно, синій. Посередині — зелений. Праворуч — червоний.</li>
+        <li>Клацни фоторезистор і рухай світло — Night змінюється на Day.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Відкрий монітор порту на швидкості 115200.</li>
+        <li>Стисни TMP36 пальцями — за хвилину температура підніметься на кілька градусів.</li>
+        <li>Подихай на датчик — тепле повітря, і число одразу підросте.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>У кімнаті завжди зелений?</b> Зміни 26 на 1–2 градуси більше за кімнатну і погрій датчик.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Завжди −50 °C</td><td>Ціле ділення: «читати порт × 5 / 1024» в одному блоці (або 5 і 1024 без «.0» у коді)</td><td>Спершу число в змінну «напруга», потім ділення; у коді — 5.0 і 1024.0</td></tr>
+    <tr><td>Датчик гарячий, дивні числа</td><td>TMP36 вставлений навпаки</td><td>Від’єднай USB! Напис TMP — до себе, ліва ніжка до «+»</td></tr>
+    <tr><td>Близько 450 °C</td><td>На A1 потрапили 5 В</td><td>A1 — до середньої ніжки, а не до крайньої</td></tr>
+    <tr><td>Градуси правильні, світлодіод мовчить</td><td>Світлодіод обернений або не той пін</td><td>Довга ніжка — до резистора; дроти 11, 10, 9</td></tr>
+    <tr><td>Світять два світлодіоди</td><td>Забули погасити всі перед перевірками</td><td>Три «встановити … на низький» на початку блоку «погода»</td></tr>
+    <tr><td>Градуси скачуть хаотично</td><td>A1 нікуди не підключений</td><td>Жовтий дріт: середня ніжка TMP36 → A1</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ метеостанцію</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свої зони</h3><p class="muted">Зміни 18 і 26 так, щоб зелений горів саме при твоїй кімнатній температурі.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Фаренгейти</h3><p class="muted">Додай змінну: температура × 9 / 5 + 32 — і виведи обидва числа.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Тривога «спека»</h3><p class="muted">Додай бузер з теми 6: вище 30 °C — коротке «біп» щосекунди.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Нічний режим</h3><p class="muted">Уночі (Night) світлодіоди не світять, щоб не заважати спати.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Мінімум і максимум</h3><p>Запам’ятовуй найнижчу й найвищу температуру з моменту ввімкнення і виводь їх у монітор.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для мінімуму: на старті «задати мінімум значення 100», а в «завжди» — «якщо температура &lt; мінімум тоді задати мінімум значення температура».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>TMP36</h3><p class="muted">10 мВ на градус, 0.5 В — це 0 °C</p></div>
+    <div class="card"><h3>Дробові числа</h3><p class="muted">змінні з комою: 24.71</p></div>
+    <div class="card"><h3>число × 5 / 1024</h3><p class="muted">число → вольти</p></div>
+    <div class="card"><h3>(напруга − 0.5) × 100</h3><p class="muted">вольти → градуси</p></div>
+    <div class="card"><h3>«Якщо» в «інакше»</h3><p class="muted">три зони — три світлодіоди</p></div>
+    <div class="card"><h3>Два датчики</h3><p class="muted">тепло на A1 і світло на A0 разом</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 9 · Ультразвуковий далекомір</h3>
+    <p>Парктронік: плата міряє відстань до перешкоди і пищить тим частіше, чим ближче. Збережи проєкт метеостанції — формули і «якщо» в «інакше» ще знадобляться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-07/">← Тема 7</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 8. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
