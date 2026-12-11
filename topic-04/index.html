@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 4 · Монітор порту і змінні — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 4 з 20</p>
+    <h1>Монітор порту і змінні</h1>
+    <p class="lead">Проєкт уроку: <b>колір лампи з комп’ютера</b>. Набираєш на клавіатурі букву — RGB-світлодіод змінює колір, а плата відповідає повідомленням у моніторі порту.</p>
+    <div class="tags"><span>послідовний порт</span><span>монітор порту</span><span>записати · зчитати</span><span>код букви</span><span>змінні</span><span>блок із текстовим входом</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">«Дихаючий» нічник: ШІМ і змінні, які пам’ятають яскравість.</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Вмикати порти, ШІМ, читати кнопку, «якщо», змінні, власні блоки.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Розмова з комп’ютером: плата пише нам повідомлення і виконує команди з клавіатури.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Схема — RGB-світлодіод з <a href="../topic-01/">теми 1</a>. Нічого нового збирати не треба.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Відкриємо монітор порту</h3><p class="muted">Вікно, де видно, що «каже» плата, і куди можна писати їй.</p></div>
+    <div class="card"><div class="num">2</div><h3>Дізнаємось про коди букв</h3><p class="muted">Плата бачить кожну букву як число: r — це 114.</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимо плату слухати</h3><p class="muted">Блок «зчитати дані» забирає букву, «якщо» вирішує, що з нею робити.</p></div>
+    <div class="card"><div class="num">4</div><h3>Керуватимемо лампою</h3><p class="muted">Набрав r — червоний, y — жовтий, «+» і «−» — яскравість.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Послідовний порт: розмова по USB</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="../topic-01/img/uno.png" alt="Плата Arduino Uno: ліворуч USB-роз’єм, біля логотипа маленькі світлодіоди TX і RX" width="900" height="646">
+      <figcaption>Фото: oomlout, CC BY-SA 2.0, Wikimedia Commons</figcaption>
+    </figure>
+    <div>
+      <div class="card accent" style="margin-bottom:10px"><h3>USB-кабель — це й «телефонна лінія»</h3><p class="muted">Ним завантажуємо програму, а потім плата й комп’ютер обмінюються буквами. «Послідовний» — бо букви йдуть одна за одною.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Світлодіоди TX і RX</h3><p class="muted">TX блимає — плата надсилає. RX блимає — плата отримує.</p></div>
+      <div class="card"><h3>Швидкість 115200</h3><p class="muted">mBlock сам вмикає зв’язок на швидкості 115200. У моніторі порту Arduino IDE треба вибрати те саме число.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Блоки послідовного порту</h2>
+  <p>Вони в категорії <b>послідовний порт</b> (світло-зелені):</p>
+  <div class="grid3">
+    <div class="card"><p><span class="blk-label" style="background:#7ED321">записати (hello) у послідовний порт</span></p><p class="muted">Плата пише нам рядок тексту в монітор порту.</p></div>
+    <div class="card"><p><span class="blk-label" style="background:#7ED321">доступні дані послідовного порту</span></p><p class="muted">Скільки букв чекає в черзі. Більше за 0 — є що читати.</p></div>
+    <div class="card"><p><span class="blk-label" style="background:#7ED321">зчитати дані послідовного порту</span></p><p class="muted">Забирає одну букву з черги. Наступний раз — наступну.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Текст і змінні разом</h3><p><span class="blk-label c-op">об’єднати (Color: ) і (назва)</span></p><p class="muted">Склеює два шматки в один рядок: «Color: red».</p></div>
+    <div class="card note"><h3>Пишемо латиницею</h3><p>Монітор порту в Tinkercad показує кирилицю незрозумілими значками, тому повідомлення плати — англійською.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Плата бачить букву як число</h2>
+  <p>Ти набираєш <b>r+</b> і натискаєш Send. Букви стають у чергу в платі, а «зчитати дані» забирає першу. Але приходить не сама буква, а її <b>код</b> — число з таблиці ASCII. Тому в «якщо» порівнюємо з числом.</p>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Буква</th><th>r</th><th>g</th><th>b</th><th>y</th><th>w</th><th>o</th><th>+</th><th>−</th></tr>
+    <tr><td>Код</td><td><b>114</b></td><td><b>103</b></td><td><b>98</b></td><td><b>121</b></td><td><b>119</b></td><td><b>111</b></td><td><b>43</b></td><td><b>45</b></td></tr>
+    <tr><td>Команда</td><td>червоний</td><td>зелений</td><td>синій</td><td>жовтий</td><td>білий</td><td>вимкнути</td><td>яскравіше</td><td>тьмяніше</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Як дізнатися код?</h3><p class="muted">Крок 1 нижче: плата сама пише код кожної букви, яку ти надіслав. Набери букву — і побачиш її число.</p></div>
+    <div class="card note"><h3>Маленька і велика — різні</h3><p>r — 114, а R — 82. Українська «к» на тій самій клавіші теж має інший код. Тому лише маленькі латинські.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Змінні нашої лампи</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Змінна</th><th>Що зберігає</th><th>Приклади</th></tr>
+    <tr><td><span class="blk-label c-var">червоний</span> <span class="blk-label c-var">зелений</span> <span class="blk-label c-var">синій</span></td><td>Який колір зараз вибрано: від 0 до 255</td><td>255, 120, 0</td></tr>
+    <tr><td><span class="blk-label c-var">яскравість</span></td><td>Яскравість у відсотках</td><td>100, 75, 50, 25, 0</td></tr>
+    <tr><td><span class="blk-label c-var">команда</span></td><td>Код останньої букви</td><td>114 (r), 43 (+)</td></tr>
+  </table></div>
+  <p class="muted" style="margin-top:12px">Змінні пам’ятають значення між проходами «завжди»: вибрав червоний, потім натиснув «−» — плата пам’ятає, що колір червоний.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Яскравість у відсотках</h2>
+  <p><span class="blk-label c-op">(червоний * яскравість) / 100</span> — спершу множимо, потім ділимо.</p>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>яскравість</th><th>червоний = 255 дає</th><th>Світло</th></tr>
+    <tr><td>100</td><td>255</td><td>повне</td></tr>
+    <tr><td>75</td><td>191</td><td>трохи тьмяніше</td></tr>
+    <tr><td>50</td><td>127</td><td>половина</td></tr>
+    <tr><td>25</td><td>63</td><td>тьмяно</td></tr>
+    <tr><td>0</td><td>0</td><td>вимкнено</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:10px">Дробову частину (191,25) блок ШІМ відкидає сам.</p>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>Кабель потрібен і для живлення, і для розмови з комп’ютером</td></tr>
+    <tr><td>1</td><td>RGB-світлодіод</td><td>Із загальним катодом (−), як у темі 1</td></tr>
+    <tr><td>3</td><td>Резистори 220 Ом</td><td>По одному на ніжки R, G і B</td></tr>
+    <tr><td>4</td><td>Дроти «тато–тато»</td><td>Червоний, зелений, синій і чорний</td></tr>
+    <tr><td>1</td><td>Макетна плата</td><td>На 400 отворів</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Схема з теми 1 збереглась?</b> Тоді просто підключи USB — збирати нічого не треба.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: RGB-світлодіод у стовпчиках 13–16, три резистори 220 Ом через канавку, дроти до пінів 9, 10, 11 і GND" width="1192" height="1085">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Червоний дріт → пін ~9</h3><p class="muted">Через резистор 220 Ом до ніжки R.</p></div>
+      <div class="card" style="border-left:8px solid #2E9E57;margin-bottom:10px"><h3>Зелений дріт → пін ~10</h3><p class="muted">Через резистор 220 Ом до ніжки G.</p></div>
+      <div class="card" style="border-left:8px solid #2E6BD6;margin-bottom:10px"><h3>Синій дріт → пін ~11</h3><p class="muted">Через резистор 220 Ом до ніжки B.</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Чорний дріт → GND</h3><p class="muted">Від найдовшої ніжки (−), без резистора.</p></div>
+      <p class="small muted">Порядок ніжок світлодіода: R, −, G, B (стовпчики 13–16).</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Встав RGB-світлодіод: кожна ніжка — в окремий стовпчик (13–16).</li>
+    <li>Найдовшу ніжку (−) з’єднай чорним дротом із піном GND.</li>
+    <li>Від ніжок R, G і B — по резистору 220 Ом через канавку.</li>
+    <li>Дроти від резисторів: R → 9, G → 10, B → 11.</li>
+    <li>Перевір: жодні дві ніжки не стоять в одному стовпчику.</li>
+    <li>Лише тепер під’єднуй USB-кабель до комп’ютера.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить лампа</h2>
+  <ol class="steps">
+    <li><b>Прийшла буква?</b> «доступні дані послідовного порту» &gt; 0. Ні — просто чекаємо.</li>
+    <li><b>Забираємо її:</b> задати «команда» значення «зчитати дані послідовного порту».</li>
+    <li><b>Яка це команда?</b> Колір — міняємо червоний, зелений, синій. «+» чи «−» — міняємо яскравість.</li>
+    <li><b>Показуємо:</b> блок «показати колір» вмикає світлодіод, а в монітор іде відповідь.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: плата називає код нашої букви</h2>
+  <p>Створи змінну <span class="blk-label c-var">команда</span> (Змінні → Створити змінну) і склади:</p>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; записати Commands: r g b y w o + - у послідовний порт; завжди: якщо доступні дані послідовного порту &gt; 0 тоді задати команда значення зчитати дані послідовного порту; записати об’єднати Got: і команда конвертувати у ціле число у послідовний порт" width="1146" height="489"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>записати на старті</h3><p class="muted">Плата одразу пише підказку: які букви вона розуміє.</p></div>
+    <div class="card"><h3>конвертувати у ціле число</h3><p class="muted">Фіолетовий блок з категорії <b>Дані</b>: без нього плата напише «114.00» замість «114».</p></div>
+    <div class="card note"><p><b>Перевірено в Tinkercad:</b> надіслали «r+» — плата відповіла «Got: 114» і «Got: 43».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «показати колір»: вмикаємо світлодіод</h2>
+  <p>Створи змінні <span class="blk-label c-var">червоний</span>, <span class="blk-label c-var">зелений</span>, <span class="blk-label c-var">синій</span>, <span class="blk-label c-var">яскравість</span>, а в <b>Мої блоки</b> — блок «показати колір» без входів.</p>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-show.png" alt="Визначити показати колір: встановити ШІМ 9 виводу на червоний * яскравість / 100; встановити ШІМ 10 виводу на зелений * яскравість / 100; встановити ШІМ 11 виводу на синій * яскравість / 100" width="811" height="358"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Піни 9, 10, 11</h3><p class="muted">Ті самі піни з ~, що й у темі 1: R, G і B.</p></div>
+      <div class="card"><h3>Бере колір і яскравість</h3><p class="muted">Ставимо оператор «/» з категорії Оператори, а в його ліве поле — «*».</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блоки «колір» і «сказати яскравість»: запам’ятати й сказати</h2>
+  <p>У вікні <b>Створити блок</b> для «колір» додай три входи-числа (r, g, b), мітку «назва» і вхід-<b>текст</b> «назва».</p>
+  <div class="grid2">
+    <div>
+      <div class="blocks"><img src="img/blocks-color.png" alt="Визначити колір r g b назва (назва): задати червоний значення r; задати зелений значення g; задати синій значення b; записати об’єднати Color: і назва у послідовний порт" width="700" height="365"></div>
+      <div class="card" style="margin-top:12px"><h3>Вхід-текст</h3><p class="muted">Четвертий вхід — текст, назва кольору для монітора. Записуємо новий колір у змінні — тепер його «бачить» «показати колір».</p></div>
+    </div>
+    <div>
+      <div class="blocks"><img src="img/blocks-say.png" alt="Визначити сказати яскравість: записати об’єднати Brightness: і (об’єднати яскравість конвертувати у ціле число і %) у послідовний порт" width="1385" height="216"></div>
+      <div class="card" style="margin-top:12px"><h3>Два «об’єднати» в одному</h3><p class="muted">Три шматки складаються в один рядок: <b>Brightness: 75%</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: читаємо букву й виконуємо команду</h2>
+  <div class="blocks" style="max-width:800px"><img src="img/blocks-main.png" alt="when Arduino Uno starts up: записати Commands: r g b y w o + -; задати яскравість значення 100; завжди: якщо доступні дані послідовного порту &gt; 0 тоді: задати команда значення зчитати дані послідовного порту; якщо команда = 114 тоді колір 255 0 0 назва red; якщо команда = 103 тоді колір 0 255 0 назва green; якщо команда = 98 тоді колір 0 0 255 назва blue; якщо команда = 121 тоді колір 255 120 0 назва yellow; якщо команда = 119 тоді колір 255 255 255 назва white; якщо команда = 111 тоді колір 0 0 0 назва off; якщо команда = 43 і яскравість &lt; 100 тоді змінити яскравість на 25, сказати яскравість; якщо команда = 45 і яскравість &gt; 0 тоді змінити яскравість на -25, сказати яскравість; показати колір" width="785" height="1968"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>команда = 114</h3><p class="muted">Прийшла r — вмикаємо червоний і пишемо «Color: red».</p></div>
+    <div class="card"><h3>255, 120, 0</h3><p class="muted">Жовтий — як у світлофорі з теми 1: багато червоного і трохи зеленого.</p></div>
+    <div class="card"><h3><span class="blk-label c-op">і</span></h3><p class="muted">Обидві умови мають бути правдиві: «+» <b>і</b> ще не 100%.</p></div>
+    <div class="card"><h3>змінити на 25</h3><p class="muted">Крок 25%: 0 → 25 → 50 → 75 → 100.</p></div>
+    <div class="card"><h3>показати колір</h3><p class="muted">Після будь-якої команди вмикаємо світлодіод за новими змінними.</p></div>
+    <div class="card note"><p><b>Перевірено в Tinkercad:</b> r → червоний; «--» → Brightness 75% і 50%; y → жовтий; «++» → 75% і 100%, третій «+» нічого не робить; o → вимкнено.</p></div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Та сама лампа кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут буква зберігається в змінній типу <code>char</code>, тому порівнюємо з <code>'r'</code>, а не з кодом 114. Власні блоки — функції <code>showColor</code>, <code>setColor</code> і <code>printLevel</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">lampa.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Колір лампи з комп'ютера · Тема 4</span>
+<span class="k">const int</span> RED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> GREEN_PIN = <span class="n">10</span>;
+<span class="k">const int</span> BLUE_PIN = <span class="n">11</span>;
+
+<span class="k">int</span> red = <span class="n">0</span>;
+<span class="k">int</span> green = <span class="n">0</span>;
+<span class="k">int</span> blue = <span class="n">0</span>;
+<span class="k">int</span> level = <span class="n">100</span>; <span class="m">// яскравість у %</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(RED_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(GREEN_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BLUE_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+  Serial.<span class="f">println</span>(<span class="n">"Commands: r g b y w o + -"</span>);
+}
+
+<span class="k">void</span> <span class="f">showColor</span>() {
+  <span class="f">analogWrite</span>(RED_PIN, red * level / <span class="n">100</span>);
+  <span class="f">analogWrite</span>(GREEN_PIN, green * level / <span class="n">100</span>);
+  <span class="f">analogWrite</span>(BLUE_PIN, blue * level / <span class="n">100</span>);
+}
+
+<span class="k">void</span> <span class="f">setColor</span>(<span class="k">int</span> r, <span class="k">int</span> g, <span class="k">int</span> b, String name) {
+  red = r;
+  green = g;
+  blue = b;
+  Serial.<span class="f">print</span>(<span class="n">"Color: "</span>);
+  Serial.<span class="f">println</span>(name);
+}
+
+<span class="k">void</span> <span class="f">printLevel</span>() {
+  Serial.<span class="f">print</span>(<span class="n">"Brightness: "</span>);
+  Serial.<span class="f">print</span>(level);
+  Serial.<span class="f">println</span>(<span class="n">"%"</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">if</span> (Serial.<span class="f">available</span>() &gt; <span class="n">0</span>) {
+    char cmd = Serial.<span class="f">read</span>();
+    <span class="k">if</span> (cmd == 'r') {
+      <span class="f">setColor</span>(<span class="n">255</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">"red"</span>);
+    }
+    <span class="k">if</span> (cmd == 'g') {
+      <span class="f">setColor</span>(<span class="n">0</span>, <span class="n">255</span>, <span class="n">0</span>, <span class="n">"green"</span>);
+    }
+    <span class="k">if</span> (cmd == 'b') {
+      <span class="f">setColor</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">255</span>, <span class="n">"blue"</span>);
+    }
+    <span class="k">if</span> (cmd == 'y') {
+      <span class="f">setColor</span>(<span class="n">255</span>, <span class="n">120</span>, <span class="n">0</span>, <span class="n">"yellow"</span>);
+    }
+    <span class="k">if</span> (cmd == 'w') {
+      <span class="f">setColor</span>(<span class="n">255</span>, <span class="n">255</span>, <span class="n">255</span>, <span class="n">"white"</span>);
+    }
+    <span class="k">if</span> (cmd == 'o') {
+      <span class="f">setColor</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="n">"off"</span>);
+    }
+    <span class="k">if</span> (cmd == '+' &amp;&amp; level &lt; <span class="n">100</span>) {
+      level = level + <span class="n">25</span>;
+      <span class="f">printLevel</span>();
+    }
+    <span class="k">if</span> (cmd == '-' &amp;&amp; level &gt; <span class="n">0</span>) {
+      level = level - <span class="n">25</span>;
+      <span class="f">printLevel</span>();
+    }
+    <span class="f">showColor</span>();
+  }
+}</code></pre>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Відкриваємо монітор і даємо команди</h2>
+  <div class="grid2">
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>У mBlock обери з’єднання <b>Serial</b>, режим <b>Завантажити</b> — і кнопка завантаження.</li>
+        <li>Відключись від плати в mBlock, щоб звільнити порт.</li>
+        <li>В Arduino IDE: Tools → Serial Monitor (Ctrl+Shift+M), швидкість <b>115200</b>.</li>
+        <li>Набери букву й натисни Enter.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Збери схему, у вікні Code обери режим <b>Text</b> і встав код.</li>
+        <li>«Start Simulation».</li>
+        <li>Внизу панелі коду — «Serial Monitor»: набери букву й натисни Send.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Так відповідає плата (перевірено в Tinkercad)</h3>
+<pre style="margin:8px 0 0">Commands: r g b y w o + -
+Color: red
+Brightness: 75%
+Brightness: 50%
+Color: yellow</pre>
+    <p class="small muted" style="margin-top:8px">Можна надіслати кілька букв разом: «--y» — дві команди «тьмяніше» і жовтий.</p>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Монітор порожній</td><td>Відкрили монітор не того порту</td><td>Обери порт своєї плати; натисни RESET на платі</td></tr>
+    <tr><td>Замість тексту — дивні значки</td><td>Різна швидкість або кирилиця</td><td>115200 для програми з mBlock (9600 для коду вище); повідомлення латиницею</td></tr>
+    <tr><td>Команда нічого не робить</td><td>Велика R або українська розкладка</td><td>Маленька латинська буква: r, g, b, y, w, o</td></tr>
+    <tr><td>Не той колір на команду</td><td>Помилка в коді букви</td><td>Звір числа з таблицею: r 114, g 103, b 98, y 121, w 119, o 111</td></tr>
+    <tr><td>«+» не робить яскравіше</td><td>Яскравість уже 100%</td><td>Спершу «−», потім «+»</td></tr>
+    <tr><td>Замість червоного світить зелений</td><td>Переплутані дроти</td><td>R → 9, G → 10, B → 11</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ лампу</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Фіолетовий</h3><p class="muted">Додай команду p (код 112): червоний і синій разом (255, 0, 255).</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Дрібніший крок</h3><p class="muted">Нехай «+» і «−» змінюють яскравість на 10% замість 25%.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Команда «?»</h3><p class="muted">Код 63. Плата пише поточні червоний, зелений, синій і яскравість, наприклад: 255 120 0 75%.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Лічильник команд</h3><p class="muted">Нова змінна «лічильник»: після кожної команди плата пише «Commands: 5».</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Дихання на команду</h3><p>Команда d вмикає «дихання» поточним кольором — як нічник з теми 3. Будь-яка інша буква його зупиняє.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Код будь-якої букви покаже програма з кроку 1. А «об’єднати» можна вкладати одне в одне скільки завгодно.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid4">
+    <div class="card"><h3>Послідовний порт</h3><p class="muted">розмова з комп’ютером по USB</p></div>
+    <div class="card"><h3>записати</h3><p class="muted">плата пише в монітор порту</p></div>
+    <div class="card"><h3>доступні · зчитати</h3><p class="muted">плата читає наші букви</p></div>
+    <div class="card"><h3>Код букви</h3><p class="muted">r = 114, + = 43</p></div>
+    <div class="card"><h3>об’єднати</h3><p class="muted">текст і змінні в одному рядку</p></div>
+    <div class="card"><h3>Блок із текстовим входом</h3><p class="muted">колір r g b назва</p></div>
+    <div class="card"><h3>Змінні</h3><p class="muted">пам’ятають колір і яскравість</p></div>
+    <div class="card"><h3>і</h3><p class="muted">обидві умови разом</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 5 · Потенціометр і аналогові входи</h3>
+    <p>Регулятор кольору: крутиш ручку — колір плавно змінюється. Збережи проєкт лампи — блок «показати колір» ще знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-03/">← Тема 3</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 4. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
