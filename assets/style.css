@@ -34,7 +34,8 @@ p { margin: 0 0 12px; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
 /* top bar */
-.topbar { background: var(--dark); color: #F2F4EE; }
+.topbar { background: var(--dark); color: #F2F4EE; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(15, 30, 36, .25); }
+section[id] { scroll-margin-top: 72px; }
 .topbar .wrap { display: flex; gap: 16px; align-items: center; justify-content: space-between; min-height: 56px; flex-wrap: wrap; }
 .topbar a { color: #F2F4EE; text-decoration: none; font-weight: 700; }
 .topbar nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 16px; }
@@ -125,3 +126,11 @@ details.code pre { overflow-x: auto; background: #13232A; color: #E8EEEA; border
 .pager a { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; text-decoration: none; font-weight: 700; }
 
 footer { color: var(--muted); font-size: 14px; padding: 24px 0 40px; border-top: 1px solid var(--line); margin-top: 24px; }
+
+/* sticky top bar on phones: one compact row of links */
+@media (max-width: 640px) {
+  .topbar .wrap { padding-top: 6px; padding-bottom: 6px; min-height: 0; gap: 2px; }
+  .topbar nav { gap: 14px; font-size: 15px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; width: 100%; scrollbar-width: none; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  section[id] { scroll-margin-top: 84px; }
+}
