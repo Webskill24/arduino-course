@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 9 · Ультразвуковий далекомір — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 9 з 20</p>
+    <h1>Ультразвуковий далекомір</h1>
+    <p class="lead">Проєкт уроку: <b>парктронік</b>. Що ближче перешкода, то частіше пищить бузер. Зелений світлодіод — вільно, жовтий — обережно, червоний — стоп.</p>
+    <div class="tags"><span>HC-SR04</span><span>луна</span><span>Trig і Echo</span><span>÷ 58</span><span>бузер</span><span>три зони</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Міні-метеостанція: TMP36, дробові числа і три зони через «якщо» всередині «інакше».</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Грати ноту на бузері (тема 6), власні блоки (тема 2) і зони з двома порогами (тема 8).</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата бачить відстань: ультразвук, луна і справжній парктронік.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Світлодіоди й бузер — знайомі. Нове одне: датчик, що міряє відстань звуком, якого ми не чуємо.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Розберемо HC-SR04</h3><p class="muted">Чотири ніжки, «рот» і «вухо» датчика.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зрозуміємо луну</h3><p class="muted">Як із часу польоту звуку отримати сантиметри.</p></div>
+    <div class="card"><div class="num">3</div><h3>Блок «виміряти»</h3><p class="muted">Він сам міряє відстань і кладе її в змінну.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зберемо парктронік</h3><p class="muted">Зелений, жовтий, червоний — і бузер, що пищить усе частіше.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>HC-SR04: ультразвуковий далекомір</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/hcsr04.png" alt="Датчик HC-SR04: синя плата з двома срібними циліндрами T і R та чотирма ніжками Vcc, Trig, Echo, Gnd" width="413" height="333" style="max-height:300px;width:auto;margin:0 auto">
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>T — «рот»</h3><p class="muted">Передавач: видає короткий писк ультразвуку 40 кГц. Людське вухо його не чує.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>R — «вухо»</h3><p class="muted">Приймач: ловить луну, що відбилась від перешкоди.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Чотири ніжки</h3><p class="muted"><b>Vcc</b> — 5V, <b>Trig</b> — «пищи!», <b>Echo</b> — відповідь, <b>Gnd</b> — земля.</p></div>
+      <div class="card"><h3>Діапазон</h3><p class="muted">Від 2 см до 4 м. У Tinkercad — до 336 см.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Луна: як кажан бачить у темряві</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Писк</h3><p class="muted">T видає ультразвук — 8 коротких хвиль.</p></div>
+    <div class="card"><div class="num">2</div><h3>Політ</h3><p class="muted">Звук летить до перешкоди зі швидкістю 343 м/с.</p></div>
+    <div class="card"><div class="num">3</div><h3>Відбиття</h3><p class="muted">Від стіни, руки чи машини звук повертається назад.</p></div>
+    <div class="card"><div class="num">4</div><h3>Луна</h3><p class="muted">R ловить луну. Датчик каже, скільки часу минуло.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Що далі — то довше</h3><p class="muted">Перешкода за 17 см — луна за 1 мілісекунду. За 1 метр — уже майже за 6 мс.</p></div>
+    <div class="card note"><h3>Туди й назад</h3><p>Звук пролітає відстань <b>двічі</b>. Тому час потім ділимо навпіл.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Trig і Echo: розмова з датчиком</h2>
+  <div class="grid2">
+    <div class="card"><h3>Trig: «пищи!»</h3><p class="muted">Arduino подає на Trig високий рівень рівно на 10 мікросекунд (мільйонних часток секунди). Це команда: зроби один вимір.</p></div>
+    <div class="card"><h3>Echo: «ось скільки»</h3><p class="muted">Датчик тримає Echo у високому рівні стільки часу, скільки летіла луна. Arduino міряє цю тривалість у мікросекундах.</p></div>
+  </div>
+  <div class="card accent" style="margin-top:12px"><h3>У mBlock це робить один блок</h3><p class="muted">Блок <span class="blk-label" style="background:#4CBFE6">ультразвуковий датчик зчитати контакти trig (7) echo (6)</span> з категорії «Датчик» сам подає команду на Trig, слухає Echo і перераховує час у сантиметри. У коді Arduino нижче ми побачимо, що він робить усередині.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Від мікросекунд до сантиметрів</h2>
+  <div class="grid3">
+    <div class="card"><h3>Час луни</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">1005 мкс</p><p class="muted">скільки Echo був високим</p></div>
+    <div class="card"><h3>Ділимо на 58</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">1005 / 58</p><p class="muted">одна дія замість трьох</p></div>
+    <div class="card accent"><h3>Відстань</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">17 см</p><p class="muted">як і показує Tinkercad</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Звідки 58?</b> Швидкість звуку — 0.0343 см за мікросекунду. Множимо час на швидкість і ділимо навпіл (туди й назад): 2 / 0.0343 ≈ 58. Тому просто ділимо час на 58.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Що показує датчик у Tinkercad</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Час луни, мкс</th><th>Відстань, см</th><th>Зона парктроніка</th></tr>
+    <tr><td>1005</td><td><b>17</b></td><td>червона — стоп</td></tr>
+    <tr><td>1817</td><td><b>31</b></td><td>жовта — обережно</td></tr>
+    <tr><td>2917</td><td><b>50</b></td><td>зелена — вільно</td></tr>
+    <tr><td>4407</td><td><b>75</b></td><td>зелена — вільно</td></tr>
+    <tr><td>6593</td><td><b>113</b></td><td>зелена — вільно</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Числа з Tinkercad</h3><p class="muted">Ми пересували кульку-перешкоду й записували монітор порту.</p></div>
+    <div class="card"><h3>Рівно 50 — уже зелена</h3><p class="muted">Умова «відстань &lt; 50»: число 50 не менше за 50.</p></div>
+    <div class="card"><h3>Перевір лінійкою</h3><p class="muted">На справжній платі постав коробку на 20 см — монітор має показати близько 20.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Три зони парктроніка</h2>
+  <div class="grid3">
+    <div class="card" style="border-left:8px solid #E5484D"><h3>відстань &lt; 20</h3><p class="muted"><b>Червоний + часте «біп».</b> Ближче 20 см: писк кожні 0.1 с — майже безперервно.</p></div>
+    <div class="card" style="border-left:8px solid #E8C317"><h3>відстань &lt; 50</h3><p class="muted"><b>Жовтий + рідке «біп».</b> Від 20 до 50 см: писк кожні 0.4 с.</p></div>
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>інакше</h3><p class="muted"><b>Зелений, тиша.</b> 50 см і далі — їдь спокійно.</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Датчик HC-SR04</td><td>Нова деталь: ультразвуковий далекомір</td></tr>
+    <tr><td>1</td><td>П’єзобузер</td><td>Той самий, що в піаніно з теми 6</td></tr>
+    <tr><td>3</td><td>Світлодіоди</td><td>Зелений, жовтий і червоний</td></tr>
+    <tr><td>3</td><td>Резистори 220 Ом</td><td>По одному на світлодіод: червоний · червоний · коричневий</td></tr>
+    <tr><td>13</td><td>Дроти «тато–тато»</td><td>6 чорних, червоний, синій, жовтий, рожевий, фіолетовий, зелений, помаранчевий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: HC-SR04 у стовпчиках 25–28, червоний дріт до 5V, синій до піна 7, жовтий до піна 6, чорний до GND; зелений, жовтий і червоний світлодіоди з резисторами 220 Ом і дротами до пінів 11, 10, 9; бузер: плюс рожевим дротом до піна 8, мінус до GND" width="1069" height="1090">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Trig → пін 7, Echo → пін 6</h3><p class="muted">Синій і жовтий дроти з ряду g, стовпчики 26 і 27.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Vcc → 5V, Gnd → GND</h3><p class="muted">Червоний дріт зі стовпчика 25, чорний — зі стовпчика 28.</p></div>
+      <div class="card" style="border-left:8px solid #E04CA0;margin-bottom:10px"><h3>Бузер → пін 8</h3><p class="muted">«+» рожевим дротом до піна 8, «−» чорним до GND.</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Світлодіоди → 11, 10, 9</h3><p class="muted">Зелений → 11, жовтий → 10, червоний → 9 — як у темі 8.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Чорний дріт: GND біля піна 13 → верхня рейка «−».</li>
+    <li>Світлодіоди у стовпчики 6–7, 11–12, 16–17. Катоди — чорними дротами до «−».</li>
+    <li>Резистори 220 Ом через канавку; з ряду a — до пінів 11, 10, 9.</li>
+    <li>HC-SR04 ніжками в ряд j, стовпчики 25–28: Vcc, Trig, Echo, Gnd.</li>
+    <li>З ряду g: 25 → 5V, 26 → пін 7, 27 → пін 6, 28 → GND.</li>
+    <li>Бузер: «+» → пін 8, «−» → GND. Датчик дивиться «очима» вперед — нічого не має їх закривати.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить парктронік</h2>
+  <ol class="steps">
+    <li><b>Виміряти:</b> писк і луна → відстань у змінну.</li>
+    <li><b>Показати:</b> Distance: … cm у моніторі.</li>
+    <li><b>Погасити все:</b> три світлодіоди → низький.</li>
+    <li><b>Обрати зону:</b> один світлодіод і «біп».</li>
+    <li><b>Пауза:</b> 0.1 або 0.4 с.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Пауза — це ритм писку.</b> Кожен прохід «завжди» — один короткий «біп». Що коротша пауза, то частіше він звучить. Тому в червоній зоні повний прохід триває 0.1 с, а в жовтій — 0.4 с.</p></div>
+  <p style="margin-top:12px">Програма складається з трьох власних блоків (<b>Мої блоки → Створити блок</b>, без входів) і короткої головної частини. Спершу створи змінну <span class="blk-label c-var">відстань</span>.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Тест: скільки сантиметрів?</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: записати ультразвуковий датчик зчитати контакти trig 7 echo 6 у послідовний порт; чекати 0.5 сек" width="1072" height="303"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Блок з категорії «Датчик»</h3><p class="muted">Блакитний блок «ультразвуковий датчик» сам міряє і віддає готові сантиметри.</p></div>
+    <div class="card"><h3>Рухай кульку</h3><p class="muted">Клацни датчик під час симуляції й перетягни кульку-перешкоду ближче чи далі.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Кулька на 15.1 см — монітор показує 15.22. Блок рахує з комою, тому два знаки після крапки.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Блок «виміряти»: відстань у змінну</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати відстань значення ультразвуковий датчик зчитати контакти trig 7 echo 6; записати об’єднати Distance: і (об’єднати відстань конвертувати у ціле число і cm) у послідовний порт" width="1366" height="268"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Один вимір — одна змінна</h3><p class="muted">Міряємо один раз і кладемо в «відстань». Далі всі перевірки беруть число звідти — датчик не пищить зайвий раз.</p></div>
+    <div class="card"><h3>Ціле число в моніторі</h3><p class="muted">«Конвертувати у ціле число» відкидає дріб: монітор пише «Distance: 15 cm», як у коді Arduino.</p></div>
+    <div class="card"><h3>Чому не «повернути число»?</h3><p class="muted">Власні блоки mBlock не вміють повертати значення. Тому результат кладемо в змінну — як у темі 5.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «погасити все»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-off.png" alt="Визначити погасити все: встановити цифровий порт 11, 10, 9 виводу на низький" width="661" height="302"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Знову «спершу погасити»</h3><p class="muted">Як у метеостанції: гасимо всі три, а потім вмикаємо один. Так ніколи не світять два одночасно.</p></div>
+      <div class="card"><h3>11, 10, 9</h3><p class="muted">Зелений, жовтий, червоний — ті самі піни, що в темі 8.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «обрати зону»: світло, писк і ритм</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-zone.png" alt="Визначити обрати зону: якщо відстань &lt; 20 тоді порт 9 на високий, контакт 8 грати ноту B5 0.05 долей, чекати 0.05 сек; інакше: якщо відстань &lt; 50 тоді порт 10 на високий, контакт 8 грати ноту B5 0.05 долей, чекати 0.35 сек; інакше порт 11 на високий, чекати 0.4 сек" width="700" height="872"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Нота B5 на 0.05 долі</h3><p class="muted">B5 — це 988 Гц, найближча нота до 1000 Гц. Одна доля в mBlock — 1 секунда, тому 0.05 долі — короткий «біп» на 50 мс.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Нота + пауза = ритм</h3><p class="muted">«Грати ноту» чекає, поки нота дозвучить. Тому в червоній зоні 0.05 + 0.05 = 0.1 с, а в жовтій 0.05 + 0.35 = 0.4 с.</p></div>
+      <div class="card note"><h3>Порядок перевірок важливий</h3><p>Спершу менша межа (20), потім більша (50). Інакше 15 см потрапить у жовту зону.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; завжди: виміряти; погасити все; обрати зону" width="303" height="359"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Читається як план</h3><p class="muted">Виміряти → погасити все → обрати зону. Пауза вже всередині «обрати зону».</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> 16 см — червоний і часте «біп», 43 см — жовтий і «біп», 82 і 113 см — зелений і тиша.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий парктронік кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут видно, що робить блок «ультразвуковий датчик» усередині: функція <code>readDistance()</code> подає команду на Trig, міряє Echo через <code>pulseIn</code> і повертає сантиметри.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">parktronik.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Парктронік · Тема 9</span>
+<span class="k">const int</span> TRIG_PIN = <span class="n">7</span>;
+<span class="k">const int</span> ECHO_PIN = <span class="n">6</span>;
+<span class="k">const int</span> BUZZER_PIN = <span class="n">8</span>;
+<span class="k">const int</span> GREEN_PIN = <span class="n">11</span>;
+<span class="k">const int</span> YELLOW_PIN = <span class="n">10</span>;
+<span class="k">const int</span> RED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> DANGER = <span class="n">20</span>; <span class="m">// ближче — стоп</span>
+<span class="k">const int</span> WARNING = <span class="n">50</span>; <span class="m">// ближче — обережно</span>
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(TRIG_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(ECHO_PIN, <span class="n">INPUT</span>);
+  <span class="f">pinMode</span>(BUZZER_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(GREEN_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(YELLOW_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(RED_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">int</span> <span class="f">readDistance</span>() {
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">LOW</span>);
+  <span class="f">delayMicroseconds</span>(<span class="n">2</span>);
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">HIGH</span>);
+  <span class="f">delayMicroseconds</span>(<span class="n">10</span>);
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">LOW</span>);
+  <span class="k">long</span> duration = <span class="f">pulseIn</span>(ECHO_PIN, <span class="n">HIGH</span>);
+  return duration / <span class="n">58</span>;
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> cm = <span class="f">readDistance</span>();
+  Serial.<span class="f">print</span>(<span class="n">"Distance: "</span>);
+  Serial.<span class="f">print</span>(cm);
+  Serial.<span class="f">println</span>(<span class="n">" cm"</span>);
+
+  <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">LOW</span>);
+  <span class="f">digitalWrite</span>(YELLOW_PIN, <span class="n">LOW</span>);
+  <span class="f">digitalWrite</span>(RED_PIN, <span class="n">LOW</span>);
+
+  <span class="k">if</span> (cm &lt; DANGER) {
+    <span class="f">digitalWrite</span>(RED_PIN, <span class="n">HIGH</span>); <span class="m">// стоп!</span>
+    <span class="f">tone</span>(BUZZER_PIN, <span class="n">1000</span>, <span class="n">50</span>);
+    <span class="f">delay</span>(<span class="n">100</span>);
+  } <span class="k">else</span> <span class="k">if</span> (cm &lt; WARNING) {
+    <span class="f">digitalWrite</span>(YELLOW_PIN, <span class="n">HIGH</span>); <span class="m">// обережно</span>
+    <span class="f">tone</span>(BUZZER_PIN, <span class="n">1000</span>, <span class="n">50</span>);
+    <span class="f">delay</span>(<span class="n">400</span>);
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">HIGH</span>); <span class="m">// вільно</span>
+    <span class="f">delay</span>(<span class="n">400</span>);
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>LOW · HIGH 10 мкс · LOW</h3><p class="muted">Команда «пищи!». <code>delayMicroseconds(10)</code> — пауза в мільйонних частках секунди.</p></div>
+    <div class="card"><h3>pulseIn і long</h3><p class="muted"><code>pulseIn(ECHO_PIN, HIGH)</code> міряє, скільки Echo тримається HIGH. <code>long</code> — «довге» ціле: час може бути більшим за 32 767.</p></div>
+    <div class="card"><h3>tone(…, 1000, 50)</h3><p class="muted">Третє число — тривалість: бузер сам замовкне через 50 мс і не зупиняє програму. Тому пауза в коді — 100 і 400 мс.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо парктронік</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation», відкрий Serial Monitor.</li>
+        <li>Клацни датчик — над ним з’явиться конус і кулька-перешкода.</li>
+        <li>Тягни кульку до датчика: зелений → жовтий → червоний.</li>
+        <li>Слухай: що ближче, то частіше «біп».</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Повільно веди долоню до датчика — і стеж за числом у моніторі та світлодіодами.</li>
+        <li>Постав книжку на 30 см. Монітор має показати 29–31.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>М’які речі</b> (светр, подушка) гасять луну — датчик їх «не бачить».</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Завжди 0 см</td><td>Trig і Echo переплутані місцями</td><td>Trig (стовпчик 26) → пін 7, Echo (27) → пін 6</td></tr>
+    <tr><td>Завжди 0, датчик мовчить</td><td>Немає живлення датчика</td><td>Vcc → 5V, Gnd → GND</td></tr>
+    <tr><td>Числа скачуть</td><td>Перешкода м’яка, мала або під кутом</td><td>Цілься в рівну тверду поверхню</td></tr>
+    <tr><td>Близько 0–2 см, хоч перешкода далеко</td><td>Щось закриває «очі» датчика</td><td>Прибери дроти й пальці з-перед T і R</td></tr>
+    <tr><td>Відстань є, бузер мовчить</td><td>Бузер не на піні 8 або без GND</td><td>«+» → пін 8, «−» → GND</td></tr>
+    <tr><td>Близько 15 см горить жовтий</td><td>Перевірки стоять не в тому порядку</td><td>Спершу «відстань &lt; 20», потім «відстань &lt; 50»</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ парктронік</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свої зони</h3><p class="muted">Зроби межі 10 і 30 см — як для іграшкової машинки.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Безперервний сигнал</h3><p class="muted">Ближче 5 см — бузер пищить не перестаючи: довга нота без паузи.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Плавний ритм</h3><p class="muted">Пауза залежить від відстані: «чекати (відстань / 100) сек» — що ближче, то частіше.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Висота тону</h3><p class="muted">Що ближче, то вища нота: кілька «якщо» з різними нотами для різних відстаней.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Без стрибків</h3><p>Міряй 5 разів підряд і бери середнє — числа перестануть скакати.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для середнього: змінна «сума» = 0, «повторити 5» з «змінити сума на (ультразвуковий датчик)», потім «відстань = сума / 5».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>HC-SR04</h3><p class="muted">T пищить, R ловить луну</p></div>
+    <div class="card"><h3>Луна</h3><p class="muted">звук летить туди й назад</p></div>
+    <div class="card"><h3>Trig і Echo</h3><p class="muted">команда «пищи!» і час луни</p></div>
+    <div class="card"><h3>час / 58</h3><p class="muted">мікросекунди → сантиметри</p></div>
+    <div class="card"><h3>Ультразвуковий датчик</h3><p class="muted">блок mBlock, що віддає сантиметри</p></div>
+    <div class="card"><h3>Нота + пауза</h3><p class="muted">ритм писку парктроніка</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 10 · Сервопривід</h3>
+    <p>Автоматичний шлагбаум: машина під’їхала — далекомір її бачить, і сервопривід піднімає стрілу. Збережи проєкт парктроніка — блок «виміряти» знадобиться вже наступного разу!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-08/">← Тема 8</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 9. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
