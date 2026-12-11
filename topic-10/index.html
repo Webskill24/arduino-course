@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 10 · Сервопривід — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 10 з 20</p>
+    <h1>Сервопривід</h1>
+    <p class="lead">Проєкт уроку: <b>автоматичний шлагбаум</b>. Машина під’їхала — далекомір її бачить, і стріла піднімається сама.</p>
+    <div class="tags"><span>сервопривід</span><span>кут 0° і 90°</span><span>сервомотор встановити кут</span><span>далекомір</span><span>якщо … інакше</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Парктронік: HC-SR04, луна і блок «виміряти».</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Бачити відстань: плата знає, як далеко перешкода — у сантиметрах.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата рухає: сервопривід повертається на точний кут — перший справжній рух у курсі.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Половина курсу позаду! Досі плата світила й звучала. Тепер вона вперше щось фізично рухатиме.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Розберемо сервопривід</h3><p class="muted">Три дроти, мотор, шестерні — і чому він знає свій кут.</p></div>
+    <div class="card"><div class="num">2</div><h3>Блок сервомотора</h3><p class="muted">«Сервомотор контакт 3 встановити кут 90» — і вал повертається.</p></div>
+    <div class="card"><div class="num">3</div><h3>Два положення</h3><p class="muted">0° — стріла лежить, 90° — піднята.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зберемо шлагбаум</h3><p class="muted">Далекомір з теми 9 бачить машину — сервопривід відкриває проїзд.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Сервопривід: мотор, що знає свій кут</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/servo.png" alt="Сервопривід Tower Pro SG90: синій прозорий корпус, біла качалка на валу і три дроти — коричневий, червоний, помаранчевий" width="503" height="469" style="max-height:340px;width:auto;margin:0 auto">
+      <figcaption>Фото: Suyash Dwivedi, Wikimedia Commons, CC BY-SA 4.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Що всередині</h3><p class="muted">Маленький мотор, шестерні й датчик положення. Плата каже кут — серво сам туди повертається і тримає його.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Три дроти</h3><p class="muted">Коричневий (або чорний) — GND, червоний — 5V, помаранчевий (або жовтий, білий) — сигнал.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Кут від 0° до 180°</h3><p class="muted">Це не колесо: серво повертається лише на пів оберту.</p></div>
+      <div class="card"><h3>Качалка</h3><p class="muted">Біла пластинка на валу. До неї кріплять стрілу шлагбаума.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як серво дізнається потрібний кут</h2>
+  <div class="grid3">
+    <div class="card"><h3>Імпульс 1 мс</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">0°</p><p class="muted">короткий сигнал</p></div>
+    <div class="card"><h3>Імпульс 1.5 мс</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">90°</p><p class="muted">середній</p></div>
+    <div class="card"><h3>Імпульс 2 мс</h3><p style="font-size:1.8em;font-weight:800;margin:4px 0">180°</p><p class="muted">довгий</p></div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>50 разів на секунду</h3><p class="muted">По сигнальному дроту йде імпульс кожні 20 мс. Його довжина — це команда «який кут».</p></div>
+    <div class="card"><h3>Серво тримає кут</h3><p class="muted">Датчик усередині порівнює, де вал зараз, і докручує мотор, доки не збіжеться.</p></div>
+    <div class="card accent"><h3>Рахувати не треба</h3><p class="muted">Імпульси формує сам блок <span class="blk-label" style="background:#4A90E2">сервомотор контакт (3) встановити кут (90)</span>. Ми просто пишемо кут у градусах.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Два положення шлагбаума</h2>
+  <div class="grid2">
+    <div class="card" style="border-left:8px solid #E5484D"><h3>кут 0°</h3><p class="muted"><b>Стріла лежить — проїзд закрито.</b> Горить червоний світлодіод.</p></div>
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>кут 90°</h3><p class="muted"><b>Стріла піднята — проїжджай.</b> Горить зелений світлодіод.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Якщо на справжній моделі стріла стоїть криво, змінюєш лише числа 0 і 90 у блоках серво — решта програми та сама.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Логіка шлагбаума</h2>
+  <div class="grid2">
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>відстань &lt; 30</h3><p class="muted"><b>Машина є:</b> підняти стрілу, зелений, чекати 3 с. Машина встигає проїхати, і стріла не «клацає» над нею.</p></div>
+    <div class="card" style="border-left:8px solid #E5484D"><h3>інакше</h3><p class="muted"><b>Нікого:</b> опустити стрілу, червоний. Перевіряємо знову через 0.2 с — шлагбаум реагує швидко.</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Сервопривід</td><td>Нова деталь: є в наборі разом з качалками</td></tr>
+    <tr><td>1</td><td>Датчик HC-SR04</td><td>Той самий, що в парктроніку з теми 9</td></tr>
+    <tr><td>2</td><td>Світлодіоди</td><td>Зелений і червоний — як світлофор біля шлагбаума</td></tr>
+    <tr><td>2</td><td>Резистори 220 Ом</td><td>По одному на світлодіод</td></tr>
+    <tr><td>12</td><td>Дроти «тато–тато»</td><td>4 чорні, 2 червоні, коричневий, синій, жовтий, рожевий, фіолетовий, помаранчевий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: HC-SR04 у стовпчиках 25–28 з дротами до 5V, пінів 7 і 6 та GND; зелений і червоний світлодіоди з резисторами до пінів 11 і 9; сервопривід: червоний дріт у стовпчик 25, коричневий у стовпчик 28, сигнал рожевим дротом до піна 3" width="1351" height="1362">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E04CA0;margin-bottom:10px"><h3>Сервопривід → пін 3</h3><p class="muted">Сигнальний (помаранчевий) дріт серво — рожевим дротом до піна 3.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Живлення серво</h3><p class="muted">Червоний — у стовпчик 25 (там 5V датчика), коричневий — у стовпчик 28 (GND).</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>HC-SR04 як у темі 9</h3><p class="muted">Trig → 7, Echo → 6, Vcc → 5V, Gnd → GND.</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Світлодіоди → 11 і 9</h3><p class="muted">Зелений → пін 11, червоний → пін 9. Жовтий з теми 9 тут не потрібен.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Почни зі схеми теми 9: прибери бузер і жовтий світлодіод з його резистором і дротами.</li>
+    <li>Світлодіоди: зелений (6–7) → пін 11, червоний (16–17) → пін 9. Катоди — до «−».</li>
+    <li>HC-SR04 у стовпчиках 25–28: Trig → 7, Echo → 6, Vcc → 5V, Gnd → GND.</li>
+    <li>Червоний дріт серво → ряд i, стовпчик 25 — там уже є 5V.</li>
+    <li>Коричневий дріт серво → ряд i, стовпчик 28 — це GND. Помаранчевий → пін 3.</li>
+    <li>Не крути качалку рукою, коли серво ввімкнене, — можна зламати шестерні.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить шлагбаум</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> стріла опущена — кут 0.</li>
+    <li><b>Виміряти:</b> блок «виміряти» з теми 9.</li>
+    <li><b>Машина ближче 30 см?</b> відстань &lt; 30.</li>
+    <li><b>Так — підняти:</b> кут 90, зелений, пауза 3 с.</li>
+    <li><b>Ні — опустити:</b> кут 0, червоний, пауза 0.2 с.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Шлагбаум не «забуває» машину.</b> Поки машина стоїть перед датчиком, кожен прохід «завжди» знову бачить її ближче 30 см — і стріла лишається піднятою. Опуститься лише тоді, коли машина проїде.</p></div>
+  <p style="margin-top:12px">Програма — це три власні блоки (<b>Мої блоки → Створити блок</b>, без входів) і головна частина. Змінна <span class="blk-label c-var">відстань</span> — та сама, що в темі 9.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Тест: серво ходить туди-сюди</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: сервомотор контакт 3 встановити кут 0; чекати 1.5 сек; сервомотор контакт 3 встановити кут 90; чекати 1.5 сек" width="572" height="423"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Що побачиш</h3><p class="muted">Качалка повертається на чверть оберту і назад — кожні півтори секунди.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Вал серво ходить між двома положеннями, що відрізняються на 90°.</p></div>
+    <div class="card"><h3>Не рухається?</h3><p class="muted">Перевір, що сигнальний дріт саме на піні 3, а серво має 5V і GND.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Блок «виміряти»: готовий з теми 9</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати відстань значення ультразвуковий датчик зчитати контакти trig 7 echo 6; записати об’єднати Distance: і (об’єднати відстань конвертувати у ціле число і cm) у послідовний порт" width="1366" height="268"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Без жодної зміни</h3><p class="muted">Той самий блок, що в парктроніку. Для цього ми й зробили його окремим!</p></div>
+    <div class="card"><h3>Повторне використання</h3><p class="muted">Добре зроблений блок переносять з проєкту в проєкт, як деталь з набору.</p></div>
+    <div class="card"><h3>Нагадування</h3><p class="muted">Писк на Trig, луна на Echo, сантиметри — у змінну «відстань» і в монітор.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «підняти стрілу»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-up.png" alt="Визначити підняти стрілу: сервомотор контакт 3 встановити кут 90; встановити цифровий порт 11 на високий; порт 9 на низький; записати Barrier: OPEN у послідовний порт; чекати 3 сек" width="662" height="412"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Кут 90</h3><p class="muted">Стріла піднімається на чверть оберту.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Зелений світить, червоний гасне</h3><p class="muted">Як світлофор біля справжнього шлагбаума.</p></div>
+      <div class="card"><h3>Чекати 3 секунди</h3><p class="muted">Стріла точно піднята — машина встигає проїхати.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «опустити стрілу»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-down.png" alt="Визначити опустити стрілу: сервомотор контакт 3 встановити кут 0; встановити цифровий порт 11 на низький; порт 9 на високий; чекати 0.2 сек" width="661" height="357"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Кут 0</h3><p class="muted">Стріла повертається вниз. Якщо вона вже там — серво просто стоїть.</p></div>
+      <div class="card"><h3>Чекати 0.2 секунди</h3><p class="muted">Коротка пауза — і знову вимір. Шлагбаум швидко помітить нову машину.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; сервомотор контакт 3 встановити кут 0; завжди: виміряти; якщо відстань &lt; 30 тоді підняти стрілу, інакше опустити стрілу" width="552" height="561"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Кут 0 до «завжди»</h3><p class="muted">Одразу після ввімкнення опускаємо стрілу — шлагбаум стартує закритим.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Тільки два стани</h3><p class="muted">Вистачає одного «якщо … інакше»: стріла або піднята, або опущена.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> 6 і 19 см — стріла піднята, зелений і «Barrier: OPEN»; 34 і 110 см — стріла опущена, червоний.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий шлагбаум кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут з’являється перша бібліотека курсу — <code>Servo.h</code>: саме її використовує й блок сервомотора в mBlock.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">shlagbaum.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Автоматичний шлагбаум · Тема 10</span>
+#include &lt;Servo.h&gt;
+
+<span class="k">const int</span> TRIG_PIN = <span class="n">7</span>;
+<span class="k">const int</span> ECHO_PIN = <span class="n">6</span>;
+<span class="k">const int</span> SERVO_PIN = <span class="n">3</span>;
+<span class="k">const int</span> GREEN_PIN = <span class="n">11</span>;
+<span class="k">const int</span> RED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> OPEN_CM = <span class="n">30</span>; <span class="m">// ближче — відкрити</span>
+<span class="k">const int</span> CLOSED = <span class="n">0</span>; <span class="m">// кут: стріла лежить</span>
+<span class="k">const int</span> OPENED = <span class="n">90</span>; <span class="m">// кут: стріла піднята</span>
+
+Servo barrier;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(TRIG_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(ECHO_PIN, <span class="n">INPUT</span>);
+  <span class="f">pinMode</span>(GREEN_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(RED_PIN, <span class="n">OUTPUT</span>);
+  barrier.<span class="f">attach</span>(SERVO_PIN);
+  barrier.<span class="f">write</span>(CLOSED);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">int</span> <span class="f">readDistance</span>() {
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">LOW</span>);
+  <span class="f">delayMicroseconds</span>(<span class="n">2</span>);
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">HIGH</span>);
+  <span class="f">delayMicroseconds</span>(<span class="n">10</span>);
+  <span class="f">digitalWrite</span>(TRIG_PIN, <span class="n">LOW</span>);
+  <span class="k">long</span> duration = <span class="f">pulseIn</span>(ECHO_PIN, <span class="n">HIGH</span>);
+  return duration / <span class="n">58</span>;
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> cm = <span class="f">readDistance</span>();
+  Serial.<span class="f">print</span>(<span class="n">"Distance: "</span>);
+  Serial.<span class="f">print</span>(cm);
+  Serial.<span class="f">println</span>(<span class="n">" cm"</span>);
+
+  <span class="k">if</span> (cm &lt; OPEN_CM) {
+    barrier.<span class="f">write</span>(OPENED); <span class="m">// машина є — піднімаємо</span>
+    <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">HIGH</span>);
+    <span class="f">digitalWrite</span>(RED_PIN, <span class="n">LOW</span>);
+    Serial.<span class="f">println</span>(<span class="n">"Barrier: OPEN"</span>);
+    <span class="f">delay</span>(<span class="n">3000</span>); <span class="m">// час проїхати</span>
+  } <span class="k">else</span> {
+    barrier.<span class="f">write</span>(CLOSED); <span class="m">// нікого — опускаємо</span>
+    <span class="f">digitalWrite</span>(GREEN_PIN, <span class="n">LOW</span>);
+    <span class="f">digitalWrite</span>(RED_PIN, <span class="n">HIGH</span>);
+    <span class="f">delay</span>(<span class="n">200</span>);
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>#include &lt;Servo.h&gt;</h3><p class="muted">Підключаємо бібліотеку — готовий код від розробників Arduino. Завжди на самому початку.</p></div>
+    <div class="card"><h3>Servo barrier;</h3><p class="muted">Створюємо об’єкт — «пульт» для серво з іменем barrier. <code>barrier.attach(3)</code> — на якому піні сигнал.</p></div>
+    <div class="card"><h3>barrier.write(90)</h3><p class="muted">Головна команда: повернутись на кут 90°. Крапка — «пульт barrier, виконай write», як у <code>Serial.print</code>.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо шлагбаум</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation» — стріла опускається, горить червоний.</li>
+        <li>Клацни датчик і підсунь кульку ближче 30 см.</li>
+        <li>Качалка повертається на 90°, світиться зелений.</li>
+        <li>Відсунь кульку — за 3 с стріла опуститься.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Приклей до качалки паличку від морозива або смужку картону з набору.</li>
+        <li>Постав датчик збоку від «дороги» і під’їдь іграшковою машинкою.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>Стріла стоїть криво?</b> Зніми качалку й надягни під іншим кутом, коли серво на 0°.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>'Servo' does not name a type</td><td>У коді Arduino немає <code>#include &lt;Servo.h&gt;</code></td><td>Додай рядок підключення на самому початку</td></tr>
+    <tr><td>Серво не рухається</td><td>Сигнал не на піні 3 або немає 5V/GND</td><td>Помаранчевий → 3, червоний → 5V, коричневий → GND</td></tr>
+    <tr><td>Серво тремтить, плата перезапускається</td><td>Мотору бракує струму</td><td>Конденсатор 100 мкФ з набору між 5V і GND біля серво («−» до GND)</td></tr>
+    <tr><td>Стріла рухається навпаки</td><td>Кути переплутані</td><td>Поміняй місцями 0 і 90 у блоках «підняти» й «опустити»</td></tr>
+    <tr><td>Стріла «клацає» над машиною</td><td>Немає паузи після підняття</td><td>«Чекати 3 сек» у блоці «підняти стрілу»</td></tr>
+    <tr><td>Відкривається, коли нікого немає</td><td>Датчик бачить стіну чи дріт</td><td>Розверни датчик або зменш 30</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ шлагбаум</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свій кут</h3><p class="muted">Підбери кути так, щоб стріла на твоїй моделі стояла рівно.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Сигнал «увага»</h3><p class="muted">Додай бузер: коротке «біп» перед тим, як стріла опуститься.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Плавна стріла</h3><p class="muted">Піднімай не одразу: «повторити 90» зі змінною «кут», яка щоразу більшає на 1, і «чекати 0.015».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Ручне керування</h3><p class="muted">Кнопка з теми 2 відкриває шлагбаум незалежно від датчика.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Лічильник машин</h3><p>Рахуй, скільки разів відкривався шлагбаум, і виводь число в монітор.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для плавності: «задати кут = 0», «повторити 90 [змінити кут на 1; сервомотор контакт 3 встановити кут (кут); чекати 0.015]».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Сервопривід</h3><p class="muted">мотор, що тримає кут 0–180°</p></div>
+    <div class="card"><h3>Імпульс 1–2 мс</h3><p class="muted">його довжина задає кут</p></div>
+    <div class="card"><h3>Сервомотор встановити кут</h3><p class="muted">блок mBlock: пін і кут у градусах</p></div>
+    <div class="card"><h3>Servo.h</h3><p class="muted">перша бібліотека в коді Arduino</p></div>
+    <div class="card"><h3>attach · write</h3><p class="muted">прив’язати пін і задати кут</p></div>
+    <div class="card"><h3>Повторне використання</h3><p class="muted">блок «виміряти» з теми 9</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 11 · LCD-дисплей 1602</h3>
+    <p>Метеостанція з екраном: температура з теми 8 — не в моніторі, а на справжньому дисплеї. Збережи проєкт шлагбаума — роботу з бібліотеками продовжимо!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-09/">← Тема 9</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 10. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
