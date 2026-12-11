@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 2 · Кнопки й цифрові входи — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 2 з 20</p>
+    <h1>Кнопки й цифрові входи</h1>
+    <p class="lead">Проєкт уроку: <b>світлофор для пішоходів</b>. Машинам горить зелений, а коли пішохід натискає кнопку, світлофор зупиняє машини й дає зелений людям.</p>
+    <div class="tags"><span>вхід і вихід</span><span>тактова кнопка</span><span>підтягувальний резистор</span><span>читати цифровий порт</span><span>якщо … тоді</span><span>власні блоки</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">RGB-світлофор: один світлодіод показував червоний, жовтий і зелений по колу.</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Керувати виходами: цифровий порт, ШІМ, «чекати», «повторити», власний блок.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Слухати кнопку: плата дізнається, що її натиснули, і реагує.</p></div>
+  </div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зрозуміємо входи</h3><p class="muted">Чим вхід відрізняється від виходу і як влаштована кнопка.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зберемо схему</h3><p class="muted">Два світлофори з окремих світлодіодів і кнопка для пішоходів.</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимо плату слухати</h3><p class="muted">Блок «читати цифровий порт», умова «якщо» і власні блоки.</p></div>
+    <div class="card"><div class="num">4</div><h3>Переведемо пішоходів</h3><p class="muted">Натискаєш кнопку — світлофор зупиняє машини.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Вихід говорить, вхід слухає</h2>
+  <p>Той самий пін може або подавати напругу (вихід), або вимірювати її (вхід). mBlock сам вирішує, яким буде пін, за блоком, який ти поставив.</p>
+  <div class="grid2">
+    <div class="card"><h3>Вихід — плата керує</h3><p class="muted">Вмикає світлодіод, звук, мотор.</p><p><span class="blk-label c-pin">встановити цифровий порт 8 виводу на високий</span></p><p class="small muted">Тема 1: світлофор</p></div>
+    <div class="card accent"><h3>Вхід — плата слухає</h3><p class="muted">Дізнається, чи натиснута кнопка. Блок повертає <b>1</b> або <b>0</b>.</p><p><span class="blk-label c-pin">читати цифровий порт 2</span></p><p class="small muted">Сьогодні: кнопка пішохода</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Тактова кнопка</h2>
+  <div class="split">
+    <figure class="photo" style="max-width:380px">
+      <img src="img/button.png" alt="Тактова кнопка 6×6 мм: чорна квадратна кнопка з круглою клавішею і чотирма металевими ніжками" width="384" height="421">
+      <figcaption>Фото: Pabloab, CC BY-SA 4.0, Wikimedia Commons</figcaption>
+    </figure>
+    <div class="grid2">
+      <div class="card"><h3>Натиснув — коло замкнулося</h3><p class="muted">Усередині металева пластинка. Натискаєш — вона з’єднує контакти, відпускаєш — пружинить назад.</p></div>
+      <div class="card"><h3>4 ніжки = 2 пари</h3><p class="muted">Ніжки попарно з’єднані завжди. Кнопка з’єднує одну пару з другою.</p></div>
+      <div class="card"><h3>Ставимо через канавку</h3><p class="muted">Так пари опиняються в різних половинах макетної плати і не замикаються.</p></div>
+      <div class="card"><h3>Беремо ніжки навхрест</h3><p class="muted">Дві ніжки по діагоналі — і кнопка спрацює, хоч як її повернути.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Проблема «висячого» входу і резистор 10 кОм</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Без резистора вхід «висить»</h3>
+      <p class="muted">Поки кнопку не натиснуто, пін не під’єднаний ні до чого. Він ловить перешкоди, як антена, і читає що завгодно: 1, 0, 0, 1, 0…</p>
+    </div>
+    <div class="card accent">
+      <h3>Рішення: «притягнути» вхід до 5V</h3>
+      <p class="muted">Резистор 10 кОм з’єднує пін 2 з 5V. Тоді без натискання там завжди 1. Натиснули — кнопка з’єднує пін з GND, і там 0.</p>
+    </div>
+  </div>
+  <div class="tablewrap" style="margin-top:16px"><table>
+    <tr><th>Кнопка</th><th>«читати цифровий порт 2»</th><th>Чому</th></tr>
+    <tr><td>відпущена</td><td><b>1</b> (високий)</td><td>резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>натиснута</td><td><b>0</b> (низький)</td><td>кнопка з’єднує пін з GND</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:16px">
+    <p><b>Логіка навпаки!</b> Натиснуто = 0, відпущено = 1. Тому в блоках перевіряємо <span class="blk-label" style="background:#59C059">читати цифровий порт 2 = 0</span>.</p>
+    <p class="small">Чому резистор зовнішній? У коді Arduino його можна ввімкнути всередині плати (<code>INPUT_PULLUP</code>), але блок mBlock «читати цифровий порт» робить звичайний вхід. Тож ставимо резистор 10 кОм на макетну плату — він є в наборі.</p>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Умова «якщо … тоді … інакше»</h2>
+  <div class="grid3">
+    <div class="card"><h3>Питання до плати</h3><p><span class="blk-label c-control">якщо &lt;читати цифровий порт 2 = 0&gt; тоді</span></p><p class="muted">«Кнопку натиснуто?»</p></div>
+    <div class="card"><h3>Так</h3><p class="muted">Виконуються блоки всередині «тоді»: пішохідний зелений світить.</p></div>
+    <div class="card"><h3>Ні — «інакше»</h3><p class="muted">Виконуються блоки в «інакше»: зелений не світить. Без «інакше» плата просто йде далі.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">Зелений шестикутний блок <span class="blk-label" style="background:#59C059">( ) = ( )</span> з категорії <b>Оператори</b> порівнює два значення: «чи дорівнює?»</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Окремі світлодіоди: плюс і мінус</h2>
+  <div class="grid4">
+    <div class="card"><h3>Довга ніжка — анод (+)</h3><p class="muted">Через резистор 220 Ом і дріт — до піна Arduino.</p></div>
+    <div class="card"><h3>Коротка ніжка — катод (−)</h3><p class="muted">Чорним дротом — до мінуса (рейка «−», GND).</p></div>
+    <div class="card"><h3>Кожному — свій резистор</h3><p class="muted">5 світлодіодів = 5 резисторів 220 Ом.</p></div>
+    <div class="card note"><h3>Не світиться? Переверни</h3><p>Світлодіод пропускає струм лише в один бік. Нічого не згорить — просто вставлений навпаки.</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>5</td><td>Світлодіоди 5 мм</td><td>2 червоні, 1 жовтий, 2 зелені</td></tr>
+    <tr><td>5</td><td>Резистори 220 Ом</td><td>Червоний · червоний · коричневий — по одному на світлодіод</td></tr>
+    <tr><td>1</td><td>Резистор 10 кОм</td><td>Коричневий · чорний · помаранчевий — «притягує» вхід кнопки до 5V</td></tr>
+    <tr><td>1</td><td>Тактова кнопка 6×6 мм</td><td>Ставимо через канавку макетної плати</td></tr>
+    <tr><td>14</td><td>Дроти «тато–тато»</td><td>7 чорних (мінус), 6 кольорових (до пінів) і червоний для 5V</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: п’ять світлодіодів із резисторами на макетній платі, кнопка в стовпчиках 25–27, резистор 10 кОм від стовпчика 27 до плюса, дроти до пінів 12, 11, 10, 9, 8, 2, 5V і GND" width="1183" height="1196">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Світлофор для машин</h3><p class="muted">Червоний → пін 12, жовтий → пін 11, зелений → пін 10</p></div>
+      <div class="card" style="border-left:8px solid #2E9E57;margin-bottom:10px"><h3>Світлофор для пішоходів</h3><p class="muted">Червоний → пін 9, зелений → пін 8</p></div>
+      <div class="card" style="border-left:8px solid #E8A317;margin-bottom:10px"><h3>Кожен світлодіод</h3><p class="muted">Анод (довга ніжка) → резистор 220 Ом → кольоровий дріт до піна. Катод → чорний дріт до рейки «−».</p></div>
+      <div class="card" style="border-left:8px solid #2E6BD6;margin-bottom:10px"><h3>Кнопка</h3><p class="muted">Синій дріт від a27 → пін 2, чорний від g25 → рейка «−». Ніжки навхрест.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Резистор 10 кОм і 5V</h3><p class="muted">Резистор з рейки «+» у стовпчик 27 (i27). Червоний дріт від 5V Arduino → верхня рейка «+».</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Мінус для всіх</h3><p class="muted">Чорний дріт від GND Arduino до верхньої рейки «−».</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Чорний дріт від GND Arduino до верхньої рейки «−».</li>
+    <li>Світлодіоди в ряд h, коротка ніжка ліворуч: стовпчики 3, 7, 11, 16, 20.</li>
+    <li>Резистори 220 Ом через канавку під довгими ніжками: 4, 8, 12, 17, 21.</li>
+    <li>Чорні дроти від коротких ніжок (ряд g) до рейки «−».</li>
+    <li>Кнопка через канавку (25–27): чорний дріт від g25 до «−», синій від a27 до піна 2.</li>
+    <li>Резистор 10 кОм: одна ніжка в рейку «+» над стовпчиком 27, друга — в i27. Червоний дріт від 5V Arduino до рейки «+».</li>
+    <li>Кольорові дроти з ряду a до пінів 12, 11, 10, 9, 8. Перевір — і лише тоді USB.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Як працює світлофор для пішоходів</h2>
+  <ol class="steps">
+    <li><b>Звичайний стан:</b> машинам зелений, пішоходам червоний.</li>
+    <li><b>Пішохід натиснув:</b> «читати цифровий порт 2» дає 0.</li>
+    <li><b>Зелений блимає</b> машинам 3 рази.</li>
+    <li><b>Жовтий</b> машинам 2 с.</li>
+    <li><b>Пішоходи йдуть:</b> машинам червоний, пішоходам зелений, 5 с.</li>
+    <li><b>Червоний + жовтий</b> машинам 1 с; пішоходам знову червоний.</li>
+    <li><b>Знову зелений</b> машинам, щонайменше 5 с.</li>
+  </ol>
+  <p class="muted" style="margin-top:12px">Усе від «зелений блимає» до кінця складемо в один власний блок «цикл для пішоходів».</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: кнопка вмикає зелений для пішоходів</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up, завжди: якщо читати цифровий порт 2 = 0 тоді встановити цифровий порт 8 виводу на високий, інакше встановити цифровий порт 8 виводу на низький" width="698" height="451"></div>
+    <div>
+      <ol class="steps">
+        <li>З <b>Подій</b> — <span class="blk-label c-event">when Arduino Uno starts up</span>, під нього <span class="blk-label c-control">завжди</span>.</li>
+        <li>З <b>Управління</b> — <span class="blk-label c-control">якщо … тоді … інакше</span>.</li>
+        <li>З <b>Операторів</b> встав у «якщо» блок <span class="blk-label" style="background:#59C059">( ) = ( )</span>, ліворуч — <span class="blk-label c-pin">читати цифровий порт 2</span>, праворуч — <b>0</b>.</li>
+        <li>У «тоді» — порт 8 <b>високий</b>, в «інакше» — порт 8 <b>низький</b>.</li>
+      </ol>
+      <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> поки тримаєш кнопку, пішохідний зелений світить, відпускаєш — гасне. Не світить? Переверни світлодіод або перевір дроти кнопки й резистор 10 кОм.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Власні блоки: команди для світлофорів</h2>
+  <p>Щоб не ставити щоразу три блоки портів, створимо в <b>Мої блоки → Створити блок</b> короткі команди. Кожна просто вмикає й вимикає потрібні світлодіоди. Назву блоку пишемо в полі, а входи не додаємо.</p>
+  <div class="grid2">
+    <div>
+      <h3>Для машин (піни 12, 11, 10)</h3>
+      <div class="blocks"><img src="img/blocks-cars.png" alt="П’ять власних блоків: машинам зелений (12 низький, 11 низький, 10 високий), машинам жовтий (12 низький, 11 високий, 10 низький), машинам червоний (12 високий, 11 низький, 10 низький), машинам червоний і жовтий (12 високий, 11 високий, 10 низький), машинам вимкнути (усі низький)" width="657" height="1478"></div>
+    </div>
+    <div>
+      <h3>Для пішоходів (піни 9, 8)</h3>
+      <div class="blocks"><img src="img/blocks-peds.png" alt="Два власні блоки: пішоходам червоний (9 високий, 8 низький) і пішоходам зелений (9 низький, 8 високий)" width="658" height="476"></div>
+      <div class="card" style="margin-top:16px">
+        <h3>Одна команда — весь світлофор</h3>
+        <p class="muted">Як блок «колір» у темі 1: замість трьох блоків портів ставимо один. Наприклад, <span class="blk-label c-my">машинам зелений</span> гасить червоний і жовтий та вмикає зелений.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «цикл для пішоходів»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-cycle.png" alt="Визначити цикл для пішоходів: повторити 3 (машинам вимкнути, чекати 0.5 сек, машинам зелений, чекати 0.5 сек); машинам жовтий, чекати 2 сек; машинам червоний, пішоходам зелений, чекати 5 сек; пішоходам червоний, машинам червоний і жовтий, чекати 1 сек; машинам зелений, чекати 5 сек" width="358" height="1031"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>повторити 3</h3><p class="muted">Зелений для машин тричі блимає: «увага, зараз перемкнеться».</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>машинам жовтий · 2 с</h3><p class="muted">Машини готуються зупинитися.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Машинам червоний — пішоходам зелений</h3><p class="muted">Завжди разом: поки машини стоять, пішоходи переходять 5 секунд.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Спершу стоп для пішоходів</h3><p class="muted">Пішохідний червоний вмикаємо раніше, ніж машинам дозволяємо їхати.</p></div>
+      <div class="card"><h3>чекати 5 сек у кінці</h3><p class="muted">Зелений для машин щонайменше 5 с, щоб нові натискання не зупиняли їх одразу.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: чекаємо кнопку</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up, завжди: машинам зелений, пішоходам червоний, якщо читати цифровий порт 2 = 0 тоді цикл для пішоходів" width="654" height="468"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Звичайний стан</h3><p class="muted">Машинам зелений, пішоходам червоний — поки ніхто не натиснув.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Перевіряємо постійно</h3><p class="muted">«Завжди» повторюється тисячі разів на секунду, тому натискання не пропуститься.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Під час циклу кнопку не чуємо</h3><p class="muted">Це нормально: пішохід уже отримав свій зелений.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> після натискання зелений для машин блимає 3 рази → жовтий 2 с → машинам червоний і пішоходам зелений 5 с → червоний + жовтий 1 с → знову зелений.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий світлофор кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Власні блоки тут — функції <code>setCars</code>, <code>setPeds</code> і <code>pedestrianCycle</code>, а «якщо» — <code>if</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">pishohidnyi.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Пішохідний світлофор · Тема 2</span>
+<span class="k">const int</span> CAR_RED = <span class="n">12</span>;
+<span class="k">const int</span> CAR_YELLOW = <span class="n">11</span>;
+<span class="k">const int</span> CAR_GREEN = <span class="n">10</span>;
+<span class="k">const int</span> PED_RED = <span class="n">9</span>;
+<span class="k">const int</span> PED_GREEN = <span class="n">8</span>;
+<span class="k">const int</span> BUTTON_PIN = <span class="n">2</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(CAR_RED, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(CAR_YELLOW, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(CAR_GREEN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(PED_RED, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(PED_GREEN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BUTTON_PIN, <span class="n">INPUT_PULLUP</span>);
+}
+
+<span class="k">void</span> <span class="f">setCars</span>(<span class="k">int</span> red, <span class="k">int</span> yellow, <span class="k">int</span> green) {
+  <span class="f">digitalWrite</span>(CAR_RED, red);
+  <span class="f">digitalWrite</span>(CAR_YELLOW, yellow);
+  <span class="f">digitalWrite</span>(CAR_GREEN, green);
+}
+
+<span class="k">void</span> <span class="f">setPeds</span>(<span class="k">int</span> red, <span class="k">int</span> green) {
+  <span class="f">digitalWrite</span>(PED_RED, red);
+  <span class="f">digitalWrite</span>(PED_GREEN, green);
+}
+
+<span class="k">void</span> <span class="f">pedestrianCycle</span>() {
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) { <span class="m">// блимає</span>
+    <span class="f">setCars</span>(<span class="n">LOW</span>, <span class="n">LOW</span>, <span class="n">LOW</span>);
+    <span class="f">delay</span>(<span class="n">500</span>);
+    <span class="f">setCars</span>(<span class="n">LOW</span>, <span class="n">LOW</span>, <span class="n">HIGH</span>);
+    <span class="f">delay</span>(<span class="n">500</span>);
+  }
+  <span class="f">setCars</span>(<span class="n">LOW</span>, <span class="n">HIGH</span>, <span class="n">LOW</span>); <span class="m">// жовтий</span>
+  <span class="f">delay</span>(<span class="n">2000</span>);
+  <span class="f">setCars</span>(<span class="n">HIGH</span>, <span class="n">LOW</span>, <span class="n">LOW</span>); <span class="m">// машини стоять</span>
+  <span class="f">setPeds</span>(<span class="n">LOW</span>, <span class="n">HIGH</span>); <span class="m">// пішоходи йдуть</span>
+  <span class="f">delay</span>(<span class="n">5000</span>);
+  <span class="f">setPeds</span>(<span class="n">HIGH</span>, <span class="n">LOW</span>); <span class="m">// пішоходам стоп</span>
+  <span class="f">setCars</span>(<span class="n">HIGH</span>, <span class="n">HIGH</span>, <span class="n">LOW</span>); <span class="m">// червоний+жовтий</span>
+  <span class="f">delay</span>(<span class="n">1000</span>);
+  <span class="f">setCars</span>(<span class="n">LOW</span>, <span class="n">LOW</span>, <span class="n">HIGH</span>); <span class="m">// зелений</span>
+  <span class="f">delay</span>(<span class="n">5000</span>); <span class="m">// мінімум 5 с</span>
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">setCars</span>(<span class="n">LOW</span>, <span class="n">LOW</span>, <span class="n">HIGH</span>); <span class="m">// машини їдуть</span>
+  <span class="f">setPeds</span>(<span class="n">HIGH</span>, <span class="n">LOW</span>); <span class="m">// пішоходи чекають</span>
+  <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_PIN) == <span class="n">LOW</span>) {
+    <span class="f">pedestrianCycle</span>();
+  }
+}</code></pre>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Рядок <code>pinMode(BUTTON_PIN, INPUT_PULLUP)</code> вмикає резистор усередині Arduino, тому з цим кодом зовнішній резистор 10 кОм не обов’язковий (але й не заважає).</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо світлофор</h2>
+  <div class="grid2">
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Підключи Arduino USB-кабелем, у mBlock обери з’єднання <b>Serial</b> і порт плати.</li>
+        <li>Режим <b>Завантажити</b> — і кнопка завантаження.</li>
+        <li>Горить зелений для машин — натисни кнопку.</li>
+        <li>Засічи час кожної фази.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Збери схему, у вікні Code обери режим <b>Text</b>.</li>
+        <li>Натисни «Копіювати код» у розділі <a href="#code">«Код Arduino»</a> і встав його.</li>
+        <li>«Start Simulation», потім клацни мишкою по кнопці й потримай.</li>
+      </ol>
+      <p class="small muted">Час у симуляції може йти повільніше, ніж насправді — це нормально.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Світлодіод не світиться</td><td>Вставлений навпаки або немає чорного дроту</td><td>Довга ніжка — до резистора, коротка — до «−»</td></tr>
+    <tr><td>Світиться не той світлодіод</td><td>Дроти стоять на інших пінах</td><td>Звір піни 12, 11, 10, 9, 8 з номерами в своїх блоках</td></tr>
+    <tr><td>Кнопка ні на що не впливає</td><td>Дроти на ніжках однієї пари</td><td>Кнопка через канавку, синій дріт на пін 2 по діагоналі від чорного</td></tr>
+    <tr><td>Світлофор перемикається сам</td><td>Вхід «висить»: немає резистора 10 кОм або дроту 5V</td><td>Резистор з рейки «+» у стовпчик кнопки, червоний дріт 5V → «+»</td></tr>
+    <tr><td>Цикл запускається без кінця</td><td>У «якщо» стоїть 1 замість 0</td><td>Натиснуто = 0: перевір «читати цифровий порт 2 = 0»</td></tr>
+    <tr><td>Натискання під час циклу не діє</td><td>Так задумано: «завжди» чекає кінця циклу</td><td>Натисни, коли знову горить зелений</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ світлофор</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Більше часу пішоходам</h3><p class="muted">Нехай пішоходи переходять 8 секунд замість 5.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">«Запит прийнято»</h3><p class="muted">Одразу після натискання пішохідний червоний двічі блимає, а потім починається цикл.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Відлік для пішоходів</h3><p class="muted">Останні 2 секунди пішохідний зелений блимає — «поспішай».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Друга кнопка</h3><p class="muted">Кнопка з іншого боку дороги на піні 3. Підказка: блок «або» з Операторів.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Нічний режим</h3><p>Якщо тримати кнопку 3 секунди — жовтий блимає, доки не натиснеш знову.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для «запит прийнято» і відліку знадобиться блок «повторити» — як блимання зеленим для машин.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid4">
+    <div class="card"><h3>Вхід і вихід</h3><p class="muted">вихід говорить, вхід слухає</p></div>
+    <div class="card"><h3>Тактова кнопка</h3><p class="muted">2 пари ніжок, ставимо через канавку</p></div>
+    <div class="card"><h3>5 світлодіодів</h3><p class="muted">кожен через 220 Ом на свій пін</p></div>
+    <div class="card"><h3>Резистор 10 кОм</h3><p class="muted">натиснуто = 0, відпущено = 1</p></div>
+    <div class="card"><h3>читати цифровий порт</h3><p class="muted">повертає 1 або 0</p></div>
+    <div class="card"><h3>якщо · =</h3><p class="muted">рішення за умовою</p></div>
+    <div class="card"><h3>Власні блоки</h3><p class="muted">машинам…, пішоходам…, цикл</p></div>
+    <div class="card"><h3>«Висячий» вхід</h3><p class="muted">без резистора читає що завгодно</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 3 · ШІМ і плавне світло</h3>
+    <p>«Дихаючий» нічник: світло плавно розгорається і згасає. Збережи проєкт світлофора — кнопка ще знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-01/">← Тема 1</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 2. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
