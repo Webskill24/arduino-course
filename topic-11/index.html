@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 11 · LCD-дисплей 1602 — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 11 з 20</p>
+    <h1>LCD-дисплей 1602</h1>
+    <p class="lead">Проєкт уроку: <b>метеостанція з екраном</b>. Температуру й світло тепер видно без комп’ютера — просто на дисплеї.</p>
+    <div class="tags"><span>LCD 1602</span><span>контраст</span><span>розширення lcd1602lib</span><span>SET cursor · PRINT · CLEAR</span><span>об’єднати</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Шлагбаум: сервопривід і перша бібліотека — Servo.h.</p></div>
+    <div class="card"><h3>Ще раніше, тема 8</h3><p class="muted">Метеостанція: TMP36 і фоторезистор, але числа видно лише в моніторі порту.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Власний екран: плата сама пише текст і числа на дисплеї — комп’ютер більше не потрібен.</p></div>
+  </div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Розберемо дисплей</h3><p class="muted">16 виводів, 32 клітинки для символів і підсвітка.</p></div>
+    <div class="card"><div class="num">2</div><h3>Налаштуємо контраст</h3><p class="muted">Потенціометр робить символи видимими — без нього екран порожній.</p></div>
+    <div class="card"><div class="num">3</div><h3>Додамо розширення</h3><p class="muted">У mBlock блоки для дисплея — в розширенні lcd1602lib.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зберемо метеостанцію</h3><p class="muted">Температура в першому рядку, «день» чи «ніч» — у другому.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>LCD 1602: екран на 32 символи</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/lcd.png" alt="Дисплей LCD 1602 на зеленій платі з рядом із 16 виводів угорі, поруч синій потенціометр" width="1043" height="717">
+      <figcaption>Фото: oomlout, Wikimedia Commons, CC BY-SA 2.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>16 × 2</h3><p class="muted">16 символів у рядку, 2 рядки. Звідси назва «1602».</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Символ із крапок</h3><p class="muted">Кожна клітинка — сітка 5 × 8 крапок. Контролер усередині сам знає, як намалювати букву.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Підсвітка</h3><p class="muted">Світлодіод позаду екрана, щоб текст було видно в темряві.</p></div>
+      <div class="card"><h3>Є в наборі</h3><p class="muted">Разом із потенціометром — він потрібен для контрасту.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>16 виводів дисплея</h2>
+  <div class="tablewrap"><table>
+    <tr><th>№</th><th>Вивід</th><th>Куди</th><th>№</th><th>Вивід</th><th>Куди</th></tr>
+    <tr><td>1</td><td>GND</td><td>«−»</td><td>9</td><td>D2</td><td>не треба</td></tr>
+    <tr><td>2</td><td>VCC</td><td>«+» 5V</td><td>10</td><td>D3</td><td>не треба</td></tr>
+    <tr><td>3</td><td>V0</td><td>повзунок потенціометра</td><td>11</td><td>D4</td><td>пін 5</td></tr>
+    <tr><td>4</td><td>RS</td><td>пін 12</td><td>12</td><td>D5</td><td>пін 4</td></tr>
+    <tr><td>5</td><td>RW</td><td>«−»</td><td>13</td><td>D6</td><td>пін 3</td></tr>
+    <tr><td>6</td><td>E</td><td>пін 11</td><td>14</td><td>D7</td><td>пін 2</td></tr>
+    <tr><td>7</td><td>D0</td><td>не треба</td><td>15</td><td>A (LED+)</td><td>220 Ом → «+»</td></tr>
+    <tr><td>8</td><td>D1</td><td>не треба</td><td>16</td><td>K (LED−)</td><td>«−»</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Живлення і контраст</h3><p class="muted">1, 2, 3 — дисплей отримує 5V, а V0 задає, наскільки темні крапки.</p></div>
+    <div class="card"><h3>Керування і дані</h3><p class="muted">4, 6 і 11–14 — шість дротів до Arduino. 5 (RW) просто на «−».</p></div>
+    <div class="card"><h3>Підсвітка</h3><p class="muted">15 і 16 — окремий світлодіод. Резистор 220 Ом береже його, як у темі 1.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як Arduino розмовляє з дисплеєм</h2>
+  <div class="grid3">
+    <div class="card"><h3>RS · пін 12</h3><p class="muted"><b>Команда чи символ?</b> LOW — «це команда» (очистити, перейти в клітинку). HIGH — «це буква, намалюй її».</p></div>
+    <div class="card"><h3>E · пін 11</h3><p class="muted"><b>«Читай зараз!»</b> Короткий імпульс на E — сигнал дисплею забрати дані з дротів D4–D7.</p></div>
+    <div class="card"><h3>RW · на «−»</h3><p class="muted"><b>Тільки запис.</b> Ми лише пишемо на екран і нічого з нього не читаємо, тому RW завжди LOW.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>4-бітний режим</h3><p class="muted">Кожен символ — це 8 бітів. Дисплей уміє брати їх двома половинками по 4 біти через D4–D7. Повільніше на мить, зате на 4 дроти менше.</p></div>
+    <div class="card accent"><h3>Рахувати біти не треба</h3><p class="muted">Усі ці імпульси формує бібліотека. У mBlock ми просто ставимо блок <span class="blk-label" style="background:#7ED321">PRINT</span>.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Контраст: чому екран буває порожній</h2>
+  <div class="grid2">
+    <div class="card" style="border-left:8px solid #E5484D"><h3>V0 = 5.00 В</h3><p class="muted"><b>Повзунок біля «+» — нічого не видно.</b> Плата працює, програма правильна, а екран чистий. Найчастіша помилка з LCD!</p></div>
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>V0 = 0.00 В</h3><p class="muted"><b>Повзунок біля «−» — символи чіткі.</b> Чим нижча напруга на V0, тим темніші крапки символів.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> при 5.00 В на V0 екран був порожній. Поворот ручки потенціометра до 0.00 В — і з’явився текст.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Блоки дисплея в mBlock</h2>
+  <p>У звичайному наборі блоків Arduino Uno дисплея немає. Його блоки — у <b>розширенні lcd1602lib</b>. Підписи на них англійською, але все просто:</p>
+  <div class="grid2">
+    <div class="card"><h3>SET screen pins to RS: 12 EN: 11 D4: 5 D5: 4 D6: 3 D7: 2</h3><p class="muted">Один раз на початку: до яких пінів підключено дисплей. Блок сам запускає екран 16 × 2. EN — це вивід E.</p></div>
+    <div class="card"><h3>SET cursor position to row: 1 and column: 1</h3><p class="muted">Куди писати. Тут рахуємо <b>з 1</b>: рядок 1 — верхній, рядок 2 — нижній, стовпчик 1 — лівий край.</p></div>
+    <div class="card"><h3>PRINT (…) text to screen</h3><p class="muted">Пише текст чи число з місця курсору. Курсор сам їде праворуч на стільки клітинок, скільки символів.</p></div>
+    <div class="card"><h3>CLEAR screen</h3><p class="muted">Стирає весь екран. Без нього від старого «Night» лишилися б зайві літери, коли з’явиться коротше «Day».</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Лише латиниця.</b> У пам’яті дисплея немає українських літер. Тому на екрані пишемо англійською: Temp, Day, Night.</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Дисплей LCD 1602</td><td>Нова деталь з набору, 16 виводів</td></tr>
+    <tr><td>1</td><td>Потенціометр 10 кОм</td><td>Тепер він крутить не колір, а контраст екрана</td></tr>
+    <tr><td>2</td><td>TMP36 і фоторезистор</td><td>Ті самі датчики, що в метеостанції з теми 8</td></tr>
+    <tr><td>2</td><td>Резистори 10 кОм і 220 Ом</td><td>10 кОм — дільник для фоторезистора, 220 Ом — підсвітка</td></tr>
+    <tr><td>22</td><td>Дроти «тато–тато»</td><td>7 чорних, 6 червоних, 4 зелені, фіолетовий, бірюзовий, помаранчевий, синій, жовтий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: LCD 1602 під макетною платою, RS фіолетовим до піна 12, E бірюзовим до піна 11, D4–D7 чотирма зеленими дротами до пінів 5, 4, 3, 2; потенціометр контрасту з помаранчевим дротом до V0; фоторезистор з резистором 10 кОм синім дротом до A0; TMP36 жовтим дротом до A1" width="1127" height="1141">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #8E44AD;margin-bottom:10px"><h3>Керування → 12 і 11</h3><p class="muted">RS (4) → пін 12 фіолетовим, E (6) → пін 11 бірюзовим.</p></div>
+      <div class="card" style="border-left:8px solid #3DAA4A;margin-bottom:10px"><h3>Дані → 5, 4, 3, 2</h3><p class="muted">D4–D7 (виводи 11–14) — чотири зелені дроти.</p></div>
+      <div class="card" style="border-left:8px solid #F08A24;margin-bottom:10px"><h3>Контраст</h3><p class="muted">Крайні ніжки — на «+» і «−», середня — помаранчевим до V0 (3).</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Живлення і підсвітка</h3><p class="muted">GND, RW, K — на «−»; VCC — на «+»; A — через 220 Ом на «+».</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6"><h3>Датчики як у темі 8</h3><p class="muted">TMP36 → A1 (жовтий), фоторезистор з 10 кОм → A0 (синій).</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Почни зі схеми теми 8: прибери три світлодіоди з резисторами. TMP36 на A1 і фоторезистор на A0 залишаються.</li>
+    <li>Встав дисплей у ряд a, стовпчики 1–16. Вивід 1 (GND) ліворуч — номер стовпчика = номер виводу.</li>
+    <li>Живлення: GND (1), RW (5) і K (16) → «−», VCC (2) → «+», A (15) → 220 Ом → «+».</li>
+    <li>Потенціометр у стовпчики 18–20: крайні ніжки → «+» і «−», середня → V0 (3).</li>
+    <li>Керування: RS (4) → пін 12, E (6) → пін 11.</li>
+    <li>Дані: D4 (11) → 5, D5 (12) → 4, D6 (13) → 3, D7 (14) → 2.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить метеостанція</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> вітання «Meteo station» на 1.5 с.</li>
+    <li><b>Виміряти:</b> температуру з A1 і світло з A0 — блок з теми 8.</li>
+    <li><b>Очистити</b> екран.</li>
+    <li><b>Рядок 1:</b> Temp: 24.71 C.</li>
+    <li><b>Рядок 2:</b> Day або Night і число світла. І так щосекунди.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Додаємо розширення lcd1602lib</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>, як завжди.</li>
+    <li>Унизу палітри блоків натисни <b>розширення</b>.</li>
+    <li>Якщо mBlock покаже вікно «Конфіденційність» — прочитай його разом з учителем.</li>
+    <li>У «Центрі розширень» набери в пошуку <b>LCD1602</b> і знайди картку <b>lcd1602lib</b> («LCD1602 screen library for Arduino»).</li>
+    <li>Натисни <b>+ Додати</b> — у палітрі з’являться зелені блоки SET screen pins, CLEAR screen, SET cursor position і PRINT.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Бери саме lcd1602lib.</b> Деякі інші розширення для LCD у пошуку працюють лише з дисплеєм через I2C-модуль або мають жорстко задані піни, які не збігаються з нашою схемою.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: перший напис на екрані</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; завжди: SET cursor position to row 1 and column 1; PRINT Hello, Arduino!; SET cursor position to row 2 and column 1; PRINT таймер конвертувати у ціле число; чекати 0.5 сек" width="799" height="547"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Що побачиш</h3><p class="muted">Угорі «Hello, Arduino!», унизу — скільки секунд працює плата.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Привітання у верхньому рядку, а число в нижньому щосекунди більшає.</p></div>
+    <div class="card"><h3>Екран порожній?</h3><p class="muted">Крути потенціометр — це контраст. Потім перевір дроти 12, 11, 5, 4, 3, 2.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «виміряти»: готовий з теми 8</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати напруга значення читати аналоговий порт (A) 1; задати напруга значення напруга * 5 / 1024; задати температура значення (напруга − 0.5) * 100; задати світло значення читати аналоговий порт (A) 0" width="741" height="398"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Без жодної зміни</h3><p class="muted">Той самий блок і ті самі змінні: напруга, температура, світло.</p></div>
+    <div class="card"><h3>Нагадування</h3><p class="muted">TMP36 дає 0.5 В при 0 °C і +0.01 В на кожен градус. Світло — від 0 (темно) до 1023.</p></div>
+    <div class="card"><h3>Нове лише одне</h3><p class="muted">Куди ми виведемо результат: не в монітор порту, а на дисплей.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «екран»</h2>
+  <div class="blocks"><img src="img/blocks-screen.png" alt="Визначити екран: CLEAR screen; SET cursor position to row 1 and column 1; PRINT об’єднати Temp: і (об’єднати температура і C); SET cursor position to row 2 and column 1; якщо світло &lt; 500 тоді PRINT об’єднати Night L= і світло конвертувати у ціле число, інакше PRINT об’єднати Day L= і світло конвертувати у ціле число" width="1006" height="670"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>CLEAR screen першим</h3><p class="muted">Чистий екран перед кожним виводом — жодних зайвих літер.</p></div>
+    <div class="card"><h3>об’єднати</h3><p class="muted">Склеює текст і число в один рядок. Пробіли — всередині тексту: «Temp: » і « C».</p></div>
+    <div class="card"><h3>якщо світло &lt; 500</h3><p class="muted">Те саме порівняння, що в нічнику теми 7, але замість світлодіода — слово на екрані.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; PRINT Meteo station; чекати 1.5 сек; завжди: виміряти; екран; чекати 1 сек" width="795" height="536"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Піни — першим блоком</h3><p class="muted">Без нього дисплей не запуститься і не знає свого розміру.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Постав програму вгорі</h3><p class="muted">Розмісти головну програму <b>вище</b> за власні блоки. Тоді mBlock оголосить дисплей у коді раніше, ніж блок «екран» ним користується.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> «Meteo station», потім «Temp: 24.71 C» і «Night L=54». Більше світла — «Day L=974», температура росте слідом за повзунком.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Та сама метеостанція кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Тут друга бібліотека курсу — <code>LiquidCrystal.h</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">meteo_lcd.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Метеостанція з екраном · Тема 11</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> TEMP_PIN = A1;
+<span class="k">const int</span> LIGHT_PIN = A0;
+<span class="k">const int</span> DARK = <span class="n">500</span>; <span class="m">// поріг темряви з теми 7</span>
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Meteo station"</span>);
+  <span class="f">delay</span>(<span class="n">1500</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> raw = <span class="f">analogRead</span>(TEMP_PIN);
+  <span class="k">float</span> volts = raw * <span class="n">5.0</span> / <span class="n">1024.0</span>;
+  <span class="k">float</span> tempC = (volts - <span class="n">0.5</span>) * <span class="n">100.0</span>;
+  <span class="k">int</span> light = <span class="f">analogRead</span>(LIGHT_PIN);
+
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">0</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Temp: "</span>);
+  lcd.<span class="f">print</span>(tempC, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">" C"</span>);
+
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  <span class="k">if</span> (light &lt; DARK) {
+    lcd.<span class="f">print</span>(<span class="n">"Night"</span>);
+  } <span class="k">else</span> {
+    lcd.<span class="f">print</span>(<span class="n">"Day"</span>);
+  }
+  lcd.<span class="f">print</span>(<span class="n">" L="</span>);
+  lcd.<span class="f">print</span>(light);
+  <span class="f">delay</span>(<span class="n">1000</span>);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>LiquidCrystal lcd(12, 11, 5, 4, 3, 2);</h3><p class="muted">Об’єкт lcd і його піни: спочатку RS, потім E, потім D4 → D7. Як блок SET screen pins.</p></div>
+    <div class="card"><h3>lcd.setCursor(0, 1)</h3><p class="muted">У коді спершу стовпчик, потім рядок, і рахують <b>з 0</b>. Блок mBlock «row 2, column 1» — це саме setCursor(0, 1).</p></div>
+    <div class="card"><h3>lcd.print(tempC, 1)</h3><p class="muted">Друге число — скільки цифр після крапки: 24.7. Блок PRINT у mBlock показує дві: 24.71.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Програма з mBlock підключає бібліотеку розширення <code>LCD1602Handler</code> — обгортку для дисплея. У Tinkercad такої немає, тому для перевірки ми замінили в коді з mBlock два рядки на стандартну <code>LiquidCrystal</code>; решта коду та сама.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо метеостанцію</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation» — на 1.5 с з’являється «Meteo station».</li>
+        <li>Клацни фоторезистор і посунь повзунок світла праворуч — Night зміниться на Day.</li>
+        <li>Клацни TMP36 і змінюй температуру — число на екрані йде слідом.</li>
+        <li>Екран порожній? Зупини симуляцію і поверни ручку потенціометра.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li><b>Спершу контраст:</b> крути потенціометр повільно, поки букви не стануть чіткими, а порожні клітинки — ледь помітними.</li>
+        <li><b>Затули й подихай:</b> затули фоторезистор долонею — побачиш Night. Подихай на датчик — температура підросте.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>Лише чорні прямокутники в рядку 1?</b> Дисплей отримує живлення, але не програму — перевір RS, E і D4–D7.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Підсвітка світить, а тексту немає</td><td>Контраст: на V0 майже 5V</td><td>Поверни ручку потенціометра до «−»</td></tr>
+    <tr><td>Рядок чорних прямокутників</td><td>Немає зв’язку з Arduino</td><td>Перевір RS → 12, E → 11, D4–D7 → 5, 4, 3, 2</td></tr>
+    <tr><td>Дивні символи замість тексту</td><td>Дроти даних переплутані місцями</td><td>Піни в блоці SET screen pins мають збігатися з дротами</td></tr>
+    <tr><td>Екран зовсім темний</td><td>Немає підсвітки</td><td>A (15) через 220 Ом на «+», K (16) на «−»</td></tr>
+    <tr><td>'lcd' was not declared in this scope</td><td>Блок «екран» стоїть вище за головну програму</td><td>Перетягни головну програму вгору, над власні блоки</td></tr>
+    <tr><td>Зайві літери в кінці рядка</td><td>Старий текст не стерся</td><td>CLEAR screen на початку блоку «екран»</td></tr>
+    <tr><td>Ієрогліфи замість українських букв</td><td>У дисплея немає кирилиці</td><td>Пиши латиницею: Day, Night, Temp</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ метеостанцію</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Своє вітання</h3><p class="muted">Заміни «Meteo station» на своє ім’я, а в другому рядку напиши «Hello!».</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Прогноз</h3><p class="muted">Додай у рядок 2 слово Cold, OK або Hot — пороги 18 і 26 з теми 8.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Фаренгейти</h3><p class="muted">Виведи температуру ще й у °F: температура × 1.8 + 32.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Рекорд дня</h3><p class="muted">Запам’ятовуй найвищу температуру в змінній «максимум» і показуй її: Max 26.1.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Далекомір на екрані</h3><p>Підключи HC-SR04 з теми 9 і виводь відстань у сантиметрах замість світла.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для рекорду: на старті «задати максимум = −100», а в блоці «виміряти» — «якщо температура &gt; максимум тоді задати максимум = температура».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>LCD 1602</h3><p class="muted">16 символів × 2 рядки, 16 виводів</p></div>
+    <div class="card"><h3>Контраст на V0</h3><p class="muted">потенціометр робить текст видимим</p></div>
+    <div class="card"><h3>Розширення lcd1602lib</h3><p class="muted">блоки дисплея в mBlock</p></div>
+    <div class="card"><h3>SET cursor · PRINT · CLEAR</h3><p class="muted">куди писати, що писати, чистий екран</p></div>
+    <div class="card"><h3>LiquidCrystal</h3><p class="muted">друга бібліотека в коді Arduino</p></div>
+    <div class="card"><h3>4-бітний режим</h3><p class="muted">дані через D4–D7</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 12 · Датчик нахилу</h3>
+    <p>«Чарівна куля»: нахили коробочку — і на екрані з’явиться відповідь на твоє питання. Не розбирай дисплей — у темі 12 він знадобиться знову!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-10/">← Тема 10</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 11. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
