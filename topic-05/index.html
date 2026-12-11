@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 5 · Потенціометр і аналогові входи — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 5 з 20</p>
+    <h1>Потенціометр і аналогові входи</h1>
+    <p class="lead">Проєкт уроку: <b>регулятор кольору</b>. Три ручки — червона, зелена й синя. Крутиш їх — і RGB-світлодіод змішує будь-який колір, а в моніторі порту видно точні числа.</p>
+    <div class="tags"><span>аналогові входи A0–A5</span><span>потенціометр</span><span>читати аналоговий порт</span><span>0–1023</span><span>вивести значення (map)</span><span>блок із входами</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Лампа з комп’ютера: колір задавали буквами в моніторі порту.</p></div>
+    <div class="card"><h3>Ми вже вміємо</h3><p class="muted">Цифрові входи й виходи, ШІМ, монітор порту, змінні й власні блоки.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плавний вхід: плата дізнається не «так чи ні», а «наскільки» повернута ручка.</p></div>
+  </div>
+  <p class="muted" style="margin-top:12px">RGB-світлодіод лишається на тих самих пінах 9, 10, 11, як у <a href="../topic-04/">темі 4</a>. Додаємо три потенціометри.</p>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зрозуміємо аналоговий вхід</h3><p class="muted">Чим A0 відрізняється від піна 2 і що таке числа 0–1023.</p></div>
+    <div class="card"><div class="num">2</div><h3>Підключимо потенціометри</h3><p class="muted">Три ручки на макетній платі, кожна — до свого входу A0, A1, A2.</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимося перераховувати</h3><p class="muted">Блок «вивести значення» перетворює 0–1023 у 0–255.</p></div>
+    <div class="card"><div class="num">4</div><h3>Змішаємо будь-який колір</h3><p class="muted">Крутиш ручки — колір змінюється, а в моніторі видно R, G, B.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Аналогові входи A0–A5</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="../topic-01/img/uno.png" alt="Плата Arduino Uno: внизу праворуч піни ANALOG IN A0–A5" width="900" height="646">
+      <figcaption>Фото: oomlout, CC BY-SA 2.0, Wikimedia Commons</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Цифровий вхід: так або ні</h3><p class="muted">«читати цифровий порт 2» бачить лише 1 або 0 — як вимикач.</p></div>
+      <div class="card accent" style="margin-bottom:10px"><h3>Аналоговий вхід: скільки?</h3><p class="muted">«читати аналоговий порт (A) 0» міряє напругу на A0 від 0 до 5 В і дає число від 0 до 1023.</p></div>
+      <div class="card"><h3>Нічого налаштовувати не треба</h3><p class="muted">Піни A0–A5 уже готові бути входами — просто читаємо.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Потенціометр — ручка, що ділить напругу</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/pot.png" alt="Потенціометр із чорною ручкою на зеленій основі з трьома ніжками" width="275" height="616" style="max-height:360px;width:auto;margin:0 auto">
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Три ніжки</h3><p class="muted">Крайні — до мінуса (GND) і плюса (5V). Середня — повзунок — до аналогового входу.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Крутиш вал — рухається повзунок</h3><p class="muted">Ближче до «−» — на повзунку майже 0 В. Ближче до «+» — майже 5 В.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Ніжки — просто в макетну плату</h3><p class="muted">Такий потенціометр вставляється в отвори, як кнопка, — без паяння.</p></div>
+      <div class="card"><h3>Де він трапляється</h3><p class="muted">Гучність колонки, регулятор світла, джойстик ігрового пульта.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Напруга стає числом</h2>
+  <p><span class="blk-label" style="background:#4A90E2">читати аналоговий порт (A) (0)</span> — блок із категорії піни. Число в ньому — номер входу: 0 означає A0, 1 — A1, 2 — A2.</p>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Напруга на вході</th><th>0 В</th><th>≈ 2,5 В</th><th>5 В</th></tr>
+    <tr><td>Число з блока</td><td><b>0</b></td><td><b>512</b></td><td><b>1023</b></td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Чому до 1023?</h3><p class="muted">Плата ділить 5 В на 1024 сходинки: від 0 до 1023.</p></div>
+    <div class="card"><h3>А ШІМ?</h3><p class="muted">«встановити ШІМ» приймає лише від 0 до 255. Тому числа треба перерахувати.</p></div>
+    <div class="card note"><h3>Перевір у моніторі</h3><p>Запиши число в монітор порту — і видно, як воно росте, коли крутиш ручку.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Перекладаємо з однієї шкали на іншу</h2>
+  <p><span class="blk-label" style="background:#BD10E0">вивести значення (x) від ( 0 , 1023 ) до ( 0 , 255 )</span> — блок із категорії <b>Дані</b>. У коді Arduino він називається <code>map</code>.</p>
+  <div class="grid2" style="margin-top:12px">
+    <div class="tablewrap"><table>
+      <tr><th>Прочитали з ручки</th><th>Блок дає</th></tr>
+      <tr><td>0</td><td>0</td></tr>
+      <tr><td>256</td><td>63</td></tr>
+      <tr><td>512</td><td>127</td></tr>
+      <tr><td>737</td><td>183</td></tr>
+      <tr><td>1023</td><td>255</td></tr>
+    </table></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Як перевести бали в оцінку</h3><p class="muted">Тест на 1023 бали, а оцінка до 255 — блок робить таку пропорцію сам.</p></div>
+      <div class="card"><h3>Порядок важливий</h3><p class="muted">Спершу саме число, потім стара шкала (від, до), потім нова (від, до).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>RGB-світлодіод</td><td>Із загальним катодом, як у темах 1 і 4</td></tr>
+    <tr><td>3</td><td>Резистори 220 Ом</td><td>Для ніжок R, G і B</td></tr>
+    <tr><td>3</td><td>Потенціометри 10 кОм</td><td>Нові деталі: по одному на кожен колір</td></tr>
+    <tr><td>15</td><td>Дроти «тато–тато»</td><td>4 для світлодіода, 2 для живлення рейок, 9 для потенціометрів</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Схема з теми 4 збереглась?</b> Тоді лише додай потенціометри і дроти до них.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: RGB-світлодіод на пінах 9, 10, 11; три потенціометри в стовпчиках 18–30; повзунки до A0, A1, A2; рейки живлення від 5V і GND" width="1172" height="1064">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>RGB-світлодіод — як у темі 4</h3><p class="muted">R → 9, G → 10, B → 11 через резистори; «−» → GND.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Живлення рейок</h3><p class="muted">Червоний: 5V → рейка «+». Чорний: GND → рейка «−».</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Крайні ніжки потенціометрів</h3><p class="muted">Ліва — чорним до «−», права — червоним до «+».</p></div>
+      <div class="card"><h3>Повзунки → аналогові входи</h3><p class="muted">Помаранчевий → A0 (червоний колір), зелений → A1, синій → A2.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>RGB-частина як у темі 4: R → 9, G → 10, B → 11, «−» → GND.</li>
+    <li>Червоний дріт 5V → нижня рейка «+», чорний GND → рейка «−».</li>
+    <li>Потенціометри в ряд e: стовпчики 18–20, 23–25, 28–30.</li>
+    <li>Ліва ніжка кожного (ряд a) — чорним дротом до «−».</li>
+    <li>Права ніжка кожного (ряд a) — червоним дротом до «+».</li>
+    <li>Повзунки (ряд b): 19 → A0, 24 → A1, 29 → A2. Перевір — і лише тоді USB.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма щоразу</h2>
+  <ol class="steps">
+    <li><b>Читаємо три ручки:</b> аналогові порти 0, 1, 2 дають числа 0–1023.</li>
+    <li><b>Перераховуємо:</b> «вивести значення» робить з них 0–255.</li>
+    <li><b>Світимо:</b> «показати колір (червоний) (зелений) (синій)».</li>
+    <li><b>Пишемо в монітор:</b> R=183, G=147, B=91 — і пауза 0,2 секунди.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><h3>Ні «якщо», ні кнопок</h3><p>Ручка й світло пов’язані напряму: програма повторюється п’ять разів на секунду, тож колір встигає за рукою.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: бачимо число з ручки</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: записати читати аналоговий порт (A) 0 у послідовний порт; чекати 0.2 сек" width="786" height="303"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Блок у блоці</h3><p class="muted">Синій «читати аналоговий порт» кладемо просто в поле «записати».</p></div>
+    <div class="card"><h3>Поверни першу ручку</h3><p class="muted">Від упору до упору — число йде від 0 до 1023.</p></div>
+    <div class="card note"><p><b>Перевірено в Tinkercad:</b> монітор показує 737 — стільки дає перша ручка в її положенні на схемі.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «прочитати ручки»: прочитай і перерахуй</h2>
+  <p>Створи змінні <span class="blk-label c-var">червоний</span>, <span class="blk-label c-var">зелений</span>, <span class="blk-label c-var">синій</span> і в <b>Мої блоки</b> — блок «прочитати ручки» без входів.</p>
+  <div class="blocks"><img src="img/blocks-read.png" alt="Визначити прочитати ручки: задати червоний значення вивести значення читати аналоговий порт (A) 0 від (0, 1023) до (0, 255); так само зелений з порту 1 і синій з порту 2" width="1437" height="331"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Три однакові рядки</h3><p class="muted">Відрізняються лише змінна й номер порту: 0, 1, 2.</p></div>
+    <div class="card"><h3>Відповідь — у змінну</h3><p class="muted">Власний блок mBlock не вміє повертати число, тому результат кладемо в змінні.</p></div>
+    <div class="card"><h3>У коді Arduino</h3><p class="muted">Там є функція <code>readPot()</code>, яка повертає число через <code>return</code>. Дивись розділ «Код».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блоки «показати колір» і «написати колір»</h2>
+  <p>У вікні <b>Створити блок</b> для «показати колір» додай три входи-числа: r, g, b.</p>
+  <div class="grid2">
+    <div>
+      <div class="blocks"><img src="img/blocks-show.png" alt="Визначити показати колір r g b: встановити ШІМ 9 виводу на r; ШІМ 10 на g; ШІМ 11 на b" width="512" height="302"></div>
+      <div class="card" style="margin-top:12px"><h3>Блок із входами</h3><p class="muted">Такий самий, як у темі 1: три яскравості — на три піни. Входи r, g, b перетягуємо з шапки блока.</p></div>
+    </div>
+    <div>
+      <div class="blocks"><img src="img/blocks-say.png" alt="Визначити написати колір: записати об’єднати R= і червоний конвертувати у ціле число у послідовний порт; так само G= зелений і B= синій" width="1103" height="357"></div>
+      <div class="card" style="margin-top:12px"><h3>Три рядки в моніторі</h3><p class="muted">«записати» завжди закінчує рядок, тому R, G і B йдуть один під одним. «конвертувати у ціле число» прибирає «.00».</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: три ручки — один колір</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; завжди: прочитати ручки; показати колір червоний зелений синій; написати колір; чекати 0.2 сек" width="549" height="422"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Чотири рядки</h3><p class="muted">Уся робота — у власних блоках, а головна програма читається як речення.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Змінні — у входи</h3><p class="muted">Перетягни помаранчеві «червоний», «зелений», «синій» у віконця «показати колір».</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> монітор показує R=183, G=147, B=91, а світлодіод світить теплим змішаним кольором. Ті самі числа дає й код Arduino нижче.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий регулятор кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Функція <code>readPot()</code> читає ручку і повертає число через <code>return</code> — тому перед її назвою стоїть <code>int</code>, а не <code>void</code>. А <code>Serial.print</code> пише без переходу на новий рядок, тож R, G і B стоять в одному рядку.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">regulator.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Регулятор кольору · Тема 5</span>
+<span class="k">const int</span> RED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> GREEN_PIN = <span class="n">10</span>;
+<span class="k">const int</span> BLUE_PIN = <span class="n">11</span>;
+<span class="k">const int</span> RED_POT = A0;
+<span class="k">const int</span> GREEN_POT = A1;
+<span class="k">const int</span> BLUE_POT = A2;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(RED_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(GREEN_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BLUE_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">int</span> <span class="f">readPot</span>(<span class="k">int</span> pin) {
+  <span class="k">int</span> value = <span class="f">analogRead</span>(pin); <span class="m">// від 0 до 1023</span>
+  return <span class="f">map</span>(value, <span class="n">0</span>, <span class="n">1023</span>, <span class="n">0</span>, <span class="n">255</span>);
+}
+
+<span class="k">void</span> <span class="f">showColor</span>(<span class="k">int</span> r, <span class="k">int</span> g, <span class="k">int</span> b) {
+  <span class="f">analogWrite</span>(RED_PIN, r);
+  <span class="f">analogWrite</span>(GREEN_PIN, g);
+  <span class="f">analogWrite</span>(BLUE_PIN, b);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> red = <span class="f">readPot</span>(RED_POT);
+  <span class="k">int</span> green = <span class="f">readPot</span>(GREEN_POT);
+  <span class="k">int</span> blue = <span class="f">readPot</span>(BLUE_POT);
+  <span class="f">showColor</span>(red, green, blue);
+
+  Serial.<span class="f">print</span>(<span class="n">"R="</span>);
+  Serial.<span class="f">print</span>(red);
+  Serial.<span class="f">print</span>(<span class="n">" G="</span>);
+  Serial.<span class="f">print</span>(green);
+  Serial.<span class="f">print</span>(<span class="n">" B="</span>);
+  Serial.<span class="f">println</span>(blue);
+  <span class="f">delay</span>(<span class="n">200</span>);
+}</code></pre>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Увага: у цьому коді швидкість <code>Serial.begin(9600)</code>, а програма з mBlock працює на 115200. У моніторі порту вибирай ту швидкість, що в програмі.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Крутимо ручки</h2>
+  <div class="grid2">
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li>Завантаж програму і відкрий монітор порту (115200 для mBlock, 9600 для коду).</li>
+        <li>Усі ручки до упору вліво — світлодіод темний.</li>
+        <li>Крути по одній і дивись, як ростуть R, G, B.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation», відкрий Serial Monitor.</li>
+        <li>Тягни мишкою ручку потенціометра по колу.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Спробуй змішати</h3>
+    <div class="grid4" style="margin-top:8px">
+      <div><b>Жовтий</b><p class="muted">R і G — на максимум, B — 0</p></div>
+      <div><b>Фіолетовий</b><p class="muted">R і B, без G</p></div>
+      <div><b>Бірюзовий</b><p class="muted">G і B, без R</p></div>
+      <div><b>Білий</b><p class="muted">Усі три — на максимум</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Число завжди 0</td><td>Немає дроту від 5V до рейки «+»</td><td>Червоний дріт: 5V → рейка «+», права ніжка → «+»</td></tr>
+    <tr><td>Число завжди 1023</td><td>Немає дроту GND до рейки «−»</td><td>Чорний дріт: GND → рейка «−», ліва ніжка → «−»</td></tr>
+    <tr><td>Число «стрибає» саме</td><td>Повзунок нікуди не підключений</td><td>Середня ніжка — до A0, A1 або A2</td></tr>
+    <tr><td>Ручка «червоного» міняє зелений</td><td>Переплутані входи або виходи</td><td>Повзунки: A0, A1, A2 по черзі; R → 9, G → 10</td></tr>
+    <tr><td>Крутиш праворуч — темніє</td><td>Крайні ніжки навпаки</td><td>Поміняй місцями дроти «+» і «−» на ручці</td></tr>
+    <tr><td>У моніторі 183.00 замість 183</td><td>Немає «конвертувати у ціле число»</td><td>Вклади змінну в фіолетовий блок перетворення</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ регулятор</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Сирі числа</h3><p class="muted">Виведи в монітор ще й те, що прочитав аналоговий порт, — до перерахунку.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Ручка навпаки</h3><p class="muted">Зроби так, щоб праворуч було темніше, не міняючи дротів. Підказка: до ( 255 , 0 ).</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Одна ручка — яскравість</h3><p class="muted">Третя ручка керує загальною яскравістю, а колір задають дві інші. Згадай «яскравість» з теми 4.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Швидкість дихання</h3><p class="muted">Поєднай з темою 3: ручка задає паузу між кроками дихання — від 0.005 до 0.06 сек.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Веселка однією ручкою</h3><p>Одна ручка проходить усі кольори: червоний → жовтий → зелений → синій → фіолетовий.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>«вивести значення» уміє і зменшувати, і перевертати шкалу. Числа виводь у монітор — так легше шукати помилки.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>A0–A5</h3><p class="muted">аналогові входи: «скільки», а не «так/ні»</p></div>
+    <div class="card"><h3>Потенціометр</h3><p class="muted">ручка, що ділить 5 В</p></div>
+    <div class="card"><h3>читати аналоговий порт</h3><p class="muted">число від 0 до 1023</p></div>
+    <div class="card"><h3>вивести значення</h3><p class="muted">з однієї шкали в іншу (map)</p></div>
+    <div class="card"><h3>Блок із входами</h3><p class="muted">показати колір r g b</p></div>
+    <div class="card"><h3>Рейки «+» і «−»</h3><p class="muted">живлення для кількох деталей</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 6 · Звук і п’єзобузер</h3>
+    <p>Піаніно на кнопках: кожна кнопка грає свою ноту. Збережи проєкт регулятора — блок «прочитати ручки» ще знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-04/">← Тема 4</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 5. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
