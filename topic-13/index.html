@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 13 · Транзистор і мотор — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 13 з 20</p>
+    <h1>Транзистор і мотор</h1>
+    <p class="lead">Проєкт уроку: <b>розумний вентилятор</b>. Стало тепло — і мотор сам закрутився. Що спекотніше, то швидше.</p>
+    <div class="tags"><span>MOSFET</span><span>захисний діод</span><span>встановити ШІМ</span><span>вивести значення</span><span>обмежити</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Чарівна куля: датчик нахилу, випадковий вибір і вісім відповідей.</p></div>
+    <div class="card"><h3>Ще раніше, тема 3</h3><p class="muted">Плавна яскравість нічника — ШІМ на піні від 0 до 255.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Потужне навантаження: пін Arduino сам мотор не потягне — йому допоможе транзистор.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>TMP36 повертається з теми 8, а дисплей — з тем 11 і 12. Разом вийде справжній пристрій.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Познайомимось із мотором</h3><p class="muted">Чому він крутиться і чому йому мало сили одного піна.</p></div>
+    <div class="card"><div class="num">2</div><h3>Поставимо транзистор</h3><p class="muted">MOSFET — електронний кран: слабкий сигнал відкриває великий струм.</p></div>
+    <div class="card"><div class="num">3</div><h3>Керуємо швидкістю</h3><p class="muted">ШІМ, «вивести значення» і «обмежити» — від 0 до 100%.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зберемо вентилятор</h3><p class="muted">Від 25 °C мотор вмикається, від 35 °C — дме на повну.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Двигун постійного струму</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/motor.png" alt="Чотири маленькі двигуни постійного струму з дротами, один із них — у чорному вентиляторі" width="375" height="341">
+      <figcaption>Фото: Auledas, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Як він крутиться</h3><p class="muted">Усередині магніти й котушка. Пішов струм — котушка стає магнітом і відштовхується, вал крутиться.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Дві ніжки, без «плюса»</h3><p class="muted">Поміняєш дроти місцями — мотор закрутиться в інший бік. Це знадобиться в темі 14.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Голодний на струм</h3><p class="muted">Світлодіоду досить 20 мА, а мотору — сотні міліампер, на старті ще більше.</p></div>
+      <div class="card"><h3>Такий є в наборі</h3><p class="muted">Як у вентиляторі на фото, тільки без лопатей — їх можна вирізати з картону.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Чому мотор не можна вмикати просто в пін</h2>
+  <div class="grid3">
+    <div class="card"><h3>Пін Arduino дає</h3><p class="muted"><b>20 мА</b> безпечно, максимум 40 мА.</p></div>
+    <div class="card"><h3>Мотор хоче</h3><p class="muted"><b>100–250 мА</b> і ще більше в мить старту.</p></div>
+    <div class="card" style="border-left:8px solid #E5484D"><h3>Результат</h3><p class="muted">Пін згорить або плата перезапуститься.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card accent"><h3>Рішення — транзистор</h3><p class="muted">Він як кран на трубі: пін Arduino лише крутить ручку, а великий струм іде до мотора напряму від 5V.</p></div>
+    <div class="card"><h3>Те саме вдома</h3><p class="muted">Вимикач на стіні тонкий, а лампа чи бойлер отримують струм по товстих дротах. Маленьке керує великим.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>MOSFET-транзистор: три ніжки</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/mosfet.png" alt="Силовий транзистор у корпусі TO-220: чорний корпус з металевою пластиною з отвором угорі і три ніжки внизу" width="189" height="428">
+      <figcaption>Фото: Suyash Dwivedi, Wikimedia Commons, CC BY-SA 4.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>G — затвор (Gate), ліва ніжка</h3><p class="muted">«Ручка крана». Сюди йде сигнал з піна 9. 5V на затворі — кран відкритий.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>D — стік (Drain), середня</h3><p class="muted">Сюди підключаємо другу ніжку мотора.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>S — витік (Source), права</h3><p class="muted">На землю, «−». Через нього струм мотора стікає в GND.</p></div>
+      <div class="card note"><h3>У наборі — IRF520</h3><p>Тримай написом до себе: тоді ніжки йдуть G, D, S зліва направо. У Tinkercad він зветься nMOS Transistor (MOSFET).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Захисний діод: страховка для транзистора</h2>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>Мотор крутиться</h3><p class="muted">Струм іде з 5V через мотор і транзистор у GND. Діод стоїть «навпаки» і не заважає.</p></div>
+    <div class="card"><div class="num">2</div><h3>Транзистор закрили</h3><p class="muted">Котушка мотора «не хоче» зупиняти струм і на мить дає стрибок напруги — у рази більше за 5V.</p></div>
+    <div class="card"><div class="num">3</div><h3>Діод ловить стрибок</h3><p class="muted">Струм замикається колом «мотор → діод → мотор» і тихо згасає. Транзистор цілий.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card note"><p><b>Смужка на діоді — це катод.</b> Вона дивиться на +5V, а інший кінець — на ніжку D транзистора.</p></div>
+    <div class="card"><h3>Діод є в наборі</h3><p class="muted">1N4007 — чорний циліндрик із сірою смужкою.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Швидкість мотора: встановити ШІМ</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Блок</th><th>Заповнення</th><th>Мотор</th></tr>
+    <tr><td>встановити ШІМ 9 виводу на 0</td><td>0%</td><td>стоїть</td></tr>
+    <tr><td>встановити ШІМ 9 виводу на 162</td><td>63%</td><td>середня швидкість</td></tr>
+    <tr><td>встановити ШІМ 9 виводу на 255</td><td>100%</td><td>на повну</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Знайоме з теми 3</h3><p class="muted">Той самий ШІМ, що плавно гасив нічник. Транзистор відкривається і закривається сотні разів на секунду.</p></div>
+    <div class="card"><h3>Пін з хвилькою</h3><p class="muted">ШІМ є лише на пінах 3, 5, 6, 9, 10, 11. Ми беремо 9 — він вільний.</p></div>
+    <div class="card"><h3>Мотор лінується</h3><p class="muted">При малому заповненні мотор гуде, але не рушає. Тому мінімум у нас 100, а не 1.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Температура → швидкість</h2>
+  <div class="grid2">
+    <div class="card"><h3>вивести значення температура від (25, 35) до (100, 255)</h3><p class="muted">«Перекладає» число з однієї шкали на іншу: 25 °C стає 100, 35 °C стає 255, а все між ними — пропорційно. У коді це <code>map()</code>.</p></div>
+    <div class="card"><h3>обмежити швидкість в діапазоні (100, 255)</h3><p class="muted">Обрізає краї: менше 100 стає 100, більше 255 стає 255. Більше 255 ШІМ не розуміє. У коді це <code>constrain()</code>.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Температура</th><th>вивести значення</th><th>після «обмежити»</th><th>На екрані</th></tr>
+    <tr><td>24.7 °C</td><td>не рахуємо — холодно</td><td>0</td><td>Fan: 0%</td></tr>
+    <tr><td>29.1 °C</td><td>162</td><td>162</td><td>Fan: 63%</td></tr>
+    <tr><td>38.9 °C</td><td>301 — забагато!</td><td>255</td><td>Fan: 100%</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>швидкість × 100 / 255</b> — переводимо 0–255 у відсотки для дисплея: 162 × 100 / 255 = 63.</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino, макетка, LCD і потенціометр</td><td>Дисплей підключений, як у темах 11 і 12</td></tr>
+    <tr><td>1</td><td>DC-мотор</td><td>Новий у курсі. Лопаті можна вирізати з картону</td></tr>
+    <tr><td>1</td><td>Транзистор IRF520</td><td>MOSFET з набору, три ніжки: G, D, S</td></tr>
+    <tr><td>1</td><td>Діод 1N4007</td><td>Захист від стрибка напруги мотора</td></tr>
+    <tr><td>1</td><td>Датчик TMP36</td><td>Повертається з метеостанції</td></tr>
+    <tr><td>23</td><td>Дроти і резистор 220 Ом</td><td>7 чорних, 6 червоних, 4 зелені, синій, жовтий, рожевий, фіолетовий, бірюзовий, помаранчевий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: мотор над макетною платою; MOSFET у ряду i, стовпчики 22–24, рожевий дріт з g22 на пін 9, синій дріт з h23 до мотора, чорний з h24 на мінус; друга ніжка мотора червоним на плюс; діод з f23 до f27; TMP36 у стовпчиках 27–29 з жовтим дротом на A1; LCD 1602 з потенціометром як у темі 11" width="971" height="1270">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E0559B;margin-bottom:10px"><h3>Затвор G → пін 9</h3><p class="muted">MOSFET у ряду i, стовпчики 22–24. З g22 рожевий дріт на пін 9.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Стік D → мотор</h3><p class="muted">З h23 синій дріт до мотора. Друга ніжка мотора — червоним на «+».</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Витік S → «−»</h3><p class="muted">З h24 чорний дріт на мінусову рейку.</p></div>
+      <div class="card" style="border-left:8px solid #8A8F98;margin-bottom:10px"><h3>Діод f23 → f27</h3><p class="muted">Анод до стоку, смужка (катод) — у стовпчик 27, де +5V для TMP36.</p></div>
+      <div class="card" style="border-left:8px solid #F2C230"><h3>TMP36 як у темі 11</h3><p class="muted">Ряд i, стовпчики 27–29: h27 → «+», h29 → «−», g28 → A1.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Почни зі схеми теми 12: прибери датчик нахилу, резистор 10 кОм і їхні дроти. Дисплей залиш.</li>
+    <li>TMP36 у ряд i, стовпчики 27–29: h27 → «+», h29 → «−», g28 → A1.</li>
+    <li>IRF520 у ряд i, стовпчики 22–24, написом до себе. g22 → пін 9, h24 → «−».</li>
+    <li>Діод з f23 до f27, смужкою праворуч — до стовпчика 27.</li>
+    <li>Мотор: одна ніжка → h23 (стік), друга → «+».</li>
+    <li>Перевір смужку діода ще раз: діод навпаки замкне 5V на землю.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить розумний вентилятор</h2>
+  <ol class="steps">
+    <li><b>Виміряти</b> температуру з TMP36 — як у темі 8.</li>
+    <li><b>Менше 25 °C?</b> Так — швидкість 0.</li>
+    <li><b>Інакше</b> — порахувати «вивести значення» і «обмежити»: 100…255.</li>
+    <li><b>Крутити:</b> встановити ШІМ 9 на швидкість.</li>
+    <li><b>Показати</b> Temp і Fan на дисплеї. І так двічі на секунду.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Двічі на секунду.</b> Після кроку 5 — чекати 0.5 с, і все спочатку. Нагрів датчик — за пів секунди мотор уже прискорився.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>. Розширення <b>lcd1602lib</b> має бути в палітрі, як у темах 11 і 12.</li>
+    <li>У категорії «Змінні» створи: <b>напруга</b>, <b>температура</b>, <b>швидкість</b> і <b>відсотки</b>.</li>
+    <li>Блоки «вивести значення» і «обмежити» — у фіолетовій категорії <b>«Дані»</b>.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: мотор вмикається і вимикається</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; завжди: встановити цифровий порт 9 виводу на HIGH; чекати 2 сек; встановити цифровий порт 9 виводу на LOW; чекати 2 сек" width="646" height="423"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>На моторі напис: 2 с — 9946 rpm, 2 с — 0 rpm, і знову.</p></div>
+    <div class="card"><h3>rpm</h3><p class="muted">Обертів за хвилину. 9946 — це понад 160 обертів щосекунди!</p></div>
+    <div class="card"><h3>Не крутиться?</h3><p class="muted">Перевір рожевий дріт на пін 9, чорний з ніжки S на «−» і червоний від мотора на «+».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «виміряти»: формула з теми 8</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати напруга значення читати аналоговий порт (A) 1; задати напруга значення напруга * 5 / 1024; задати температура значення (напруга − 0.5) * 100" width="741" height="340"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Три блоки з теми 8</h3><p class="muted">Число з A1 → напруга → градуси. Формула для TMP36 вже знайома.</p></div>
+    <div class="card"><h3>Без світла</h3><p class="muted">Фоторезистора тепер немає, тому рядка «світло» в блоці теж немає.</p></div>
+    <div class="card"><h3>Нагадування</h3><p class="muted">TMP36 дає 0.5 В при 0 °C і +0.01 В на кожен градус.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «екран»</h2>
+  <div class="blocks"><img src="img/blocks-screen.png" alt="Визначити екран: CLEAR screen; SET cursor position to row 1 and column 1; PRINT об’єднати Temp: і (об’єднати температура і C); задати відсотки значення швидкість * 100 / 255; SET cursor position to row 2 and column 1; PRINT об’єднати Fan: і (об’єднати відсотки конвертувати у ціле число і %)" width="1167" height="536"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Рядок 1 — температура</h3><p class="muted">Як у метеостанції теми 11: «Temp: 24.71 C».</p></div>
+    <div class="card"><h3>відсотки = швидкість × 100 / 255</h3><p class="muted">255 → 100%, 162 → 63%.</p></div>
+    <div class="card note"><h3>конвертувати у ціле число</h3><p>Обов’язково всередині PRINT! Без нього число виходить з двома знаками після крапки — у Tinkercad ми бачили «Fan: 0.00%».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; завжди: виміряти; якщо температура &lt; 25 тоді задати швидкість значення 0, інакше задати швидкість значення вивести значення температура від (25, 35) до (100, 255) і задати швидкість значення обмежити швидкість в діапазоні (100, 255); встановити ШІМ 9 виводу на швидкість; екран; чекати 0.5 сек" width="1236" height="811"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>якщо температура &lt; 25</h3><p class="muted">Холодно — швидкість 0, мотор стоїть. Інакше рахуємо швидкість від 100 до 255.</p></div>
+    <div class="card"><h3>Один блок ШІМ</h3><p class="muted">«встановити ШІМ 9 виводу на швидкість» керує мотором — і для 0, і для повної швидкості.</p></div>
+    <div class="card"><h3>Постав програму вгорі</h3><p class="muted">Як у темах 11 і 12: головна програма <b>вище</b> за блоки «виміряти» й «екран».</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> 24.71 °C — «Fan: 0%» і 0 rpm. 33.98 °C — «Fan: 87%» і 8658 rpm. Ще тепліше — 9946 rpm, на повну.</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий вентилятор кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">smart_fan.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Розумний вентилятор · Тема 13</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> TEMP_PIN = A1;
+<span class="k">const int</span> MOTOR_PIN = <span class="n">9</span>;
+<span class="k">const int</span> FAN_ON = <span class="n">25</span>; <span class="m">// з цієї температури — вмикаємо</span>
+<span class="k">const int</span> FAN_MAX = <span class="n">35</span>; <span class="m">// від цієї — на повну</span>
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(MOTOR_PIN, <span class="n">OUTPUT</span>);
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> raw = <span class="f">analogRead</span>(TEMP_PIN);
+  <span class="k">float</span> volts = raw * <span class="n">5.0</span> / <span class="n">1024.0</span>;
+  <span class="k">float</span> tempC = (volts - <span class="n">0.5</span>) * <span class="n">100.0</span>;
+
+  <span class="k">int</span> speed = <span class="n">0</span>;
+  <span class="k">if</span> (tempC &gt;= FAN_ON) {
+    speed = <span class="f">map</span>(tempC, FAN_ON, FAN_MAX, <span class="n">100</span>, <span class="n">255</span>);
+    speed = <span class="f">constrain</span>(speed, <span class="n">100</span>, <span class="n">255</span>);
+  }
+  <span class="f">analogWrite</span>(MOTOR_PIN, speed);
+
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"Temp: "</span>);
+  lcd.<span class="f">print</span>(tempC, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">" C"</span>);
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Fan: "</span>);
+  lcd.<span class="f">print</span>(speed * <span class="n">100</span> / <span class="n">255</span>);
+  lcd.<span class="f">print</span>(<span class="n">"%"</span>);
+  <span class="f">delay</span>(<span class="n">500</span>);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>analogWrite(MOTOR_PIN, speed)</h3><p class="muted">Те саме, що блок «встановити ШІМ 9 виводу на швидкість».</p></div>
+    <div class="card"><h3>map(…) і constrain(…)</h3><p class="muted">Блоки «вивести значення» і «обмежити» в mBlock. Умова тут навпаки: <code>tempC &gt;= FAN_ON</code> замість «якщо температура &lt; 25».</p></div>
+    <div class="card"><h3>FAN_ON, FAN_MAX</h3><p class="muted">Межі роботи вентилятора. Влітку можна поставити 27 і 32 — мотор вмикатиметься пізніше.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad: 24.7 °C — 0 rpm, 29.1 °C — 6190 rpm, 38.9 °C — 9946 rpm. Програму з mBlock теж перевірено в Tinkercad; для цього в ній, як і в темі 11, рядки з <code>LCD1602Handler</code> замінено на стандартну <code>LiquidCrystal</code>.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо вентилятор</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation» — на дисплеї «Temp: 24.71 C», «Fan: 0%».</li>
+        <li>Клацни TMP36 і посунь повзунок температури праворуч.</li>
+        <li>Від 25 °C мотор рушає, на ньому видно оберти — rpm.</li>
+        <li>Ще тепліше — швидше. Від 35 °C стоїть «Fan: 100%».</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li><b>Зроби лопаті:</b> виріж пропелер з картону і надягни на вал. Без нього не видно, як змінюється швидкість.</li>
+        <li><b>Нагрій датчик пальцями:</b> затисни TMP36 на пів хвилини — температура росте, вентилятор розкручується. Відпусти — і він заспокоїться.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>Кімната вже тепліша за 25 °C?</b> Зміни 25 на 28 у блоці «якщо» і в «вивести значення», а 35 — на 34.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Мотор не крутиться взагалі</td><td>Транзистор не тими ніжками</td><td>Напис до себе: G, D, S зліва направо</td></tr>
+    <tr><td>Мотор крутиться завжди</td><td>Стік і витік переплутані</td><td>Мотор — до середньої ніжки D, «−» — до правої S</td></tr>
+    <tr><td>Плата перезапускається, екран блимає</td><td>Мотору бракує струму від USB</td><td>Живи мотор від окремої батареї 9V, а її «−» з’єднай з GND плати</td></tr>
+    <tr><td>Мотор гуде, але стоїть</td><td>Замале заповнення ШІМ</td><td>Підніми мінімум у «вивести значення» і «обмежити» зі 100 до 130</td></tr>
+    <tr><td>Транзистор гарячий</td><td>IRF520 від 5V відкривається не до кінця</td><td>Для маленького мотора нормально. Не бери великі мотори</td></tr>
+    <tr><td>Fan: 0% на будь-якій температурі</td><td>Кімната холодніша за 25 °C</td><td>Нагрій TMP36 пальцями або зменш поріг</td></tr>
+    <tr><td>Fan: 0.00% — з крапкою</td><td>Немає «конвертувати у ціле число»</td><td>Встав його всередину PRINT у блоці «екран»</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ вентилятор</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свої межі</h3><p class="muted">Підбери пороги 25 і 35 під свою кімнату.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Слово замість відсотків</h3><p class="muted">Виводь Off, Slow або Fast залежно від швидкості.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Ручний режим</h3><p class="muted">Кнопка з теми 6 вмикає вентилятор на повну незалежно від температури.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Плавний старт</h3><p class="muted">Не стрибай одразу на нову швидкість, а додавай по 5 кожні пів секунди.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Гістерезис</h3><p>Вмикай при 25 °C, а вимикай лише при 23 °C — щоб мотор не «смикався» на межі.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для гістерезису заведи змінну «увімкнено» (0 або 1) і перемикай її двома різними «якщо».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>DC-мотор</h3><p class="muted">просить сотні міліампер</p></div>
+    <div class="card"><h3>MOSFET IRF520</h3><p class="muted">кран: G керує, D–S пропускає струм</p></div>
+    <div class="card"><h3>Захисний діод</h3><p class="muted">смужкою до +5V</p></div>
+    <div class="card"><h3>встановити ШІМ 9</h3><p class="muted">швидкість 0–255</p></div>
+    <div class="card"><h3>вивести значення</h3><p class="muted">з однієї шкали в іншу — map()</p></div>
+    <div class="card"><h3>обмежити</h3><p class="muted">не вийти за межі — constrain()</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 14 · Драйвер L293D</h3>
+    <p>Мотор вперед і назад: мікросхема сама міняє полярність, а ми керуємо напрямом і швидкістю. Мотор не розбирай — він знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-12/">← Тема 12</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 13. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
