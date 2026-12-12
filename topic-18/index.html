@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 18 · Світло і звук разом — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 18 з 20</p>
+    <h1>Світло і звук разом</h1>
+    <p class="lead">Проєкт уроку: <b>світловий терменвокс</b> — музичний інструмент, на якому грають без дотику. Рука над фоторезистором змінює висоту звуку п’єзо.</p>
+    <div class="tags"><span>фоторезистор</span><span>п’єзо</span><span>вивести значення (map)</span><span>обмежити (constrain)</span><span>калібрування</span><span>свій блок</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Оптопара: Arduino «натискала» кнопку іншого кола світлом усередині 4N35.</p></div>
+    <div class="card"><h3>Згадуємо</h3><p class="muted">Нічник і піаніно: фоторезистор з теми 7 міряв світло, п’єзо з теми 6 грав ноти.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Світло стає звуком: чим більше світла на фоторезисторі, тим вищий звук п’єзо.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Беремо схему нічника з теми 7 і додаємо лише п’єзо на пін 8.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Перетворимо світло на число</h3><p class="muted">Фоторезистор у дільнику напруги і «читати аналоговий порт» — як у темі 7.</p></div>
+    <div class="card"><div class="num">2</div><h3>Число — на ноту</h3><p class="muted">Блок «вивести значення» переносить світло на шкалу нот, «обмежити» не пускає за її межі.</p></div>
+    <div class="card"><div class="num">3</div><h3>Калібрування</h3><p class="muted">Перші 5 секунд плата вивчає, що в цій кімнаті «темно», а що «світло».</p></div>
+    <div class="card"><div class="num">4</div><h3>Граємо!</h3><p class="muted">Рука вгору — звук вищий. Світлодіод світить яскравіше разом зі звуком.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Терменвокс — інструмент, якого не торкаються</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/theremin.png" alt="Терменвокс: дерев’яний корпус із ручками, вертикальна антена праворуч і петля ліворуч" width="460" height="332">
+      <figcaption>Фото: Hutschi, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+    <div>
+      <div class="grid2">
+        <div class="card"><h3>1920 рік</h3><p class="muted">Фізик Лев Термен винайшов інструмент, на якому грають, просто водячи руками в повітрі.</p></div>
+        <div class="card"><h3>Дві антени</h3><p class="muted">Вертикальна керує висотою звуку, петля — гучністю. Рука лише наближається до антени.</p></div>
+      </div>
+      <div class="card accent" style="margin-top:12px"><h3>Наша версія — світлова</h3><p class="muted">Замість антени — фоторезистор. Рука затуляє світло, і звук змінюється.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як світло стає звуком</h2>
+  <div class="grid2">
+    <figure class="photo">
+      <img src="img/ldr.png" alt="Фоторезистор: круглий корпус із червоною зміїстою доріжкою і дві довгі ніжки" width="356" height="862" style="max-height:260px;width:auto">
+      <figcaption>Фоторезистор. Фото: Tiia Monto, Wikimedia Commons, CC BY 4.0</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="img/piezo.png" alt="П’єзо-випромінювач: чорний циліндр з отвором зверху і позначкою плюс" width="475" height="475" style="max-height:260px;width:auto">
+      <figcaption>П’єзо. Фото: jdx, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+  </div>
+  <div class="grid4" style="margin-top:12px">
+    <div class="card"><div class="num">1</div><h3>Світло</h3><p class="muted">Рука над фоторезистором затуляє лампу.</p></div>
+    <div class="card"><div class="num">2</div><h3>Число</h3><p class="muted">«читати аналоговий порт 0»: темно — 54, світло — 974.</p></div>
+    <div class="card"><div class="num">3</div><h3>Нота</h3><p class="muted">«вивести значення»: число стає номером ноти від до до верхнього до.</p></div>
+    <div class="card"><div class="num">4</div><h3>Звук</h3><p class="muted">«контакт 8 грати ноту» — п’єзо співає.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Безперервно, багато разів на секунду.</b> Цикл «завжди» знову і знову читає світло і грає нову ноту. Тому звук іде слідом за рукою.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія · повторення теми 7</p>
+  <h2>Фоторезистор у дільнику напруги</h2>
+  <div class="grid3">
+    <div class="card"><h3>5V → фоторезистор</h3><p class="muted">Верхнє плече. Більше світла — менший опір фоторезистора.</p></div>
+    <div class="card"><h3>10 кОм → GND</h3><p class="muted">Нижнє плече. Постійний резистор тягне середню точку до землі.</p></div>
+    <div class="card"><h3>Середня точка → A0</h3><p class="muted">Плата читає напругу між ними: 0–5 V перетворюється на 0–1023.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Ситуація</th><th>Опір фоторезистора</th><th>Аналоговий порт 0 у Tinkercad</th></tr>
+    <tr><td>Рука затуляє, темно</td><td>великий</td><td>54</td></tr>
+    <tr><td>Відкрито, світло</td><td>малий</td><td>974</td></tr>
+  </table></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія · повторення теми 6</p>
+  <h2>Блок «грати ноту»: вісім нот замість плавного звуку</h2>
+  <div class="grid2">
+    <div class="card"><h3>контакт 8 грати ноту C4 0.05 долей</h3><p class="muted">Пін 8 — «+» п’єзо. Нота вибирається зі списку: C4, D4, E4… «0.05 долей» — це 0,05 секунди, як <code>tone(8, 262, 50)</code> у коді.</p></div>
+    <div class="card"><h3>Нота — лише зі списку</h3><p class="muted">У поле ноти не можна вставити змінну. Тому в mBlock світло вибирає <b>номер ноти</b>, а не будь-яку частоту.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>нота</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+    <tr><td>Назва</td><td>до</td><td>ре</td><td>мі</td><td>фа</td><td>соль</td><td>ля</td><td>сі</td><td>до</td></tr>
+    <tr><td>У списку mBlock</td><td>C4</td><td>D4</td><td>E4</td><td>F4</td><td>G4</td><td>A4</td><td>B4</td><td>C5</td></tr>
+    <tr><td>Частота, Гц</td><td>262</td><td>294</td><td>330</td><td>349</td><td>392</td><td>440</td><td>494</td><td>523</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Два терменвокси — одна ідея.</b> Код Arduino нижче грає будь-яку частоту від 120 до 1500 Гц, і звук «пливе». У mBlock інструмент грає справжні ноти до–ре–мі, як завдання «Тільки справжні ноти» з презентації. Схема однакова для обох.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>«вивести значення» і «обмежити»: з одного діапазону в інший</h2>
+  <div class="grid2">
+    <div class="card"><h3>вивести значення світло від (темне, світле) до (0, 8)</h3><p class="muted">Перерахунок: число зі шкали «темно…світло» переносимо на шкалу нот, зберігаючи пропорцію. Це функція <code>map()</code>.</p></div>
+    <div class="card"><h3>обмежити нота в діапазоні (0, 7)</h3><p class="muted">Огорожа: якщо стало темніше або світліше, ніж під час калібрування, номер вийде за межі. «обмежити» поверне його в 0–7. Це <code>constrain()</code>.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>світло</th><th>Розрахунок (темно 54, світло 974)</th><th>нота</th><th>Звук</th></tr>
+    <tr><td>54</td><td>початок шкали: 0</td><td>0</td><td>до (C4)</td></tr>
+    <tr><td>716</td><td>(716 − 54) × 8 / 920 = 5,7 → 5</td><td>5</td><td>ля (A4)</td></tr>
+    <tr><td>974</td><td>кінець шкали: 8 → «обмежити» → 7</td><td>7</td><td>верхнє до (C5)</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Чому до 8, а не до 7?</b> «вивести значення» відкидає дробову частину. Зі шкалою 0–7 верхня нота звучала б лише при найяскравішому світлі. Зі шкалою 0–8 кожній ноті дістається однаковий шматок світла, а 8 «обмежити» перетворює на 7.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Калібрування: плата вивчає твою кімнату</h2>
+  <div class="grid2">
+    <div class="card"><h3>Перші 5 секунд</h3><p class="muted">Світлодіод світить — це сигнал: «Махай рукою над фоторезистором!» Блок «повторювати, доки таймер &gt; 5».</p></div>
+    <div class="card"><h3>темне · світле</h3><p class="muted">Кожне нове значення порівнюємо: менше за «темне» — запам’ятали як найтемніше, більше за «світле» — як найсвітліше.</p></div>
+    <div class="card"><h3>Навіщо?</h3><p class="muted">У класі вдень і в кімнаті ввечері числа різні. Після калібрування всі вісім нот припадають саме на твоє світло.</p></div>
+    <div class="card accent"><h3>Запасний план</h3><p class="muted">Рукою не рухали — різниця менша за 100. Тоді беремо повну шкалу 0–1023, щоб «вивести значення» не ділило на нуль.</p></div>
+  </div>
+  <h2 style="margin-top:32px">Монітор порту і світлодіод</h2>
+  <div class="grid2">
+    <div class="card dark"><h3 style="color:#F2F4EE">Монітор порту</h3><p style="font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.6">Calibration: move your hand!<br>Dark: 54<br>Bright: 974<br>Light: 716<br>Note: 6</p></div>
+    <div>
+      <div class="card"><h3>Раз на пів секунди</h3><p class="muted">Як будильник у темі 16: «не &lt;таймер − останній &lt; 0.5&gt;» — пишемо, лише коли минуло 0,5 с. Інакше рядки летіли б надто швидко.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Світлодіод на піні 9</h3><p class="muted">Під час калібрування світить повністю. Потім ШІМ: «вивести значення нота від (0, 7) до (0, 255)» — нижче нота, тьмяніше світло.</p></div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px">«Note» у моніторі — номер ноти від 1 до 8: так зручніше, ніж від 0. Змінна «нота» в програмі — від 0 до 7.</p>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno і макетка</td><td>Беремо схему нічника з теми 7</td></tr>
+    <tr><td>1</td><td>Фоторезистор + 10 кОм</td><td>Дільник напруги на A0 — без змін</td></tr>
+    <tr><td>1</td><td>Світлодіод + 220 Ом</td><td>На піні 9 — без змін</td></tr>
+    <tr><td>1</td><td>П’єзо</td><td>Єдина нова деталь. Та сама, що в піаніно з теми 6</td></tr>
+    <tr><td>2</td><td>Нові дроти</td><td>Зелений: пін 8 → «+» п’єзо. Чорний: «−» п’єзо → «−» рейки</td></tr>
+    <tr><td>—</td><td>Ліхтарик</td><td>Ліхтарик телефона над фоторезистором дає більший діапазон звуку</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: п’єзо над макеткою, його плюс зеленим дротом до піна 8, мінус чорним на мінусову рейку; фоторезистор у h23–h24, червоний дріт з 5V у g23, синій з g24 до A0; резистор 10 кОм f24–d24 і чорний дріт з a24 на GND; жовтий світлодіод h16–h17, резистор 220 Ом f17–d17, помаранчевий дріт з a17 до піна 9, чорний з g16 на мінусову рейку" width="1039" height="1293">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #E5352B;margin-bottom:10px"><h3>Фоторезистор — як у темі 7</h3><p class="muted">h23–h24. 5V → g23 (червоний), g24 → A0 (синій).</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Резистор 10 кОм</h3><p class="muted">f24–d24, a24 → GND Arduino (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #F28C28;margin-bottom:10px"><h3>Світлодіод на піні 9</h3><p class="muted">h16–h17, 220 Ом f17–d17, a17 → пін 9 (помаранчевий), g16 → «−».</p></div>
+      <div class="card" style="border-left:8px solid #3AAA35;margin-bottom:10px"><h3>П’єзо — нове</h3><p class="muted">«+» → пін 8 (зелений), «−» → «−» рейки (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #14242B"><h3>Рейка «−»</h3><p class="muted">GND Arduino → «−» верхньої рейки — як у темі 7.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 7:</b> нічник з фоторезистором і світлодіодом. Нічого не прибираємо.</li>
+    <li><b>Перевір дільник:</b> 5V → фоторезистор → A0 → 10 кОм → GND.</li>
+    <li><b>Світлодіод</b> через 220 Ом на піні 9, катод — на «−».</li>
+    <li><b>П’єзо:</b> ніжка «+» (довша або позначена) → пін 8.</li>
+    <li><b>Друга ніжка п’єзо</b> → «−» рейки.</li>
+    <li>Фоторезистор має «бачити» стелю: не закривай його дротами.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Калібрування:</b> 5 с світлодіод світить, шукаємо «темне» і «світле».</li>
+    <li><b>Читаємо:</b> аналоговий порт 0 — скільки світла зараз.</li>
+    <li><b>Перераховуємо:</b> «вивести значення» і «обмежити» → номер ноти 0–7.</li>
+    <li><b>Граємо:</b> свій блок «зіграти ноту», світлодіод і монітор порту.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Без руху під час калібрування</b> працює запасна шкала 0–1023: світло 54 дає ноту 1, а 974 — ноту 8. Перевірено в Tinkercad.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Пристрій і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>. Розширення не потрібні — усі блоки вже є.</li>
+    <li>Створи змінні: <b>світло</b>, <b>темне</b>, <b>світле</b>, <b>нота</b>, <b>останній</b>.</li>
+    <li>У «Моїх блоках» створи <b>калібрувати</b> і <b>зіграти ноту</b>.</li>
+    <li>Де шукати блоки пристрою: «вивести значення» і «обмежити» — категорія «Дані», «грати ноту» — «Закріпити», «таймер» — «Датчик». «повторювати, доки» — в «Управлінні».</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: що бачить фоторезистор і чи співає п’єзо</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="when Arduino Uno starts up; завжди: записати читати аналоговий порт (A) 0 конвертувати у ціле число у послідовний порт; контакт 8 грати ноту A4 0.2 долей; чекати 0.3 сек" width="1184" height="372"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>грати ноту A4 0.2 долей</h3><p class="muted">Ля першої октави, 440 Гц, звучить 0,2 секунди.</p></div>
+    <div class="card"><h3>Ще чекати 0.3 сек</h3><p class="muted">Разом пів секунди на оберт: число і «біп» двічі на секунду.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>П’єзо пищить, а в моніторі порту — 54: у симуляції спочатку темно.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «калібрувати»</h2>
+  <div class="blocks"><img src="img/blocks-cal.png" alt="Визначити калібрувати: записати Calibration: move your hand! у послідовний порт; встановити цифровий порт 9 виводу на HIGH; повторювати, доки таймер більше 5: задати світло значення читати аналоговий порт 0, якщо світло менше темне тоді задати темне значення світло, якщо світло більше світле тоді задати світле значення світло; встановити цифровий порт 9 виводу на LOW; якщо світле мінус темне менше 100 тоді задати темне 0 і світле 1023; записати Dark: і темне; записати Bright: і світле" width="1105" height="1169"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>повторювати, доки таймер &gt; 5</h3><p class="muted">Таймер рахує секунди від старту плати — перші 5 секунд крутимо цикл.</p></div>
+    <div class="card"><h3>світло &lt; темне</h3><p class="muted">Знайшли ще темніше значення — запам’ятали. Так само для «світле».</p></div>
+    <div class="card"><h3>світле − темне &lt; 100</h3><p class="muted">Запасний план: рукою не рухали — беремо всю шкалу 0–1023.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «зіграти ноту»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-play.png" alt="Визначити зіграти ноту: якщо нота = 0 тоді контакт 8 грати ноту C4 0.05 долей; якщо нота = 1 тоді D4; 2 — E4; 3 — F4; 4 — G4; 5 — A4; 6 — B4; 7 — C5; усі по 0.05 долей" width="576" height="1429"></div>
+    <div>
+      <div class="card"><h3>Вісім «якщо»</h3><p class="muted">Блок «грати ноту» не приймає змінну, тому для кожного номера — своя нота зі списку.</p></div>
+      <div class="card" style="margin-top:10px"><h3>0.05 долей</h3><p class="muted">Нота звучить 0,05 с, а потім цикл одразу грає наступну. Звук іде без пауз.</p></div>
+      <div class="card note" style="margin-top:10px"><h3>Власна гама</h3><p>Хочеш іншу мелодію — зміни ноти у списках. Наприклад, пентатоніку: C4 D4 E4 G4 A4 C5 D5 E5.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: світло → нота → звук</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; задати темне 1023, світле 0, останній 0; калібрувати; завжди: задати світло значення читати аналоговий порт 0; задати нота значення вивести значення світло від темне, світле до 0, 8; задати нота значення обмежити нота в діапазоні 0, 7; встановити ШІМ 9 виводу на вивести значення нота від 0, 7 до 0, 255; зіграти ноту; якщо не таймер мінус останній менше 0.5 тоді задати останній значення таймер, записати Light: і світло, записати Note: і нота плюс 1" width="1213" height="1079"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>темне = 1023, світле = 0</h3><p class="muted">Навмисно навпаки: будь-яке перше число стане і новим «темним», і новим «світлим».</p></div>
+    <div class="card"><h3>ШІМ 9</h3><p class="muted">Ноту 0–7 переносимо на яскравість 0–255 — світлодіод «співає» разом з п’єзо.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Калібрування з рухом повзунка дало «Dark: 54», «Bright: 974». Далі світло 54 → нота 1, 716 → нота 6, 974 → нота 8, а світлодіод яскравішає.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Чому два рядки, а не «Light: 54 -&gt; note 1»?</b> Змінні mBlock зберігають лише числа, а довгий блок «об’єднати» з чотирьох частин не влазить на екран. Два короткі записи читати так само легко.</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Плавний терменвокс кодом</h2>
+  <p>Ось програма з презентації мовою Arduino (C++). Тут частота змінюється плавно, від 120 до 1500 Гц. Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">theremin.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Світловий терменвокс · Тема 18</span>
+<span class="k">const int</span> LDR_PIN = A0;
+<span class="k">const int</span> PIEZO_PIN = <span class="n">8</span>;
+<span class="k">const int</span> LED_PIN = <span class="n">9</span>;
+<span class="k">const int</span> LOW_NOTE = <span class="n">120</span>; <span class="m">// найнижчий звук, Гц</span>
+<span class="k">const int</span> HIGH_NOTE = <span class="n">1500</span>; <span class="m">// найвищий звук, Гц</span>
+
+<span class="k">int</span> darkest = <span class="n">1023</span>;
+<span class="k">int</span> brightest = <span class="n">0</span>;
+<span class="k">unsigned long</span> lastPrint = <span class="n">0</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(PIEZO_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(LED_PIN, <span class="n">OUTPUT</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+  Serial.<span class="f">println</span>(<span class="n">"Calibration: move your hand!"</span>);
+  <span class="f">digitalWrite</span>(LED_PIN, <span class="n">HIGH</span>);
+  <span class="k">while</span> (<span class="f">millis</span>() &lt; <span class="n">5000</span>) {
+    <span class="k">int</span> light = <span class="f">analogRead</span>(LDR_PIN);
+    <span class="k">if</span> (light &lt; darkest) {
+      darkest = light;
+    }
+    <span class="k">if</span> (light &gt; brightest) {
+      brightest = light;
+    }
+  }
+  <span class="f">digitalWrite</span>(LED_PIN, <span class="n">LOW</span>);
+  <span class="k">if</span> (brightest - darkest &lt; <span class="n">100</span>) { <span class="m">// рукою не рухали</span>
+    darkest = <span class="n">0</span>;
+    brightest = <span class="n">1023</span>;
+  }
+  Serial.<span class="f">print</span>(<span class="n">"Dark: "</span>);
+  Serial.<span class="f">print</span>(darkest);
+  Serial.<span class="f">print</span>(<span class="n">" Bright: "</span>);
+  Serial.<span class="f">println</span>(brightest);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> light = <span class="f">analogRead</span>(LDR_PIN);
+  <span class="k">int</span> pitch = <span class="f">map</span>(light, darkest, brightest, LOW_NOTE, HIGH_NOTE);
+  pitch = <span class="f">constrain</span>(pitch, LOW_NOTE, HIGH_NOTE);
+  <span class="f">tone</span>(PIEZO_PIN, pitch, <span class="n">20</span>);
+  <span class="f">analogWrite</span>(LED_PIN, <span class="f">map</span>(pitch, LOW_NOTE, HIGH_NOTE, <span class="n">0</span>, <span class="n">255</span>));
+  <span class="k">if</span> (<span class="f">millis</span>() - lastPrint &gt;= <span class="n">500</span>) {
+    lastPrint = <span class="f">millis</span>();
+    Serial.<span class="f">print</span>(<span class="n">"Light: "</span>);
+    Serial.<span class="f">print</span>(light);
+    Serial.<span class="f">print</span>(<span class="n">" -&gt; "</span>);
+    Serial.<span class="f">print</span>(pitch);
+    Serial.<span class="f">println</span>(<span class="n">" Hz"</span>);
+  }
+  <span class="f">delay</span>(<span class="n">10</span>);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>map(light, darkest, brightest, 120, 1500)</h3><p class="muted">Той самий «вивести значення», тільки шкала — частоти в герцах, а не номери нот.</p></div>
+    <div class="card"><h3>tone(PIEZO_PIN, pitch, 20)</h3><p class="muted">У коді частоту можна задати змінною. Тому звук «пливе» за рукою, як на справжньому терменвоксі.</p></div>
+    <div class="card"><h3>millis() і while</h3><p class="muted">Те саме, що «таймер» і «повторювати, доки»: 5000 мс = 5 с, 500 мс = 0,5 с.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>light</th><th>Розрахунок (темно 54, світло 974)</th><th>pitch</th></tr>
+    <tr><td>54</td><td>початок шкали</td><td>120 Гц</td></tr>
+    <tr><td>937</td><td>120 + 883 × 1380 / 920</td><td>1444 Гц</td></tr>
+    <tr><td>974</td><td>кінець шкали</td><td>1500 Гц</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad: без руху під час калібрування монітор показує «Light: 54 -&gt; 192 Hz», при світлі 974 — «Light: 974 -&gt; 1433 Hz». Монітор порту для цього коду — 9600, для програми з mBlock — 115200.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Граємо на терменвоксі</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Відкрий Code → Serial Monitor і натисни Start Simulation.</li>
+        <li>Поки світлодіод світить, клацни фоторезистор і посувай повзунок світла.</li>
+        <li>Після калібрування рухай повзунок — номер ноти в моніторі змінюється.</li>
+        <li>Калібрування в симуляції триває довше 5 секунд — зачекай.</li>
+      </ol>
+      <p class="small muted">У симуляції повзунок дуже чутливий: більшість нот — у лівій третині шкали.</p>
+    </div>
+    <div>
+      <div class="card"><h3>Калібрування рукою</h3><p class="muted">На справжній платі перші 5 секунд то закривай фоторезистор долонею, то відкривай.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Грай мелодію</h3><p class="muted">Піднімай і опускай руку повільно — шукай ноти на слух.</p></div>
+      <div class="card note" style="margin-top:10px"><p>Хочеш заново відкалібрувати — натисни кнопку RESET на платі.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Тиша</td><td>П’єзо не на піні 8 або без GND</td><td>«+» → пін 8, друга ніжка → «−»</td></tr>
+    <tr><td>Звук не змінюється</td><td>Фоторезистор не на A0 або немає 10 кОм</td><td>Перевір дільник: 5V → фоторезистор → A0 → 10 кОм → GND</td></tr>
+    <tr><td>Звук весь час найвищий</td><td>Під час калібрування було темно</td><td>RESET і махай рукою, поки світить світлодіод</td></tr>
+    <tr><td>Звук змінюється навпаки</td><td>Фоторезистор і 10 кОм поміняні місцями</td><td>Поміняй або переверни шкалу: «вивести значення … до (8, 0)»</td></tr>
+    <tr><td>Світлодіод не світить на старті</td><td>Не на піні 9 або перевернутий</td><td>Довга ніжка — до резистора 220 Ом</td></tr>
+    <tr><td>На найяскравішому світлі — тиша</td><td>Немає блока «обмежити»: нота стає 8, а такого «якщо» немає</td><td>Після «вивести значення» — «обмежити нота в діапазоні (0, 7)»</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: зроби інструмент своїм</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Інший діапазон</h3><p class="muted">Зроби звук нижчим: у «зіграти ноту» заміни ноти на C3…C4.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Навпаки</h3><p class="muted">Рука ближче — звук вищий: шкала «вивести значення … до (8, 0)».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Тиша в темряві</h3><p class="muted">Якщо нота = 0 — нічого не грати: прибери перше «якщо» в «зіграти ноту».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Кнопка «тиша»</h3><p class="muted">Кнопка з резистором 10 кОм, як у темі 16: поки натиснута, інструмент мовчить.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Плавний звук</h3><p>Зроби 16 нот замість 8: шкала до 16, «обмежити (0, 15)» і ще вісім «якщо» з нотами D5…D6.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>У коді Arduino плавність дає <code>tone(8, pitch)</code>: частоту можна задати будь-яким числом, а не лише нотою зі списку.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Терменвокс</h3><p class="muted">інструмент без дотику, 1920 рік</p></div>
+    <div class="card"><h3>Аналоговий порт 0</h3><p class="muted">світло → число 0–1023</p></div>
+    <div class="card"><h3>вивести значення + обмежити</h3><p class="muted">число → нота в межах</p></div>
+    <div class="card"><h3>зіграти ноту</h3><p class="muted">номер → звук п’єзо</p></div>
+    <div class="card"><h3>Калібрування</h3><p class="muted">плата вивчає темне і світле</p></div>
+    <div class="card"><h3>Запасний план</h3><p class="muted">повна шкала, якщо рукою не рухали</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 19 · Гра на реакцію</h3>
+    <p>Хто швидше натисне кнопку, коли спалахне світлодіод? Рахунок і найкращий час — на дисплеї. Підготуй дисплей, кнопки і світлодіоди!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-17/">← Тема 17</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 18. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
