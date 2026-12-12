@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 14 · Драйвер L293D — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 14 з 20</p>
+    <h1>Драйвер L293D</h1>
+    <p class="lead">Проєкт уроку: <b>мотор вперед і назад</b>. Кнопка міняє напрям, ручка потенціометра задає швидкість.</p>
+    <div class="tags"><span>H-міст</span><span>IN1 і IN2</span><span>ENABLE</span><span>підтягувальний резистор</span><span>перемикач</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Розумний вентилятор: MOSFET вмикав мотор, а ШІМ задавав швидкість.</p></div>
+    <div class="card"><h3>Чого бракувало</h3><p class="muted">Лише один напрям. Транзистор може тільки вмикати мотор, крутити назад він не вміє.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Мікросхема L293D сама міняє полярність — як іграшкова машинка з пультом.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Мотор, потенціометр і кнопка — з тем 5, 6 і 13. Нова тільки чорна мікросхема з 16 ніжками.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зрозуміємо H-міст</h3><p class="muted">Чотири «вимикачі», які пускають струм через мотор у будь-який бік.</p></div>
+    <div class="card"><div class="num">2</div><h3>Підключимо L293D</h3><p class="muted">Два H-мости в одній мікросхемі. Нам вистачить одного.</p></div>
+    <div class="card"><div class="num">3</div><h3>Керуємо напрямом і швидкістю</h3><p class="muted">IN1 та IN2 — куди, ENABLE з ШІМ — як швидко.</p></div>
+    <div class="card"><div class="num">4</div><h3>Кнопка «реверс»</h3><p class="muted">Одне натискання — і мотор крутиться навпаки.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>H-міст: як мотор крутиться в обидва боки</h2>
+  <div class="grid2">
+    <div class="card"><h3>Вперед</h3><p class="muted">Ліва ніжка мотора на +5V, права на GND. Струм іде зліва направо.</p></div>
+    <div class="card"><h3>Назад</h3><p class="muted">Навпаки: права ніжка на +5V, ліва на GND. Струм іде справа наліво.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>H-міст</b> — чотири електронні вимикачі навколо мотора, на схемі вони складаються в літеру H. Перемикаючи їх парами, ми міняємо, куди тече струм.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>L293D: 16 ніжок, два H-мости</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/chip.png" alt="Мікросхема L293D у чорному корпусі з шістнадцятьма ніжками, по вісім з кожного боку" width="396" height="313">
+      <figcaption>Фото: oomlout, Wikimedia Commons, CC BY-SA 2.0</figcaption>
+    </figure>
+    <div>
+      <div class="tablewrap"><table>
+        <tr><th>Ніжка</th><th>Назва</th><th>Куди</th></tr>
+        <tr><td>1</td><td>EN1</td><td>пін 9 — дозвіл і швидкість</td></tr>
+        <tr><td>2</td><td>IN1</td><td>пін 5 — напрям</td></tr>
+        <tr><td>3</td><td>OUT1</td><td>мотор</td></tr>
+        <tr><td>4, 5, 12, 13</td><td>GND</td><td>земля (ми підключаємо 13)</td></tr>
+        <tr><td>6</td><td>OUT2</td><td>мотор</td></tr>
+        <tr><td>7</td><td>IN2</td><td>пін 4 — напрям</td></tr>
+        <tr><td>8</td><td>VS</td><td>«+» — живлення мотора</td></tr>
+        <tr><td>16</td><td>VCC1</td><td>«+» — 5V для «мізків» мікросхеми</td></tr>
+      </table></div>
+      <div class="card note" style="margin-top:10px"><p><b>Виїмка ліворуч.</b> Тоді ніжки 1–8 унизу зліва направо, а 16–9 угорі. Ніжки 9–11, 14 і 15 — другий H-міст, сьогодні він не потрібен.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>IN1 і IN2 задають напрям</h2>
+  <div class="tablewrap"><table>
+    <tr><th>IN1 (пін 5)</th><th>IN2 (пін 4)</th><th>Що робить мотор</th><th>У Tinkercad</th></tr>
+    <tr><td>HIGH</td><td>LOW</td><td>Крутиться вперед</td><td>Forward, оберти зі знаком «−»</td></tr>
+    <tr><td>LOW</td><td>HIGH</td><td>Крутиться назад</td><td>Backward, оберти зі знаком «+»</td></tr>
+    <tr><td>LOW</td><td>LOW</td><td>Стоїть</td><td>0 rpm</td></tr>
+    <tr><td>HIGH</td><td>HIGH</td><td>Різко гальмує</td><td>Не використовуємо</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card accent"><h3>Головне правило</h3><p class="muted">IN1 і IN2 мають бути різними, щоб мотор крутився. Хто з них HIGH — туди й крутиться.</p></div>
+    <div class="card"><h3>Знак обертів</h3><p class="muted">Tinkercad показує напрям знаком rpm. Який бік назвати «вперед», вирішуєш ти — наприклад, переставивши дроти мотора.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>ENABLE: швидкість через ШІМ</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Потенціометр</th><th>Значення ШІМ</th><th>Мотор у Tinkercad</th></tr>
+    <tr><td>на нулі</td><td>0</td><td>стоїть</td></tr>
+    <tr><td>посередині</td><td>≈ 127</td><td>≈ 4880 rpm</td></tr>
+    <tr><td>майже до кінця</td><td>≈ 220</td><td>близько 8000 rpm</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>EN1 = пін 9</h3><p class="muted">Як кран: LOW — мотор вимкнено незалежно від IN1 та IN2.</p></div>
+    <div class="card"><h3>читати аналоговий порт / 4</h3><p class="muted">Потенціометр дає 0…1023, а ШІМ хоче 0…255. Ділимо на 4.</p></div>
+    <div class="card"><h3>Як у темі 13</h3><p class="muted">Той самий блок «встановити ШІМ», тільки тепер він іде на ніжку мікросхеми, а не на транзистор.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Кнопка з підтягувальним резистором</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кнопка</th><th>читати цифровий порт 2</th><th>Чому</th></tr>
+    <tr><td>Відпущена</td><td>1</td><td>Резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>Натиснута</td><td>0</td><td>Кнопка з’єднує пін із GND</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Як у темах 2, 3 і 6</h3><p class="muted">Блок «читати цифровий порт» у mBlock вмикає звичайний вхід, без внутрішнього резистора. Тому ставимо свій: 10 кОм від піна кнопки до «+».</p></div>
+    <div class="card note"><h3>Навпаки, ніж звикли</h3><p>Натиснута кнопка — це <b>0</b>, відпущена — <b>1</b>. Так і перевіряємо в блоках.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Одне натискання — один перемикач</h2>
+  <div class="grid3">
+    <div class="card"><h3>Змінна «напрям»</h3><p class="muted">Лише два значення: 1 — вперед, 0 — назад.</p></div>
+    <div class="card"><h3>напрям = 1 − напрям</h3><p class="muted">Було 1 — стане 0, було 0 — стане 1. Перемикач одним блоком.</p></div>
+    <div class="card"><h3>Змінна «було»</h3><p class="muted">Як «було» і «стало» в темі 12: реагуємо лише тоді, коли кнопка була відпущена (1), а стала натиснута (0).</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Без змінної «було» мотор міняв би напрям сотні разів на секунду, поки тримаєш кнопку, і зупинився б на випадковому.</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno і макетка</td><td>Дисплей у цій темі не потрібен</td></tr>
+    <tr><td>1</td><td>Мікросхема L293D</td><td>Нова деталь з набору, 16 ніжок</td></tr>
+    <tr><td>1</td><td>DC-мотор</td><td>Той самий, що у вентиляторі з теми 13</td></tr>
+    <tr><td>1</td><td>Потенціометр 10 кОм</td><td>Ручка швидкості</td></tr>
+    <tr><td>1</td><td>Кнопка</td><td>Реверс</td></tr>
+    <tr><td>1</td><td>Резистор 10 кОм</td><td>Підтягує пін кнопки до 5V</td></tr>
+    <tr><td>15</td><td>Дроти «тато–тато»</td><td>4 чорні, 4 червоні, помаранчевий, зелений, бірюзовий, синій, фіолетовий, жовтий, рожевий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: L293D посередині макетки, виїмкою ліворуч, ніжка 1 у e10; червоні дроти з g10 і d17 на плюс, чорний з g13 на мінус; помаранчевий дріт з d10 на пін 9, зелений з d11 на пін 5, бірюзовий з d16 на пін 4; синій і фіолетовий з d12 і d15 до мотора ліворуч; потенціометр у e21–e23 з жовтим дротом на A0; кнопка в стовпчиках 26–28 з рожевим дротом з d26 на пін 2 і чорним з g28 на мінус; резистор 10 кОм з верхньої плюсової рейки в i26" width="1086" height="1092">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>L293D через середину</h3><p class="muted">Ніжка 1 — у e10, виїмка ліворуч. Ніжки 1–8 унизу, 16–9 угорі.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Живлення</h3><p class="muted">g10 (ніжка 16) і d17 (ніжка 8) → «+», g13 (ніжка 13) → «−».</p></div>
+      <div class="card" style="border-left:8px solid #F28C28;margin-bottom:10px"><h3>Керування</h3><p class="muted">EN1 d10 → пін 9, IN1 d11 → пін 5, IN2 d16 → пін 4.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Мотор</h3><p class="muted">OUT1 d12 і OUT2 d15 — синій і фіолетовий дроти до мотора.</p></div>
+      <div class="card" style="border-left:8px solid #E0559B"><h3>Ручка, кнопка і резистор</h3><p class="muted">Потенціометр e21–e23, середня ніжка → A0. Кнопка: d26 → пін 2, g28 → «−». Резистор 10 кОм: верхня «+» рейка → i26.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Рейки:</b> GND Arduino → «−», 5V → «+».</li>
+    <li><b>L293D</b> через жолобок, ніжка 1 у e10. Ніжки не гни — встав рівно.</li>
+    <li><b>Живлення мікросхеми:</b> g10 і d17 → «+», g13 → «−».</li>
+    <li><b>Керування:</b> d10 → 9, d11 → 5, d16 → 4. <b>Мотор:</b> d12 і d15.</li>
+    <li><b>Потенціометр</b> у e21–e23: d21 → «−», d23 → «+», c22 → A0.</li>
+    <li><b>Кнопка</b> через жолобок у стовпчиках 26–28: d26 → пін 2, g28 → «−».</li>
+    <li><b>Резистор 10 кОм</b> з верхньої «+» рейки в i26 — у стовпчик кнопки, де дріт на пін 2.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> напрям = 1, у монітор «Forward».</li>
+    <li><b>Натиснули?</b> Було 1, стало 0 — міняємо напрям.</li>
+    <li><b>Напрям:</b> порти 5 і 4 за значенням змінної «напрям».</li>
+    <li><b>Швидкість:</b> потенціометр / 4 → ШІМ на пін 9.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Без «чекати» в головному циклі.</b> Цикл крутиться тисячі разів на секунду, тому плата не пропускає жодного натискання і одразу реагує на ручку.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Пристрій і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>. Розширення для цієї теми не потрібні.</li>
+    <li>У категорії «Змінні» створи: <b>напрям</b>, <b>кнопка</b> і <b>було</b>.</li>
+    <li>Блок «і» та «−» — у зеленій категорії «Оператори», «Мої блоки» — рожева.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: вперед, стоп, назад, стоп</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; встановити цифровий порт 9 виводу на HIGH; завжди: порт 5 HIGH, порт 4 LOW, чекати 2 сек; порт 5 LOW, порт 4 LOW, чекати 1 сек; порт 5 LOW, порт 4 HIGH, чекати 2 сек; порт 5 LOW, порт 4 LOW, чекати 1 сек" width="648" height="935"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Мотор показує то −9393 rpm, то +9393 rpm, а між ними — 0.</p></div>
+    <div class="card"><h3>Порт 9 — HIGH</h3><p class="muted">Дозвіл увімкнено назавжди — повна швидкість. HIGH + LOW — вперед, LOW + LOW — стоп.</p></div>
+    <div class="card"><h3>Не крутиться?</h3><p class="muted">Перевір живлення мікросхеми: ніжки 16 і 8 на «+», 13 на «−».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Блок «перевірити кнопку»</h2>
+  <div class="blocks"><img src="img/blocks-btn.png" alt="Визначити перевірити кнопку: задати кнопка значення читати цифровий порт 2; якщо (кнопка = 0) і (було = 1) тоді: задати напрям значення 1 − напрям; якщо напрям = 1 тоді записати Forward у послідовний порт, інакше записати Backward у послідовний порт; чекати 0.05 сек; після якщо: задати було значення кнопка" width="716" height="737"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>«і»</h3><p class="muted">Натиснута зараз (0) <b>і</b> була відпущена мить тому (1).</p></div>
+    <div class="card"><h3>1 − напрям</h3><p class="muted">Перемикач: 1 ↔ 0. У моніторі одразу видно новий напрям.</p></div>
+    <div class="card"><h3>чекати 0.05</h3><p class="muted">Коротка пауза, поки контакти кнопки перестануть «тремтіти».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «крутити мотор»</h2>
+  <div class="blocks"><img src="img/blocks-motor.png" alt="Визначити крутити мотор: якщо напрям = 1 тоді порт 5 HIGH і порт 4 LOW, інакше порт 5 LOW і порт 4 HIGH; встановити ШІМ 9 виводу на (читати аналоговий порт (A) 0 / 4)" width="892" height="565"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>якщо напрям = 1</h3><p class="muted">Вперед: 5 — HIGH, 4 — LOW. Інакше навпаки.</p></div>
+    <div class="card"><h3>встановити ШІМ 9</h3><p class="muted">Ручка потенціометра → швидкість мотора.</p></div>
+    <div class="card"><h3>/ 4</h3><p class="muted">0…1023 стає 0…255 — якраз для ШІМ.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; задати напрям значення 1; задати було значення 1; записати Forward у послідовний порт; завжди: перевірити кнопку; крутити мотор" width="484" height="481"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>напрям = 1</h3><p class="muted">На старті — вперед.</p></div>
+    <div class="card"><h3>було = 1</h3><p class="muted">Кнопка на старті відпущена.</p></div>
+    <div class="card"><h3>Два своїх блоки</h3><p class="muted">Головна програма коротка: перевірити кнопку і крутити мотор — знову і знову.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> на старті «Forward» і близько −4800 rpm (ручка посередині). Натиснули кнопку — «Backward» і +4800 rpm. Ще раз — знову «Forward».</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий мотор кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">motor_driver.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Мотор вперед і назад · Тема 14</span>
+<span class="k">const int</span> ENABLE_PIN = <span class="n">9</span>; <span class="m">// швидкість (ШІМ)</span>
+<span class="k">const int</span> IN1_PIN = <span class="n">5</span>;
+<span class="k">const int</span> IN2_PIN = <span class="n">4</span>;
+<span class="k">const int</span> BUTTON_PIN = <span class="n">2</span>;
+<span class="k">const int</span> POT_PIN = A0;
+
+<span class="k">bool</span> forward = <span class="n">true</span>;
+<span class="k">int</span> lastButton = <span class="n">HIGH</span>;
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(ENABLE_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(IN1_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(IN2_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BUTTON_PIN, <span class="n">INPUT_PULLUP</span>);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+  Serial.<span class="f">println</span>(<span class="n">"Forward"</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> button = <span class="f">digitalRead</span>(BUTTON_PIN);
+  <span class="k">if</span> (button == <span class="n">LOW</span> &amp;&amp; lastButton == <span class="n">HIGH</span>) {
+    forward = !forward; <span class="m">// міняємо напрям</span>
+    <span class="k">if</span> (forward) {
+      Serial.<span class="f">println</span>(<span class="n">"Forward"</span>);
+    } <span class="k">else</span> {
+      Serial.<span class="f">println</span>(<span class="n">"Backward"</span>);
+    }
+    <span class="f">delay</span>(<span class="n">50</span>);
+  }
+  lastButton = button;
+
+  <span class="k">if</span> (forward) {
+    <span class="f">digitalWrite</span>(IN1_PIN, <span class="n">HIGH</span>);
+    <span class="f">digitalWrite</span>(IN2_PIN, <span class="n">LOW</span>);
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(IN1_PIN, <span class="n">LOW</span>);
+    <span class="f">digitalWrite</span>(IN2_PIN, <span class="n">HIGH</span>);
+  }
+
+  <span class="k">int</span> speed = <span class="f">analogRead</span>(POT_PIN) / <span class="n">4</span>; <span class="m">// 0-1023 стає 0-255</span>
+  <span class="f">analogWrite</span>(ENABLE_PIN, speed);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>INPUT_PULLUP</h3><p class="muted">У коді Arduino вмикає свій внутрішній резистор, тож зовнішній не потрібен. З нашим резистором код теж працює.</p></div>
+    <div class="card"><h3>bool forward і !forward</h3><p class="muted">Те саме, що наша змінна «напрям» і блок «1 − напрям».</p></div>
+    <div class="card"><h3>Serial.begin(9600)</h3><p class="muted">mBlock сам ставить швидкість 115200. В Arduino IDE обери в моніторі ту, що в програмі.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код і програму з mBlock перевірено в симуляції Tinkercad: з ручкою посередині «Forward» — близько −4800 rpm, після натискання «Backward» — близько +4800 rpm.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо мотор</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Відкрий Code → Serial Monitor і натисни Start Simulation.</li>
+        <li>Поверни ручку потенціометра — на моторі з’являться оберти.</li>
+        <li>Натисни й тримай кнопку пів секунди — у моніторі «Backward».</li>
+        <li>Знак rpm змінився: мотор крутиться в інший бік.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li><b>Прапорець на валу:</b> приклей до вала шматочок скотчу — так легко побачити, куди крутиться мотор.</li>
+        <li><b>Перемикай на малій швидкості:</b> різкий реверс на повних обертах — це великий стрибок струму. Спершу зменш швидкість ручкою.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p>У Tinkercad коротке клацання кнопки може не спрацювати — тримай її трохи довше.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Мотор не крутиться</td><td>Мікросхема без живлення або ручка на нулі</td><td>Ніжки 16 і 8 → «+», 13 → «−». Поверни потенціометр</td></tr>
+    <tr><td>Кнопка нічого не міняє</td><td>Дріт не на піні 2</td><td>d26 → пін 2, g28 → «−»</td></tr>
+    <tr><td>Напрям скаче сам</td><td>Немає резистора 10 кОм — пін «висить у повітрі»</td><td>Резистор з «+» рейки в i26</td></tr>
+    <tr><td>Напрям міняється багато разів за одне натискання</td><td>Немає змінної «було» або «чекати 0.05»</td><td>Реагуй лише на мить натискання</td></tr>
+    <tr><td>«Вперед» крутиться не туди</td><td>Дроти мотора навпаки</td><td>Поміняй місцями два дроти мотора</td></tr>
+    <tr><td>Мікросхема гаряча</td><td>Вставлена навпаки</td><td>Виїмка ліворуч, ніжка 1 — у e10</td></tr>
+    <tr><td>Плата перезапускається</td><td>Мотору бракує струму від USB</td><td>Мотор від батареї 9V на ніжку 8, «−» батареї до GND</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: керуй мотором як профі</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Українською в монітор</h3><p class="muted">Заміни Forward і Backward на «Вперед» і «Назад». Монітор Arduino IDE кирилицю показує, а Tinkercad — ні.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Два світлодіоди</h3><p class="muted">Зелений світить, коли вперед, червоний — коли назад.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">М’який реверс</h3><p class="muted">Перед зміною напряму зупини мотор на 0.3 с.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Друга кнопка «стоп»</h3><p class="muted">Окрема кнопка на пін 3 зупиняє і запускає мотор.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Ручка-джойстик</h3><p>Без кнопки: ліва половина ручки — назад, права — вперед, посередині — стоп.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для джойстика: значення &lt; 512 — назад, швидкість = (512 − значення) / 2; інакше вперед, (значення − 512) / 2.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>H-міст</h3><p class="muted">струм через мотор в обидва боки</p></div>
+    <div class="card"><h3>L293D</h3><p class="muted">два H-мости в одній мікросхемі</p></div>
+    <div class="card"><h3>IN1 / IN2</h3><p class="muted">напрям: різні — крутиться</p></div>
+    <div class="card"><h3>ENABLE + ШІМ</h3><p class="muted">швидкість від ручки</p></div>
+    <div class="card"><h3>Резистор 10 кОм</h3><p class="muted">натиснута кнопка = 0</p></div>
+    <div class="card"><h3>1 − напрям</h3><p class="muted">перемикач 1 ↔ 0</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 15 · Кодовий замок</h3>
+    <p>Кнопки, сервопривід і дисплей разом: правильний код — і замок відчиняється. Підготуй сервопривід з теми 10 і дисплей з теми 11!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-13/">← Тема 13</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 14. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
