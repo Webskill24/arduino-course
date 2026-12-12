@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 12 · Датчик нахилу — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 12 з 20</p>
+    <h1>Датчик нахилу</h1>
+    <p class="lead">Проєкт уроку: <b>чарівна куля</b>. Постав питання, нахили коробочку — і екран дасть відповідь.</p>
+    <div class="tags"><span>датчик нахилу</span><span>читати цифровий порт</span><span>випадковий вибір</span><span>було і стало</span><span>резистор до землі</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Метеостанція з екраном: LCD 1602, контраст і розширення lcd1602lib.</p></div>
+    <div class="card"><h3>Ще раніше, тема 6</h3><p class="muted">Піаніно: плата читала кнопки блоком «читати цифровий порт».</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Плата вгадує: новий датчик відчуває рух, а плата обирає випадкову відповідь.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Дисплей і потенціометр контрасту залишаються з теми 11 — не розбирай їх.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Зазирнемо в датчик</h3><p class="muted">Дві кульки всередині — і вже маємо вимикач, що спрацьовує сам.</p></div>
+    <div class="card"><div class="num">2</div><h3>Підтягнемо пін до землі</h3><p class="muted">Резистор 10 кОм, щоб пін не «висів у повітрі».</p></div>
+    <div class="card"><div class="num">3</div><h3>Навчимо плату випадку</h3><p class="muted">Блок «випадковий вибір» обирає номер відповіді.</p></div>
+    <div class="card"><div class="num">4</div><h3>Зберемо чарівну кулю</h3><p class="muted">Нахилив — і на екрані Yes, No чи Maybe.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Датчик нахилу: вимикач із кульками</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/tilt.png" alt="Два золотисті циліндричні датчики нахилу з довгими ніжками; один розрізаний, усередині видно дві металеві кульки" width="260" height="211">
+      <figcaption>Фото: Victorvic1, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Що всередині</h3><p class="muted">Маленька трубочка, дві металеві кульки і два контакти на дні.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Стоїть рівно</h3><p class="muted">Кульки падають униз і з’єднують контакти — як натиснута кнопка.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Нахилили</h3><p class="muted">Кульки відкочуються — контакти розімкнуті, як відпущена кнопка.</p></div>
+      <div class="card accent"><h3>Кнопка без пальця</h3><p class="muted">Її «натискає» сила тяжіння. Тому читаємо її так само, як кнопки піаніно з теми 6.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Два стани — дві цифри на піні 7</h2>
+  <div class="grid2">
+    <div class="card" style="border-left:8px solid #3DAA4A"><h3>Стоїть рівно → 1</h3><p class="muted">Кульки внизу з’єднують ніжки. 5V проходить на пін 7. Блок «читати цифровий порт 7» дає <b>1</b>.</p></div>
+    <div class="card" style="border-left:8px solid #E5484D"><h3>Нахилили → 0</h3><p class="muted">Кульки відкотилися від ніжок, контакту немає. Блок дає <b>0</b>.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Перевірено в Tinkercad:</b> у датчика є повзунок. Праворуч — «Tilt pin: 1», ліворуч — «Tilt pin: 0».</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Резистор 10 кОм тримає пін «на землі»</h2>
+  <div class="grid3">
+    <div class="card" style="border-left:8px solid #E5484D"><h3>Без резистора</h3><p class="muted">Коли контакт розімкнутий, пін «висить у повітрі» і читає то 0, то 1 — куля відповідала б сама.</p></div>
+    <div class="card"><h3>Розімкнуто → 0</h3><p class="muted">Резистор тихенько тягне пін до GND. Плата впевнено читає 0.</p></div>
+    <div class="card"><h3>Замкнуто → 1</h3><p class="muted">Датчик з’єднує пін просто з 5V, і це сильніше за резистор. Плата читає 1.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Назва:</b> резистор, що тягне до землі, називають «стягувальним» (англійською pull-down). Це той самий 10 кОм, що був у темі 11.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Ловимо мить, коли кулю нахилили</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Було</th><th>Стало</th><th>Що робимо</th></tr>
+    <tr><td>1</td><td>1</td><td>Стоїть рівно — нічого не робимо</td></tr>
+    <tr><td>1</td><td>0</td><td><b>Нахилили — відповідь!</b></td></tr>
+    <tr><td>0</td><td>0</td><td>Тримають нахиленою — нічого не робимо</td></tr>
+    <tr><td>0</td><td>1</td><td>Повернули рівно — нічого не пишемо</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Змінна «було»</h3><p class="muted">Пам’ятає, що датчик показував минулого разу.</p></div>
+    <div class="card"><h3>не (стало = було)</h3><p class="muted">«Не дорівнює» — щось змінилось. Лише тоді реагуємо.</p></div>
+    <div class="card"><h3>чекати 0.05 сек</h3><p class="muted">Кульки ще трохи підстрибують. Чекаємо 50 мс, щоб одна зміна не здалася трьома.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Без «було» плата сто разів на секунду бачила б 0 і безперервно міняла б відповідь, поки кулю тримають нахиленою.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Випадкові числа і вісім відповідей</h2>
+  <div class="grid2">
+    <div class="card"><h3>випадковий вибір від 1 до 8</h3><p class="muted">Плата «кидає кубик» з 8 гранями: виходить одне з чисел 1, 2, 3, 4, 5, 6, 7 або 8. Обидва краї входять.</p></div>
+    <div class="card"><h3>Номер → відповідь</h3><p class="muted">Вісім блоків «якщо номер = …» — кожен пише свою відповідь: 1 — Yes, 2 — No, 3 — Maybe і так далі.</p></div>
+    <div class="card"><h3>Кидаємо кубик постійно</h3><p class="muted">Номер обирається в кожному колі «завжди», сотні разів на секунду. Яким він буде — вирішує мить, коли ти нахилиш кулю. Тому відповіді щоразу різні.</p></div>
+    <div class="card"><h3>Не довше 16 символів</h3><p class="muted">Інакше відповідь не влізе в рядок дисплея. І лише латиниця, як у темі 11.</p></div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno + USB-кабель</td><td>І макетна плата на 400 отворів</td></tr>
+    <tr><td>1</td><td>Датчик нахилу</td><td>Нова деталь з набору, дві ніжки</td></tr>
+    <tr><td>1</td><td>Дисплей LCD 1602</td><td>Підключений так само, як у темі 11</td></tr>
+    <tr><td>1</td><td>Потенціометр 10 кОм</td><td>Контраст дисплея</td></tr>
+    <tr><td>2</td><td>Резистори 10 кОм і 220 Ом</td><td>10 кОм — до землі для датчика, 220 Ом — підсвітка</td></tr>
+    <tr><td>19</td><td>Дроти «тато–тато»</td><td>6 чорних, 5 червоних, 4 зелені, фіолетовий, бірюзовий, помаранчевий, жовтий</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: датчик нахилу SW-200D у ряду h, стовпчики 24 і 29; червоний дріт зі стовпчика 29 на «+»; жовтий дріт зі стовпчика 24 на пін 7; резистор 10 кОм зі стовпчика 24 на нижню половину і чорний дріт на GND; LCD 1602 з потенціометром підключені як у темі 11" width="1345" height="1361">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #3DAA4A;margin-bottom:10px"><h3>Датчик нахилу</h3><p class="muted">Ряд h, ніжки в стовпчиках 24 і 29.</p></div>
+      <div class="card" style="border-left:8px solid #E5484D;margin-bottom:10px"><h3>Стовпчик 29 → «+»</h3><p class="muted">Червоний дріт дає датчику 5V.</p></div>
+      <div class="card" style="border-left:8px solid #F2C230;margin-bottom:10px"><h3>Стовпчик 24 → пін 7</h3><p class="muted">Жовтий дріт — по ньому плата читає стан.</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>10 кОм до землі</h3><p class="muted">Зі стовпчика 24 через нижню половину — чорним дротом на GND.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6"><h3>Дисплей без змін</h3><p class="muted">RS → 12, E → 11, D4–D7 → 5, 4, 3, 2 і потенціометр контрасту.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li>Почни зі схеми теми 11: прибери TMP36, фоторезистор і їхні дроти. Резистор 10 кОм залиш.</li>
+    <li>Датчик нахилу встав у ряд h: ніжки в стовпчики 24 і 29.</li>
+    <li>Живлення: з ряду g стовпчика 29 червоний дріт на «+».</li>
+    <li>Сигнал: з ряду g стовпчика 24 жовтий дріт на пін 7.</li>
+    <li>Перевір 10 кОм: він з’єднує стовпчик 24 з нижньою половиною, а звідти чорний дріт іде на GND.</li>
+    <li>Дисплей і потенціометр не чіпаємо — вони з’єднані так само, як у темі 11.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить чарівна куля</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> запам’ятати стан датчика в «було», вивести «Ask a question / and tilt me!».</li>
+    <li><b>Кинути кубик:</b> номер = випадкове число від 1 до 8.</li>
+    <li><b>Прочитати</b> датчик у змінну «стало».</li>
+    <li><b>Змінився і став 0?</b> Кулю нахилили — відповідь на екран.</li>
+    <li><b>Запам’ятати:</b> «було» = «стало». І знову з кроку 2.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Відповідь тримається на екрані.</b> Поки датчик не змінив стан, програма нічого не пише. Відповідь висить, доки кулю не нахилять знову.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>. Якщо розширення <b>lcd1602lib</b> ще немає в палітрі — додай його, як у темі 11.</li>
+    <li>У категорії «Змінні» створи три змінні: <b>було</b>, <b>стало</b> і <b>номер</b>.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 3</p>
+  <h2>Тест: що бачить датчик</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="Блоки: when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; завжди: SET cursor position to row 1 and column 1; PRINT об’єднати Tilt pin: і читати цифровий порт 7; чекати 0.1 сек" width="898" height="427"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Що побачиш</h3><p class="muted">У верхньому рядку «Tilt pin: 1» або «Tilt pin: 0».</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Повзунок датчика праворуч — 1, ліворуч — 0.</p></div>
+    <div class="card"><h3>Завжди 0 або завжди 1?</h3><p class="muted">Перевір жовтий дріт на пін 7 і резистор 10 кОм до GND.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 3</p>
+  <h2>Блок «відповідь»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-answer.png" alt="Визначити відповідь: CLEAR screen; SET cursor position to row 1 and column 1; PRINT The ball says:; SET cursor position to row 2 and column 1; якщо номер = 1 тоді PRINT Yes; якщо номер = 2 тоді PRINT No; якщо номер = 3 тоді PRINT Maybe; якщо номер = 4 тоді PRINT Ask again; якщо номер = 5 тоді PRINT Definitely!; якщо номер = 6 тоді PRINT No way; якщо номер = 7 тоді PRINT Most likely; якщо номер = 8 тоді PRINT Not sure" width="530" height="1659"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Створи власний блок</h3><p class="muted">«Мої блоки» → «Створити блок» → назва <b>відповідь</b>. Так головна програма лишається короткою.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Рядок 1 — заголовок</h3><p class="muted">CLEAR screen і «The ball says:» угорі.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Рядок 2 — відповідь</h3><p class="muted">Курсор у рядок 2, і лише один з восьми «якщо» спрацює — той, чий номер випав.</p></div>
+      <div class="card accent"><h3>Пиши свої!</h3><p class="muted">Латиницею і не довше 16 символів: «Ask again» — 9, «Definitely!» — 11.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 3</p>
+  <h2>Головна програма</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; задати було значення читати цифровий порт 7; PRINT Ask a question; SET cursor position to row 2 and column 1; PRINT and tilt me!; завжди: задати номер значення випадковий вибір від 1 до 8; задати стало значення читати цифровий порт 7; якщо не (стало = було) тоді: якщо стало = 0 тоді відповідь; чекати 0.05 сек; задати було значення стало" width="795" height="983"></div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>«було» на старті</h3><p class="muted">Запам’ятовуємо стан одразу після ввімкнення — інакше куля відповіла б без жодного нахилу.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>якщо в якщо</h3><p class="muted">Зовнішній: «щось змінилось?». Внутрішній: «стало 0 — кулю нахилили?»</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>задати було = стало</h3><p class="muted">Найважливіший блок: тепер «було» дорівнює «стало», і наступна відповідь буде лише після нового нахилу.</p></div>
+      <div class="card" style="margin-bottom:10px"><h3>Постав програму вгорі</h3><p class="muted">Як у темі 11: головна програма <b>вище</b> за блок «відповідь», щоб дисплей оголосився в коді першим.</p></div>
+      <div class="card note"><p><b>Перевірено в Tinkercad:</b> старт — «Ask a question». Повзунок праворуч — екран мовчить. Ліворуч — «The ball says: No way», ще раз — «Yes».</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Та сама чарівна куля кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. У коді відповіді лежать у <b>масиві рядків</b> — як ноти піаніно в темі 6, тільки слова замість чисел.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">magic_ball.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Чарівна куля · Тема 12</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> TILT_PIN = <span class="n">7</span>;
+<span class="k">const int</span> ANSWERS = <span class="n">8</span>; <span class="m">// скільки відповідей</span>
+
+String answers[ANSWERS] = {
+  <span class="n">"Yes"</span>,
+  <span class="n">"No"</span>,
+  <span class="n">"Maybe"</span>,
+  <span class="n">"Ask again"</span>,
+  <span class="n">"Definitely!"</span>,
+  <span class="n">"No way"</span>,
+  <span class="n">"Most likely"</span>,
+  <span class="n">"Not sure"</span>
+};
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+<span class="k">int</span> lastState;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(TILT_PIN, <span class="n">INPUT</span>);
+  lastState = <span class="f">digitalRead</span>(TILT_PIN);
+  <span class="f">randomSeed</span>(<span class="f">analogRead</span>(A0));
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Ask a question"</span>);
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">"and tilt me!"</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> state = <span class="f">digitalRead</span>(TILT_PIN);
+  <span class="k">if</span> (state != lastState) {
+    <span class="k">if</span> (state == <span class="n">LOW</span>) {
+      <span class="k">int</span> n = <span class="f">random</span>(ANSWERS);
+      lcd.<span class="f">clear</span>();
+      lcd.<span class="f">print</span>(<span class="n">"The ball says:"</span>);
+      lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+      lcd.<span class="f">print</span>(answers[n]);
+    }
+    <span class="f">delay</span>(<span class="n">50</span>); <span class="m">// чекаємо, поки кулька заспокоїться</span>
+  }
+  lastState = state;
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>String answers[ANSWERS]</h3><p class="muted">Масив з 8 рядків. answers[0] — «Yes», answers[7] — «Not sure». У mBlock замість масиву — вісім блоків «якщо».</p></div>
+    <div class="card"><h3>random(ANSWERS)</h3><p class="muted">Число від 0 до 7: 8 не входить, рахуємо з нуля, як номери в масиві. У mBlock — від 1 до 8.</p></div>
+    <div class="card"><h3>randomSeed(analogRead(A0))</h3><p class="muted">«Насіння» з порожнього піна A0: там завжди трохи шуму. У mBlock такого блоку немає — там випадковість дає мить нахилу.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad: старт — «Ask a question», нахили — «Definitely!», «No». Програму з mBlock теж перевірено в Tinkercad; для цього в ній, як і в темі 11, рядки з <code>LCD1602Handler</code> замінено на стандартну <code>LiquidCrystal</code>.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Питаємо чарівну кулю</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>«Start Simulation» — на екрані «Ask a question / and tilt me!».</li>
+        <li>Клацни датчик нахилу — над ним з’явиться повзунок.</li>
+        <li>Посунь повзунок праворуч: контакт замкнувся, екран мовчить.</li>
+        <li>Тепер ліворуч — з’явиться «The ball says:» і відповідь.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li><b>Зроби «кулю»:</b> поклади плату в коробку з-під сиру чи взуття, а датчик постав ніжками вниз.</li>
+        <li><b>Постав питання вголос:</b> «Чи буде завтра контрольна?» Нахили коробку і поверни назад — відповідь на екрані.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p><b>Датчик лежить на боці?</b> Тоді він може зовсім не реагувати. Постав його ніжками вниз.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Відповіді сиплються самі</td><td>Немає резистора 10 кОм до GND</td><td>Стовпчик 24 → 10 кОм → GND</td></tr>
+    <tr><td>Відповідь одразу після ввімкнення</td><td>«було» не задали на старті</td><td>Блок «задати було = читати цифровий порт 7» перед «завжди»</td></tr>
+    <tr><td>На нахил нічого не відбувається</td><td>Датчик лежить або дріт не на піні 7</td><td>Постав датчик вертикально, перевір жовтий дріт</td></tr>
+    <tr><td>Відповідь міняється, поки кулю тримають нахиленою</td><td>Забули «задати було = стало»</td><td>Цей блок — останній у «завжди», поза обома «якщо»</td></tr>
+    <tr><td>Відповідь обрізана</td><td>Рядок довший за 16 символів</td><td>Скороти відповідь</td></tr>
+    <tr><td>'lcd' was not declared in this scope</td><td>Блок «відповідь» стоїть вище за головну програму</td><td>Перетягни головну програму вгору</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: зроби кулю своєю</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свої відповіді</h3><p class="muted">Заміни відповіді на свої, наприклад «Go play!» чи «Do homework».</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Більше відповідей</h3><p class="muted">Додай ще 4 блоки «якщо» і зміни «випадковий вибір від 1 до 8» на «до 12».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Звук думання</h3><p class="muted">Підключи п’єзо з теми 6 і зіграй коротку мелодію перед відповіддю.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">«Куля думає…»</h3><p class="muted">Перед відповіддю виведи «Thinking» і додавай крапку кожні 0.3 с.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Без повторів</h3><p>Зроби так, щоб та сама відповідь не випадала двічі поспіль.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для «без повторів»: збережи старий номер у змінній «минулий» і не показуй відповідь, поки «номер = минулий» — кидай кубик ще раз.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Датчик нахилу</h3><p class="muted">кульки замикають і розмикають контакт</p></div>
+    <div class="card"><h3>Резистор до землі</h3><p class="muted">пін не «висить у повітрі»</p></div>
+    <div class="card"><h3>випадковий вибір від 1 до 8</h3><p class="muted">випадкове число, обидва краї входять</p></div>
+    <div class="card"><h3>було і стало</h3><p class="muted">ловимо мить зміни</p></div>
+    <div class="card"><h3>Масив рядків</h3><p class="muted">String answers[] у коді Arduino</p></div>
+    <div class="card"><h3>randomSeed</h3><p class="muted">щоразу нова послідовність у коді</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 13 · Транзистор і мотор</h3>
+    <p>Вентилятор, що вмикається сам, коли стає жарко: TMP36 повертається, а мотор крутить транзистор. Тримай TMP36 під рукою — він знову знадобиться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-11/">← Тема 11</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 12. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
