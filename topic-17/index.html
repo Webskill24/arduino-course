@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 17 · Оптопара — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 17 з 20</p>
+    <h1>Оптопара</h1>
+    <p class="lead">Проєкт уроку: <b>Arduino натискає кнопку іншого пристрою</b> — без жодного дроту між їхніми колами, лише світлом.</p>
+    <div class="tags"><span>4N35</span><span>гальванічна розв’язка</span><span>фототранзистор</span><span>таймер</span><span>свій блок</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Пісочний годинник: таймер рахував час, а кнопки працювали без «чекати».</p></div>
+    <div class="card"><h3>Нове питання</h3><p class="muted">Як Arduino натиснути кнопку іграшки чи пульта, не зламавши ні те, ні інше?</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Оптопара 4N35 — «палець зі світла»: кнопка натискається, а кола залишаються окремими.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Дисплей і кнопка 1 — з теми 16. Нові деталі: оптопара, батарейка 9V, світлодіод і резистори.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Заглянемо в оптопару</h3><p class="muted">Світлодіод і фототранзистор в одному корпусі, а між ними — лише світло.</p></div>
+    <div class="card"><div class="num">2</div><h3>Розділимо два кола</h3><p class="muted">Arduino живиться від USB, «пристрій» — від батарейки 9V. Спільного дроту немає.</p></div>
+    <div class="card"><div class="num">3</div><h3>«Натиснемо» кнопку</h3><p class="muted">Пін 8 на 0,3 секунди — і світлодіод пристрою спалахує.</p></div>
+    <div class="card"><div class="num">4</div><h3>Автонатискання</h3><p class="muted">Кожні 5 секунд за таймером і ще кнопкою 1. Лічильник — на екрані.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Чому не можна просто з’єднати дротом</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/opto.png" alt="Оптопара в чорному пластиковому корпусі з вісьмома металевими ніжками" width="407" height="422" style="max-height:320px;width:auto">
+      <figcaption>На фото — оптопара в корпусі з 8 ніжками; наша 4N35 має 6. Фото: André Karwath, Wikimedia Commons, CC BY-SA 2.5</figcaption>
+    </figure>
+    <div>
+      <div class="grid2">
+        <div class="card"><h3>Різні напруги</h3><p class="muted">Arduino працює від 5V, пристрій — від 3V, 9V чи 12V. Прямий дріт може спалити пін або сам пристрій.</p></div>
+        <div class="card"><h3>Різні «землі»</h3><p class="muted">У кожного кола свій мінус. Якщо їх з’єднати, струм може піти не туди, куди ми думали.</p></div>
+      </div>
+      <div class="card accent" style="margin-top:12px"><h3>Рішення — світло</h3><p class="muted">Оптопара передає сигнал світлом усередині корпусу. Електрично кола не з’єднані зовсім.</p></div>
+      <div class="card note" style="margin-top:12px"><p><b>Це називається гальванічна розв’язка.</b> Так захищають комп’ютери, пральні машини і зарядки: «розумна» частина керує «силовою», але не торкається її.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Що всередині оптопари</h2>
+  <div class="grid3">
+    <div class="card"><h3>Вхід · коло Arduino</h3><p class="muted"><b>Світлодіод.</b> Інфрачервоний — оком не видно. Світить, коли на пін 8 подали HIGH.</p></div>
+    <div class="card accent"><h3>Усередині</h3><p class="muted"><b>Світло.</b> Прозорий проміжок, жодного дроту.</p></div>
+    <div class="card"><h3>Вихід · коло пристрою</h3><p class="muted"><b>Фототранзистор.</b> Пропускає струм, коли на нього падає світло.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card note"><h3>Як телевізійний пульт</h3><p>Пульт теж передає команди інфрачервоним світлом. Оптопара — це пульт і приймач, сховані в одному чорному корпусі.</p></div>
+    <div class="card"><h3>У нашому наборі</h3><p class="muted">Дві оптопари 4N35 у корпусі з 6 ніжками. Можна зібрати навіть дві незалежні «руки».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>4N35: 6 ніжок, дві половини</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Ніжка</th><th>Назва</th><th>Куди підключаємо</th></tr>
+    <tr><td>1</td><td>Анод світлодіода</td><td>Через 220 Ом до піна 8</td></tr>
+    <tr><td>2</td><td>Катод світлодіода</td><td>До GND Arduino</td></tr>
+    <tr><td>3</td><td>Не з’єднана</td><td>—</td></tr>
+    <tr><td>4</td><td>Емітер</td><td>До «−» батарейки пристрою</td></tr>
+    <tr><td>5</td><td>Колектор</td><td>До світлодіода пристрою</td></tr>
+    <tr><td>6</td><td>База</td><td>Не потрібна</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Ніжка 1 — біля крапки на корпусі. Ніжки 1–3 з одного боку, 4–6 — з другого, нумерація йде по колу.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Фототранзистор — кнопка, яку натискає світло</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Пін 8</th><th>Світлодіод 4N35</th><th>Колектор–емітер</th><th>Світлодіод пристрою</th></tr>
+    <tr><td>LOW</td><td>темний</td><td>розімкнено</td><td>не світить</td></tr>
+    <tr><td>HIGH</td><td>світить усередині</td><td>замкнено</td><td>світить</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Як кнопка</h3><p class="muted">Між ніжками 5 і 4 — наче контакти кнопки. Світло їх «натискає», темрява «відпускає».</p></div>
+    <div class="card"><h3>Лише в один бік</h3><p class="muted">Струм іде від колектора (5) до емітера (4). Навпаки транзистор не пропускає.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Два окремі кола</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Коло 1 · Arduino</h3>
+      <ol class="steps">
+        <li>Пін 8 → резистор 220 Ом</li>
+        <li>→ ніжка 1 (анод) 4N35</li>
+        <li>Ніжка 2 (катод) → GND Arduino</li>
+      </ol>
+      <p class="small muted">Живлення: USB, 5V</p>
+    </div>
+    <div class="card">
+      <h3>Коло 2 · «пристрій»</h3>
+      <ol class="steps">
+        <li>Батарейка 9V «+» → 1 кОм</li>
+        <li>→ світлодіод → ніжка 5 (колектор)</li>
+        <li>Ніжка 4 (емітер) → «−» батарейки</li>
+      </ol>
+      <p class="small muted">Живлення: батарейка, 9V</p>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Мінус батарейки не з’єднаний з GND Arduino. Саме так ми імітуємо «чужий» пристрій.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Резистори: скільки струму пустити</h2>
+  <div class="grid2">
+    <div class="card"><h3>Світлодіод оптопари</h3><p><b>(5 − 1,2) / 220 ≈ 17 мА</b></p><p class="muted">На інфрачервоному світлодіоді падає близько 1,2 V. 17 мА — достатньо, щоб він яскраво світив, і безпечно для піна Arduino (до 20 мА).</p></div>
+    <div class="card"><h3>Світлодіод пристрою</h3><p><b>(9 − 2) / 1000 ≈ 7 мА</b></p><p class="muted">Червоному світлодіоду вистачає 2 V, решту «з’їдає» резистор 1 кОм. 7 мА — помітне світіння без перегріву.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Оптопара не підсилює струм.</b> Фототранзистор 4N35 пропускає приблизно стільки ж мА, скільки йде через його світлодіод. Для мотора чи лампи такої «руки» замало — тільки для кнопок і слабких сигналів.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як «натиснути» кнопку справжнього пристрою</h2>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>Знайди контакти кнопки</h3><p class="muted">У старої іграшки чи музичної листівки під кнопкою — дві доріжки, які вона з’єднує.</p></div>
+    <div class="card"><div class="num">2</div><h3>Паралельно кнопці</h3><p class="muted">Колектор (5) — до одного контакту, емітер (4) — до іншого. Кнопка теж працює, як раніше.</p></div>
+    <div class="card"><div class="num">3</div><h3>Не працює? Переверни</h3><p class="muted">Фототранзистор пропускає струм в один бік. Поміняй місцями дроти 5 і 4.</p></div>
+  </div>
+  <div class="card dark" style="margin-top:12px"><h3 style="color:#F2F4EE">Тільки пристрої на батарейках!</h3><p>Ніколи не розбирай і не під’єднуйся до приладів, що вмикаються в розетку 230 V. Паяти — лише з дорослим.</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Схема з теми 16</td><td>Arduino, макетка, дисплей і кнопка 1 з резистором 10 кОм. Кнопку 2 прибери</td></tr>
+    <tr><td>1</td><td>Оптопара 4N35</td><td>Нова деталь з набору, 6 ніжок</td></tr>
+    <tr><td>2</td><td>Резистори 220 Ом і 1 кОм</td><td>220 Ом — для оптопари, 1 кОм — для світлодіода пристрою</td></tr>
+    <tr><td>1</td><td>Батарейка 9V</td><td>Окреме живлення «пристрою». З кліпсою або тримачем</td></tr>
+    <tr><td>1</td><td>Червоний світлодіод</td><td>Показує, що «кнопку» натиснули</td></tr>
+    <tr><td>7</td><td>Нових дротів</td><td>3 до оптопари з боку Arduino і 4 у колі батарейки</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Резистор 10 кОм кнопки 1</b> (з «+» рейки в i22) лишається з теми 16: mBlock не вмикає внутрішній резистор піна. Резистор кнопки 2 (i25) прибери разом із нею — на її місце стане оптопара.</p></div>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: батарейка 9V над макеткою, від її плюса резистор 1 кОм і червоний світлодіод, синій дріт до j26, чорний з j27 до мінуса батарейки; оптопара 4N35 через жолобок у стовпчиках 25–27; резистор 220 Ом у стовпчику 28; помаранчевий дріт з піна 8 у g28, зелений c28–c25, чорний з b26 на мінус; кнопка 1 у стовпчиках 22–24 з резистором 10 кОм з плюсової рейки в i22; дисплей LCD 1602 під макеткою" width="1068" height="1387">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>4N35 через жолобок</h3><p class="muted">Стовпчики 25–27, крапка (ніжка 1) у e25. Ніжки 1–3 унизу, 6–4 угорі.</p></div>
+      <div class="card" style="border-left:8px solid #F28C28;margin-bottom:10px"><h3>Вхід оптопари</h3><p class="muted">Резистор 220 Ом f28–d28; пін 8 → g28 (помаранчевий), c28 → c25 (зелений).</p></div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Катод</h3><p class="muted">b26 → «−» рейки Arduino (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #E5352B;margin-bottom:10px"><h3>Коло батарейки</h3><p class="muted">«+» 9V → 1 кОм → анод світлодіода; катод → j26 (колектор, синій).</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Повернення</h3><p class="muted">j27 (емітер) → «−» батарейки. До рейок Arduino не підключаємо!</p></div>
+      <div class="card" style="border-left:8px solid #F5C518"><h3>Кнопка 1</h3><p class="muted">Як у темі 16: d22 → пін 6, g24 → «−», резистор 10 кОм «+» → i22.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 16:</b> прибери кнопку 2 (стовпчики 25–27), її два дроти і резистор з i25.</li>
+    <li><b>4N35</b> на її місце через жолобок, крапкою ліворуч унизу: ніжка 1 — у e25.</li>
+    <li><b>Резистор 220 Ом</b> через жолобок у стовпчику 28: f28–d28.</li>
+    <li><b>Дроти Arduino:</b> пін 8 → g28, c28 → c25, b26 → «−».</li>
+    <li><b>Пристрій:</b> «+» 9V → 1 кОм → анод світлодіода, катод → j26.</li>
+    <li><b>j27 → «−» батарейки.</b> Батарейку підключай останньою.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> «Optocoupler» і «Presses: 0».</li>
+    <li><b>Кнопка 1?</b> Натиснули — «натискаємо» кнопку пристрою.</li>
+    <li><b>Минуло 5 с?</b> Так — автоматичне натискання.</li>
+    <li><b>Блок «натиснути пристрій»:</b> HIGH на 0,3 с, LOW, лічильник +1.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Дві причини — один блок.</b> І кнопка, і таймер викликають той самий «натиснути пристрій». Натискання ми складаємо лише один раз.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Пристрій і розширення</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>.</li>
+    <li>Додай розширення <b>lcd1602lib</b>, як у темі 11: <b>розширення</b> → пошук <b>LCD1602</b> → <b>+ Додати</b>.</li>
+    <li>Блок <b>таймер</b> — у категорії «Датчик», як у темі 16.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 4</p>
+  <h2>Тест: оптопара блимає раз на секунду</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="when Arduino Uno starts up; завжди: встановити цифровий порт 8 виводу на HIGH; чекати 1 сек; встановити цифровий порт 8 виводу на LOW; чекати 1 сек" width="646" height="423"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>порт 8 — HIGH</h3><p class="muted">Як звичайний світлодіод з теми 1 — тільки цей схований в оптопарі.</p></div>
+    <div class="card"><h3>На справжній платі</h3><p class="muted">Світло оптопари не видно: дивись на світлодіод «пристрою».</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Світлодіод пристрою блимає: секунду світить, секунду темний.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 4</p>
+  <h2>Змінні і блок «натиснути пристрій»</h2>
+  <p>Створи змінні: <b>зараз</b>, <b>останній</b>, <b>натискання</b>, <b>кнопка</b>, <b>було</b>. У «Моїх блоках» — <b>натиснути пристрій</b> і <b>показати лічильник</b>.</p>
+  <div class="blocks"><img src="img/blocks-press.png" alt="Визначити натиснути пристрій: встановити цифровий порт 8 виводу на HIGH; чекати 0.3 сек; встановити цифровий порт 8 виводу на LOW; змінити значення натискання на 1 одиниць; показати лічильник" width="629" height="413"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>чекати 0.3 сек</h3><p class="muted">Скільки «палець» тримає кнопку. Коротка пауза прийнятна: кнопка пристрою має відчути натискання.</p></div>
+    <div class="card"><h3>натискання + 1</h3><p class="muted">Скільки разів уже натиснули.</p></div>
+    <div class="card"><h3>показати лічильник</h3><p class="muted">Одразу оновлюємо число на екрані.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 4</p>
+  <h2>Блок «показати лічильник»</h2>
+  <div class="blocks"><img src="img/blocks-show.png" alt="Визначити показати лічильник: SET cursor position to row 2 and column 1; PRINT Presses: text to screen; PRINT натискання конвертувати у ціле число text to screen" width="777" height="311"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Рядок 2, стовпчик 1</h3><p class="muted">Перший рядок «Optocoupler» не чіпаємо — переписуємо лише другий.</p></div>
+    <div class="card"><h3>конвертувати у ціле число</h3><p class="muted">Змінні в mBlock — дробові. Без перетворення на екрані було б «Presses: 3.00».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 4</p>
+  <h2>Головна програма: кнопка або таймер</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins; PRINT Optocoupler; задати натискання 0, було 1, останній 0; показати лічильник; завжди: задати зараз значення таймер; задати кнопка значення читати цифровий порт 6; якщо кнопка = 0 і було = 1 тоді натиснути пристрій; задати було значення кнопка; якщо не зараз мінус останній менше 5 тоді задати останній значення зараз, натиснути пристрій" width="795" height="1118"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>кнопка = 0 і було = 1</h3><p class="muted">Реагуємо на мить натискання, як у темах 14 і 16.</p></div>
+    <div class="card"><h3>не &lt;зараз − останній &lt; 5&gt;</h3><p class="muted">Будильник з теми 16 — без «чекати 5 сек».</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Кожні 5 с світлодіод пристрою спалахує на 0,3 с, а лічильник росте. Кнопка 1 додає рівно одне натискання: «Presses: 9» → «Presses: 10».</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Головну програму став вище за визначення своїх блоків.</b> mBlock пише код у тому порядку, у якому блоки лежать на полотні, а дисплей має бути оголошений раніше, ніж його використовують.</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий «натискач» кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">optocoupler.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Оптопара · Тема 17</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> OPTO_PIN = <span class="n">8</span>; <span class="m">// світлодіод оптопари</span>
+<span class="k">const int</span> BUTTON_PIN = <span class="n">6</span>; <span class="m">// кнопка 1</span>
+const <span class="k">unsigned long</span> PRESS_TIME = <span class="n">300</span>; <span class="m">// скільки тримаємо «кнопку»</span>
+const <span class="k">unsigned long</span> AUTO_TIME = <span class="n">5000</span>; <span class="m">// автонатискання кожні 5 с</span>
+
+<span class="k">unsigned long</span> lastAuto = <span class="n">0</span>;
+<span class="k">int</span> presses = <span class="n">0</span>;
+<span class="k">int</span> lastButton = <span class="n">HIGH</span>;
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(OPTO_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BUTTON_PIN, <span class="n">INPUT_PULLUP</span>);
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Optocoupler"</span>);
+  <span class="f">showCount</span>();
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">unsigned long</span> now = <span class="f">millis</span>();
+
+  <span class="k">int</span> button = <span class="f">digitalRead</span>(BUTTON_PIN);
+  <span class="k">if</span> (button == <span class="n">LOW</span> &amp;&amp; lastButton == <span class="n">HIGH</span>) {
+    <span class="f">pressRemote</span>();
+  }
+  lastButton = button;
+
+  <span class="k">if</span> (now - lastAuto &gt;= AUTO_TIME) {
+    lastAuto = now;
+    <span class="f">pressRemote</span>();
+  }
+}
+
+<span class="k">void</span> <span class="f">pressRemote</span>() {
+  <span class="f">digitalWrite</span>(OPTO_PIN, <span class="n">HIGH</span>); <span class="m">// «натиснули» кнопку пристрою</span>
+  <span class="f">delay</span>(PRESS_TIME);
+  <span class="f">digitalWrite</span>(OPTO_PIN, <span class="n">LOW</span>); <span class="m">// «відпустили»</span>
+  presses++;
+  <span class="f">showCount</span>();
+}
+
+<span class="k">void</span> <span class="f">showCount</span>() {
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Presses: "</span>);
+  lcd.<span class="f">print</span>(presses);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>pressRemote()</h3><p class="muted">Функція — те саме, що свій блок «натиснути пристрій». Її кличуть і кнопка, і таймер.</p></div>
+    <div class="card"><h3>millis() і 5000</h3><p class="muted">Мілісекунди замість секунд блока «таймер»: 5000 мс = 5 с, 300 мс = 0,3 с.</p></div>
+    <div class="card"><h3>INPUT_PULLUP</h3><p class="muted">У коді Arduino вмикає внутрішній резистор, тож зовнішній не потрібен. З нашим резистором код теж працює.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Програма з mBlock підключає бібліотеку розширення <code>LCD1602Handler</code> — у Tinkercad такої немає, тому для перевірки ми замінили в коді з mBlock два рядки на стандартну <code>LiquidCrystal</code>, як у темі 11.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо «натискач»</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Start Simulation — «Optocoupler» і «Presses: 0».</li>
+        <li>Почекай 5 секунд — світлодіод пристрою коротко спалахне.</li>
+        <li>Натисни кнопку 1 — ще один спалах, лічильник +1.</li>
+        <li>Батарейка і Arduino не з’єднані — а світлодіод все одно слухається!</li>
+      </ol>
+      <p class="small muted">У Tinkercad тримай кнопку пів секунди — коротке клацання може не спрацювати. Симуляція повільніша за справжній час.</p>
+    </div>
+    <div>
+      <div class="card"><h3>Перевір розв’язку</h3><p class="muted">Вийми дріт b26 → «−»: світлодіод пристрою перестане спалахувати. Без струму в колі Arduino світла немає.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Справжня кнопка</h3><p class="muted">Заміни коло батарейки на кнопку музичної листівки чи іграшки — і Arduino «натисне» її. Лише пристрої на батарейках. Ніколи — прилади з розетки.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Світлодіод пристрою не світить ніколи</td><td>Оптопара вставлена навпаки</td><td>Крапка (ніжка 1) — ліворуч унизу, у e25</td></tr>
+    <tr><td>Те саме, оптопара правильно</td><td>Колектор і емітер переплутані</td><td>Катод світлодіода → j26 (ніжка 5), j27 (ніжка 4) → «−» 9V</td></tr>
+    <tr><td>Світлодіод пристрою світить завжди</td><td>Коло батарейки обходить оптопару</td><td>Перевір, що катод не з’єднаний з «−» напряму</td></tr>
+    <tr><td>Лічильник росте, світла немає</td><td>Немає резистора 220 Ом або дроту c28 → c25</td><td>Пін 8 → g28, резистор f28–d28, c28 → c25</td></tr>
+    <tr><td>Світлодіод пристрою ледь жевріє</td><td>Сіла батарейка або великий резистор</td><td>Нова 9V, у колі пристрою — 1 кОм, не 10 кОм</td></tr>
+    <tr><td>Лічильник росте сам по кілька разів</td><td>Немає резистора 10 кОм — пін 6 «висить у повітрі»</td><td>Резистор з «+» рейки в i22</td></tr>
+    <tr><td>Кнопка 1 не додає натискань</td><td>Тримаєш надто коротко в Tinkercad</td><td>Тримай пів секунди; на платі — перевір d22 → пін 6</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: розумний «натискач»</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Інший ритм</h3><p class="muted">Автонатискання кожні 10 с, а «палець» тримає кнопку 1 секунду.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Без автомата</h3><p class="muted">Прибери автонатискання — залиш лише кнопку 1.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Подвійне натискання</h3><p class="muted">Кнопка 1 «натискає» двічі поспіль з паузою 0,2 с — як подвійний клік.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Друга «рука»</h3><p class="muted">Друга 4N35 з набору на пін 9 — і другий світлодіод пристрою.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Від світла</h3><p>Фоторезистор з теми 7 на A0: стемніло — Arduino «натискає» кнопку пристрою.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для «від світла» натискай лише в мить переходу «світло → темно», як з кнопкою і змінною «було».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>Оптопара 4N35</h3><p class="muted">світлодіод + фототранзистор</p></div>
+    <div class="card"><h3>Гальванічна розв’язка</h3><p class="muted">кола не з’єднані дротом</p></div>
+    <div class="card"><h3>1–2 · 5–4</h3><p class="muted">вхід Arduino · вихід «кнопка»</p></div>
+    <div class="card"><h3>220 Ом</h3><p class="muted">≈ 17 мА для світлодіода оптопари</p></div>
+    <div class="card"><h3>натиснути пристрій</h3><p class="muted">HIGH на 0,3 с — «натиснули»</p></div>
+    <div class="card"><h3>Таймер + кнопка</h3><p class="muted">дві причини, один блок</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 18 · Світловий терменвокс</h3>
+    <p>Музичний інструмент, на якому грають, не торкаючись: рука над фоторезистором змінює висоту звуку п’єзо. Підготуй фоторезистор з теми 7 і п’єзо з теми 6!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-16/">← Тема 16</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 17. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
