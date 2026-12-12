@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 15 · Кнопки, серво і LCD — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 15 з 20</p>
+    <h1>Кнопки, серво і LCD</h1>
+    <p class="lead">Проєкт уроку: <b>кодовий замок</b> на трьох кнопках. Правильний код відчиняє засувку-серво, а дисплей показує зірочки.</p>
+    <div class="tags"><span>код як число</span><span>лічильник</span><span>чекати, поки</span><span>Мої блоки</span><span>серво + LCD</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Мотор вперед і назад: L293D міняв напрям, а кнопка була перемикачем.</p></div>
+    <div class="card"><h3>Що вже вміємо</h3><p class="muted">Серво — шлагбаум з теми 10, екран — тема 11, кнопки — теми 6 і 14. Кожне окремо.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Усе разом. Справжній пристрій: набираєш код — і замок відчиняється.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Нових деталей немає. Нове — спосіб думати: зберігати код, рахувати натискання і ділити програму на власні блоки.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Збережемо код</h3><p class="muted">Чотири цифри секрету — в одній змінній-числі.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зчитаємо три кнопки</h3><p class="muted">Кожне натискання дописує цифру і ставить «*».</p></div>
+    <div class="card"><div class="num">3</div><h3>Порівняємо коди</h3><p class="muted">Набране проти секретного.</p></div>
+    <div class="card"><div class="num">4</div><h3>Відчинимо замок</h3><p class="muted">Серво повертається на 90°, а через 5 секунд зачиняє засувку.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як працює кодовий замок</h2>
+  <ol class="steps">
+    <li><b>Секрет:</b> плата пам’ятає код 1-3-2-1.</li>
+    <li><b>Набір:</b> кожне натискання записує цифру, на екрані «*».</li>
+    <li><b>Перевірка:</b> після 4-ї цифри порівнюємо з секретом.</li>
+    <li><b>Результат:</b> відчинити або «Wrong code!».</li>
+  </ol>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <h3>Наша клавіатура — три кнопки</h3>
+      <div class="tablewrap"><table>
+        <tr><th>Кнопка</th><th>Пін</th></tr>
+        <tr><td>1</td><td>6</td></tr>
+        <tr><td>2</td><td>7</td></tr>
+        <tr><td>3</td><td>8</td></tr>
+      </table></div>
+      <p class="small muted" style="margin-top:8px">Код з 4 цифр і 3 кнопок: 3 × 3 × 3 × 3 = 81 варіант.</p>
+    </div>
+    <div class="card note"><h3>Як у домофоні чи сейфі</h3><p>Пристрій не знає, хто натискає. Він лише порівнює цифри. Тому код треба тримати в секреті, а на екрані — тільки зірочки.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Код як одне число</h2>
+  <p>Як запам’ятати чотири цифри? У mBlock найпростіше — зібрати їх у <b>одне число</b>. Кожна нова цифра дописується справа: старе число множимо на 10 і додаємо цифру.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Натиснули</th><th>Обчислення</th><th>введено</th><th>кількість</th></tr>
+    <tr><td>—</td><td>на старті</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>0 × 10 + 1</td><td>1</td><td>1</td></tr>
+    <tr><td>3</td><td>1 × 10 + 3</td><td>13</td><td>2</td></tr>
+    <tr><td>2</td><td>13 × 10 + 2</td><td>132</td><td>3</td></tr>
+    <tr><td>1</td><td>132 × 10 + 1</td><td>1321</td><td>4 — час перевіряти</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>секрет = 1321</h3><p class="muted">Правильний код. Його знає лише плата.</p></div>
+    <div class="card"><h3>введено</h3><p class="muted">Що набрали. Росте з кожним натисканням.</p></div>
+    <div class="card"><h3>кількість</h3><p class="muted">Скільки цифр уже набрано. Коли стане 4 — код набрано.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>А як у коді Arduino?</b> Там цифри лежать у <b>масиві</b> — «шафці з пронумерованими поличками» <code>secret[4]</code>. Блоки списків у mBlock не перетворюються на код Arduino, тому в блоках ми робимо те саме числом.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Чекаємо, поки відпустять</h2>
+  <div class="grid2">
+    <div class="card"><h3>Без очікування</h3><p class="muted"><b>Одне натискання — «****».</b> Програма крутиться тисячі разів на секунду. Поки палець на кнопці, плата щоразу бачить 0 і записує нову цифру.</p></div>
+    <div class="card accent"><h3>З «чекати, поки»</h3><p class="muted"><b>Одне натискання — «*».</b> Записали цифру — і стоїмо на місці, доки кнопку не відпустять: <b>чекати, поки &lt;читати цифровий порт 6 = 1&gt;</b>.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>чекати 0.05 сек</h3><p class="muted">Контакти кнопки брязкочуть ще кілька мілісекунд — пережидаємо.</p></div>
+    <div class="card note"><h3>Як у темах 12 і 14</h3><p>Там ми ловили мить натискання через змінні «було» і «стало». «Чекати, поки» — коротший спосіб, коли можна почекати.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Мої блоки: даємо шматку програми ім’я</h2>
+  <div class="grid4">
+    <div class="card"><h3>показати запрошення</h3><p class="muted">Очистити екран, написати «Enter code:» і перейти в другий рядок. Кличемо на старті й після кожної перевірки.</p></div>
+    <div class="card"><h3>записати цифру</h3><p class="muted">Дописати цифру до «введено», збільшити «кількість», показати «*».</p></div>
+    <div class="card"><h3>опитати кнопки</h3><p class="muted">Перевірити три кнопки і для натиснутої записати цифру.</p></div>
+    <div class="card"><h3>перевірити код</h3><p class="muted">Порівняти «введено» із «секрет», відчинити замок або написати «Wrong code!».</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Як рецепт у кулінарній книзі.</b> Один раз описали кроки під назвою, далі просто ставимо рожевий блок з цією назвою — і всі його кроки виконуються.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Сервопривід як засувка</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/servo.png" alt="Сервопривід Tower Pro SG90: синій прозорий корпус, біла качалка на валу і три дроти — коричневий, червоний, помаранчевий" width="503" height="469" style="max-height:340px;width:auto">
+      <figcaption>Фото: Suyash Dwivedi, Wikimedia Commons, CC BY-SA 4.0</figcaption>
+    </figure>
+    <div>
+      <div class="tablewrap"><table>
+        <tr><th>Блок</th><th>Стан</th><th>Що робить качалка</th></tr>
+        <tr><td>сервомотор контакт 9 встановити кут 0</td><td>Зачинено</td><td>Впирається в засувку</td></tr>
+        <tr><td>сервомотор контакт 9 встановити кут 90</td><td>Відчинено</td><td>Повернулась на чверть оберту</td></tr>
+      </table></div>
+      <div class="card note" style="margin-top:10px"><p>Блок серво — з теми 10. Коричневий дріт — «−», червоний — «+», помаранчевий — сигнал на пін 9.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno і макетка</td><td>Схему з теми 12 можна не розбирати</td></tr>
+    <tr><td>1</td><td>Дисплей LCD 1602</td><td>Разом із потенціометром контрасту і резистором 220 Ом, як у темі 11</td></tr>
+    <tr><td>1</td><td>Сервопривід SG90</td><td>Засувка замка. Той самий, що в шлагбаумі</td></tr>
+    <tr><td>3</td><td>Кнопки</td><td>Цифри 1, 2, 3</td></tr>
+    <tr><td>3</td><td>Резистори 10 кОм</td><td>Підтягують піни кнопок до 5V</td></tr>
+    <tr><td>9</td><td>Нові дроти</td><td>4 чорні, червоний, помаранчевий, жовтий, синій, бірюзовий</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Прибери з теми 12</b> датчик нахилу і його дроти. Його резистор 10 кОм не викидай — він стане одним із трьох підтягувальних.</p></div>
+
+  <h2 style="margin-top:32px">Кнопки з підтягувальними резисторами</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кнопка</th><th>читати цифровий порт</th><th>Чому</th></tr>
+    <tr><td>Відпущена</td><td>1</td><td>Резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>Натиснута</td><td>0</td><td>Кнопка з’єднує пін із GND</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Як у темах 6 і 14: блок «читати цифровий порт» вмикає звичайний вхід без внутрішнього резистора, тому на кожну кнопку ставимо свій.</p>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: дисплей LCD 1602 під макеткою підключений як у темі 11; три кнопки через жолобок у стовпчиках 22–24, 25–27 і 28–30; жовтий дріт з d22 на пін 6, синій з d25 на пін 7, бірюзовий з d28 на пін 8; чорні дроти з g24, g27 і g30 на мінус; три резистори 10 кОм з верхньої плюсової рейки в i22, i25 і i28; сервопривід ліворуч: коричневий на мінус, червоний на плюс, помаранчевий на пін 9" width="1086" height="1092">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Рейки</h3><p class="muted">GND Arduino → «−», 5V → «+» — як у темі 12.</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Дисплей без змін</h3><p class="muted">RS → 12, E → 11, D4–D7 → 5, 4, 3, 2. Контраст — потенціометр, підсвітка — через 220 Ом.</p></div>
+      <div class="card" style="border-left:8px solid #F5C518;margin-bottom:10px"><h3>Кнопки через жолобок</h3><p class="muted">Стовпчики 22–24, 25–27, 28–30. d22 → пін 6, d25 → пін 7, d28 → пін 8. Другі ніжки: g24, g27, g30 → «−».</p></div>
+      <div class="card" style="border-left:8px solid #C8873A;margin-bottom:10px"><h3>Резистори 10 кОм</h3><p class="muted">З верхньої «+» рейки в i22, i25 та i28 — у стовпчики кнопок, де дроти на піни.</p></div>
+      <div class="card" style="border-left:8px solid #F28C28"><h3>Сервопривід</h3><p class="muted">Коричневий → «−», червоний → «+», помаранчевий → пін 9.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 12:</b> прибери датчик нахилу і його дроти.</li>
+    <li><b>Дисплей</b> залиш як є. Перевір рейки: GND → «−», 5V → «+».</li>
+    <li><b>Три кнопки</b> через жолобок: стовпчики 22–24, 25–27, 28–30.</li>
+    <li><b>До пінів:</b> d22 → 6 (жовтий), d25 → 7 (синій), d28 → 8 (бірюзовий).</li>
+    <li><b>До землі:</b> g24, g27, g30 → «−» трьома чорними дротами.</li>
+    <li><b>Резистори 10 кОм:</b> з верхньої «+» рейки в i22, i25 та i28.</li>
+    <li><b>Серво:</b> коричневий → «−», червоний → «+», помаранчевий → пін 9.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Старт:</b> серво на 0°, на екрані «Enter code:».</li>
+    <li><b>Кнопка?</b> Записати цифру, показати «*», чекати, поки відпустять.</li>
+    <li><b>4 цифри?</b> Так — перевірити код. Ні — чекаємо далі.</li>
+    <li><b>Знову:</b> кількість = 0, введено = 0 і знову «Enter code:».</li>
+  </ol>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Що відбувається</th><th>На екрані</th><th>Замок</th></tr>
+    <tr><td>Набираємо</td><td>Enter code: **</td><td>Зачинений</td></tr>
+    <tr><td>Код правильний</td><td>Open!</td><td>Серво 90° на 5 секунд</td></tr>
+    <tr><td>Код хибний</td><td>Wrong code!</td><td>2 секунди, лишається зачиненим</td></tr>
+  </table></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>.</li>
+    <li>Додай розширення <b>lcd1602lib</b>, як у темі 11: <b>розширення</b> → пошук <b>LCD1602</b> → <b>+ Додати</b>.</li>
+    <li>У категорії «Змінні» створи: <b>секрет</b>, <b>введено</b>, <b>кількість</b> і <b>цифра</b>.</li>
+    <li>У «Моїх блоках» створи чотири блоки: <b>показати запрошення</b>, <b>записати цифру</b>, <b>опитати кнопки</b>, <b>перевірити код</b>.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Головну програму став вище за визначення своїх блоків.</b> mBlock пише код у тому порядку, у якому блоки лежать на полотні, а дисплей має бути оголошений раніше, ніж його використовують.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Блок «показати запрошення»</h2>
+  <div class="blocks"><img src="img/blocks-prompt.png" alt="Визначити показати запрошення: CLEAR screen; SET cursor position to row 1 and column 1; PRINT Enter code: text to screen; SET cursor position to row 2 and column 1" width="530" height="357"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>CLEAR screen</h3><p class="muted">Стираємо старі зірочки чи «Wrong code!».</p></div>
+    <div class="card"><h3>Рядок 1</h3><p class="muted">Пишемо «Enter code:».</p></div>
+    <div class="card"><h3>Рядок 2</h3><p class="muted">Курсор у другому рядку — зірочки підуть туди.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Блок «записати цифру»</h2>
+  <div class="blocks"><img src="img/blocks-digit.png" alt="Визначити записати цифру: задати введено значення введено * 10 + цифра; змінити значення кількість на 1 одиниць; PRINT * text to screen" width="689" height="316"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>введено * 10 + цифра</h3><p class="muted">Дописуємо цифру справа: 13 стає 132.</p></div>
+    <div class="card"><h3>кількість + 1</h3><p class="muted">Ще одна цифра набрана.</p></div>
+    <div class="card"><h3>PRINT «*»</h3><p class="muted">Цифру не показуємо — секрет!</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «опитати кнопки»</h2>
+  <div class="blocks"><img src="img/blocks-poll.png" alt="Визначити опитати кнопки: три однакові блоки якщо. Якщо читати цифровий порт 6 = 0 тоді задати цифра значення 1, записати цифру, чекати, поки читати цифровий порт 6 = 1, чекати 0.05 сек. Так само для порту 7 з цифрою 2 і порту 8 з цифрою 3" width="681" height="1160"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>порт = 0</h3><p class="muted">Кнопку натиснули.</p></div>
+    <div class="card"><h3>цифра 1, 2, 3</h3><p class="muted">Номер кнопки, а не номер піна.</p></div>
+    <div class="card"><h3>чекати, поки порт = 1</h3><p class="muted">Стоїмо, доки кнопку не відпустять.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «перевірити код»</h2>
+  <div class="blocks"><img src="img/blocks-check.png" alt="Визначити перевірити код: CLEAR screen; якщо введено = секрет тоді PRINT Open!, сервомотор контакт 9 встановити кут 90, чекати 5 сек, сервомотор контакт 9 встановити кут 0; інакше PRINT Wrong code!, чекати 2 сек" width="572" height="670"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>введено = секрет</h3><p class="muted">Одне порівняння замість чотирьох: число 1321 збігається, лише якщо всі цифри на своїх місцях.</p></div>
+    <div class="card"><h3>90° … 0°</h3><p class="muted">5 секунд відчинено, потім засувка повертається.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>1-3-2-1 → «Open!», серво повернулося і через 5 с зачинилось. 2-2-2-2 → «Wrong code!», серво стоїть.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; сервомотор контакт 9 встановити кут 0; задати секрет значення 1321; задати кількість значення 0; задати введено значення 0; показати запрошення; завжди: опитати кнопки; якщо кількість = 4 тоді перевірити код, задати кількість значення 0, задати введено значення 0, показати запрошення" width="795" height="926"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>кут 0</h3><p class="muted">Після ввімкнення замок завжди зачинений.</p></div>
+    <div class="card"><h3>секрет = 1321</h3><p class="muted">Щоб змінити код, зміни лише це число.</p></div>
+    <div class="card"><h3>кількість = 4</h3><p class="muted">Набрали 4 цифри — перевіряємо і починаємо спочатку.</p></div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий замок кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">code_lock.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Кодовий замок · Тема 15</span>
+#include &lt;LiquidCrystal.h&gt;
+#include &lt;Servo.h&gt;
+
+<span class="k">const int</span> BUTTONS[<span class="n">3</span>] = {<span class="n">6</span>, <span class="n">7</span>, <span class="n">8</span>}; <span class="m">// кнопки 1, 2, 3</span>
+<span class="k">const int</span> SERVO_PIN = <span class="n">9</span>;
+<span class="k">const int</span> CODE_LENGTH = <span class="n">4</span>;
+<span class="k">int</span> secret[CODE_LENGTH] = {<span class="n">1</span>, <span class="n">3</span>, <span class="n">2</span>, <span class="n">1</span>};
+<span class="k">int</span> entered[CODE_LENGTH];
+<span class="k">int</span> count = <span class="n">0</span>;
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+Servo lock;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) {
+    <span class="f">pinMode</span>(BUTTONS[i], <span class="n">INPUT_PULLUP</span>);
+  }
+  lock.<span class="f">attach</span>(SERVO_PIN);
+  lock.<span class="f">write</span>(<span class="n">0</span>); <span class="m">// зачинено</span>
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  <span class="f">showPrompt</span>();
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">3</span>; i++) {
+    <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTONS[i]) == <span class="n">LOW</span>) {
+      entered[count] = i + <span class="n">1</span>;
+      count++;
+      lcd.<span class="f">print</span>(<span class="n">"*"</span>);
+      <span class="k">while</span> (<span class="f">digitalRead</span>(BUTTONS[i]) == <span class="n">LOW</span>) {} <span class="m">// чекаємо, поки відпустять</span>
+      <span class="f">delay</span>(<span class="n">50</span>);
+    }
+  }
+  <span class="k">if</span> (count == CODE_LENGTH) {
+    <span class="f">checkCode</span>();
+    count = <span class="n">0</span>;
+    <span class="f">showPrompt</span>();
+  }
+}
+
+<span class="k">void</span> <span class="f">showPrompt</span>() {
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"Enter code:"</span>);
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+}
+
+<span class="k">void</span> <span class="f">checkCode</span>() {
+  <span class="k">bool</span> ok = <span class="n">true</span>;
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; CODE_LENGTH; i++) {
+    <span class="k">if</span> (entered[i] != secret[i]) {
+      ok = <span class="n">false</span>;
+    }
+  }
+  lcd.<span class="f">clear</span>();
+  <span class="k">if</span> (ok) {
+    lcd.<span class="f">print</span>(<span class="n">"Open!"</span>);
+    lock.<span class="f">write</span>(<span class="n">90</span>);
+    <span class="f">delay</span>(<span class="n">5000</span>);
+    lock.<span class="f">write</span>(<span class="n">0</span>);
+  } <span class="k">else</span> {
+    lcd.<span class="f">print</span>(<span class="n">"Wrong code!"</span>);
+    <span class="f">delay</span>(<span class="n">2000</span>);
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>int secret[4]</h3><p class="muted">Масив: чотири полички з номерами 0, 1, 2, 3. Код порівнює цифри по одній у циклі <code>for</code>.</p></div>
+    <div class="card"><h3>BUTTONS[i] і for</h3><p class="muted">Три кнопки одним циклом замість трьох однакових «якщо».</p></div>
+    <div class="card"><h3>INPUT_PULLUP</h3><p class="muted">У коді Arduino вмикає внутрішні резистори, тож зовнішні не потрібні. З нашими резисторами код теж працює.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Програма з mBlock підключає бібліотеку розширення <code>LCD1602Handler</code> — у Tinkercad такої немає, тому для перевірки ми замінили в коді з mBlock два рядки на стандартну <code>LiquidCrystal</code>, як у темі 11.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо замок</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Start Simulation — на екрані «Enter code:».</li>
+        <li>Натисни 1, 3, 2, 1. Тримай кожну кнопку пів секунди.</li>
+        <li>«Open!» — качалка серво повертається, а через 5 с повертається назад.</li>
+        <li>Набери 2, 2, 2, 2 — «Wrong code!», серво не рухається.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>На справжній платі</h3>
+      <ol class="steps">
+        <li><b>Засувка з картону:</b> приклей до качалки смужку картону — вона перекриватиме дверцята коробки.</li>
+        <li><b>Підпиши кнопки:</b> наліпки 1, 2, 3 зліва направо — пін 6, 7, 8.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card note" style="margin-top:16px"><p>Поки на екрані «Open!» чи «Wrong code!», натискання не рахуються — плата стоїть у блоці «чекати».</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Одне натискання — кілька «*»</td><td>Немає «чекати, поки» або «чекати 0.05»</td><td>Після «записати цифру» чекай, поки кнопку відпустять</td></tr>
+    <tr><td>Кнопка не ставить «*»</td><td>Кнопка не через жолобок або дріт не на тій ніжці</td><td>d22 → пін 6, g24 → «−». Поверни кнопку на 90°</td></tr>
+    <tr><td>«*» з’являються самі</td><td>Немає резистора 10 кОм — пін «висить у повітрі»</td><td>Резистори з «+» рейки в i22, i25, i28</td></tr>
+    <tr><td>Правильний код — «Wrong code!»</td><td>Кнопки переплутані місцями</td><td>Кнопка 1 — пін 6, 2 — пін 7, 3 — пін 8</td></tr>
+    <tr><td>«Open!», але серво стоїть</td><td>Сигнал не на піні 9 або немає живлення</td><td>Помаранчевий → 9, червоний → «+», коричневий → «−»</td></tr>
+    <tr><td>Екран порожній</td><td>Контраст або дроти дисплея</td><td>Покрути потенціометр контрасту, звір з темою 11</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: зроби замок надійнішим</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свій секрет</h3><p class="muted">Зміни «секрет» на власний код. Перевір, що старий більше не відчиняє.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Довший код</h3><p class="muted">6 цифр замість 4: зміни 4 на 6 у перевірці «кількість» і допиши «секрет».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Звук кнопок</h3><p class="muted">П’єзо на пін 10: коротка нота на кожне натискання, мелодія — на «Open!».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Лічильник спроб</h3><p class="muted">Покажи «Tries left: 2» після помилки. Змінна «спроби» рахує невдачі.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Блокування</h3><p>Три помилки поспіль — «Locked!» і 30 секунд замок не приймає коду.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>У «перевірити код»: якщо правильно — спроби = 0, інакше спроби + 1. Коли спроби = 3 — чекати 30 сек і спроби = 0.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>введено * 10 + цифра</h3><p class="muted">код з цифр — одне число</p></div>
+    <div class="card"><h3>кількість</h3><p class="muted">лічильник натискань</p></div>
+    <div class="card"><h3>чекати, поки</h3><p class="muted">стоїмо, доки умова не стане правдою</p></div>
+    <div class="card"><h3>введено = секрет</h3><p class="muted">перевірка коду одним порівнянням</p></div>
+    <div class="card"><h3>Мої блоки</h3><p class="muted">чотири шматки програми з іменами</p></div>
+    <div class="card"><h3>Серво + LCD + кнопки</h3><p class="muted">три деталі в одному пристрої</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 16 · Пісочний годинник</h3>
+    <p>Помітив, що під час «чекати» замок «глухий» до кнопок? Наступного разу рахуватимемо час, не зупиняючи програму. Залиш дисплей і кнопки на макетці — знадобляться!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-14/">← Тема 14</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 15. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
