@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 16 · Час без зупинки — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 16 з 20</p>
+    <h1>Час без зупинки</h1>
+    <p class="lead">Проєкт уроку: <b>пісочний годинник</b>. Таймер на дисплеї: «пісок» сиплеться смужкою, а кнопки працюють навіть під час відліку.</p>
+    <div class="tags"><span>таймер</span><span>зараз − останній</span><span>дві справи одночасно</span><span>світлодіод L</span><span>пісок на LCD</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Кодовий замок: власні блоки і код 1-3-2-1 відчиняли серво.</p></div>
+    <div class="card"><h3>Чого бракувало</h3><p class="muted">Блок «чекати» «глушить» плату. Поки на екрані «Open!», вона стоїть у «чекати 5 сек» і не бачить кнопок.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Час без зупинки: таймер міряє час, а програма тим часом робить свою справу.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Дисплей і дві кнопки — зі схеми теми 15. Серво і третя кнопка сьогодні не потрібні.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Познайомимось з таймером</h3><p class="muted">Внутрішній секундомір плати, який іде з моменту ввімкнення.</p></div>
+    <div class="card"><div class="num">2</div><h3>Дві справи одночасно</h3><p class="muted">Світлодіод блимає, а кнопки відповідають миттєво — без «чекати».</p></div>
+    <div class="card"><div class="num">3</div><h3>Таймер на 30 секунд</h3><p class="muted">Кнопка 1 перевертає годинник, кнопка 2 додає 10 секунд.</p></div>
+    <div class="card"><div class="num">4</div><h3>Пісок на екрані</h3><p class="muted">Смужка з 16 «крупинок» тане, поки спливає час.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Чому «чекати» заважає</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/hourglass.png" alt="Дерев’яний пісочний годинник: дві скляні колби, у верхній ще є пісок, у нижній уже насипалась гірка" width="429" height="956" style="max-height:380px;width:auto">
+      <figcaption>Фото: S Sepp, Wikimedia Commons, CC BY-SA 3.0</figcaption>
+    </figure>
+    <div>
+      <div class="grid2">
+        <div class="card"><h3>чекати 5 сек</h3><p class="muted"><b>Плата засинає.</b> 5 секунд вона нічого не робить: не читає кнопок, не оновлює екран, не блимає. Як людина, що заплющила очі.</p></div>
+        <div class="card accent"><h3>таймер</h3><p class="muted"><b>Плата поглядає на годинник.</b> Вона не спить, а щоразу питає: «Вже пора?» Ще ні — йде робити інші справи.</p></div>
+      </div>
+      <div class="tablewrap" style="margin-top:12px"><table>
+        <tr><th>Ситуація</th><th>З «чекати»</th><th>З таймером</th></tr>
+        <tr><td>Натиснули кнопку під час очікування</td><td>Пропущено</td><td>Помічено одразу</td></tr>
+        <tr><td>Треба блимати і рахувати час</td><td>По черзі, з паузами</td><td>Разом, без пауз</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Блок «таймер» — секундомір усередині плати</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Момент</th><th>таймер</th></tr>
+    <tr><td>Щойно ввімкнули</td><td>0</td></tr>
+    <tr><td>Через 2,5 секунди</td><td>2.5</td></tr>
+    <tr><td>Через хвилину</td><td>60</td></tr>
+  </table></div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Секунди з дробом</h3><p class="muted">Блок «таймер» (категорія «Датчик») дає секунди: 2.5 — це дві з половиною. У коді Arduino те саме робить <code>millis()</code>, тільки в мілісекундах: 2500.</p></div>
+    <div class="card"><h3>Іде сам по собі</h3><p class="muted">Лічильник рахує навіть тоді, коли програма зайнята. Ми лише зазираємо в нього.</p></div>
+    <div class="card"><h3>Момент старту — у змінну</h3><p class="muted">Секундомір не зупиняємо. Коли годинник перевертають, запам’ятовуємо «зараз» у змінній «старт».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Будильник: зараз − останній ≥ 0.5</h2>
+  <div class="grid2">
+    <div>
+      <div class="tablewrap"><table>
+        <tr><th>зараз</th><th>зараз − останній</th><th>≥ 0.5?</th><th>Що робимо</th></tr>
+        <tr><td>0.12</td><td>0.12 − 0 = 0.12</td><td>ні</td><td>нічого</td></tr>
+        <tr><td>0.503</td><td>0.503 − 0 = 0.503</td><td>так</td><td>блимаємо, останній = 0.503</td></tr>
+        <tr><td>0.76</td><td>0.76 − 0.503 = 0.257</td><td>ні</td><td>нічого</td></tr>
+        <tr><td>1.004</td><td>1.004 − 0.503 = 0.501</td><td>так</td><td>блимаємо, останній = 1.004</td></tr>
+      </table></div>
+      <p class="small muted" style="margin-top:8px">У mBlock немає блока «≥», тому пишемо <b>не &lt;зараз − останній &lt; 0.5&gt;</b> — це те саме.</p>
+    </div>
+    <div>
+      <div class="card note"><h3>Як таймер на кухні</h3><p>Кухар поставив пиріг і ріже салат, час від часу зиркаючи на годинник. Він не стоїть біля духовки.</p></div>
+      <div class="card" style="margin-top:10px"><h3>задати останній = зараз</h3><p class="muted">Перезаводимо будильник: наступний «дзвінок» — через пів секунди від цього моменту.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Дві справи одночасно</h2>
+  <div class="grid2">
+    <div>
+      <h3>Кожен оберт «завжди»</h3>
+      <ol class="steps">
+        <li>Глянули на годинник: <b>зараз = таймер</b>.</li>
+        <li>Кнопка 1 натиснута? — перевернути годинник.</li>
+        <li>Кнопка 2 натиснута? — додати 10 секунд.</li>
+        <li>Минуло 0.5 с? — блимнути L і оновити екран.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card"><h3>Тисячі обертів на секунду</h3><p class="muted">Жоден крок не чекає довше за мить. Тому плата помічає натискання, навіть коли таймер іде.</p></div>
+      <div class="card note" style="margin-top:10px"><h3>Знайома ідея</h3><p>Кнопки читаємо як у темі 14: реагуємо, коли «було» 1, а «кнопка» стала 0.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Таймер: скільки минуло і скільки лишилось</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Блок</th><th>Що означає</th></tr>
+    <tr><td>задати старт = зараз</td><td>Перевернули: запам’ятали, котра була година на старті</td></tr>
+    <tr><td>задати минуло = зараз − старт</td><td>Різниця між «зараз» і стартом</td></tr>
+    <tr><td>задати лишилось = тривалість − минуло</td><td>Повний час мінус те, що минуло</td></tr>
+  </table></div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>старт</th><th>зараз</th><th>минуло</th><th>лишилось</th><th>На екрані</th></tr>
+    <tr><td>10</td><td>22</td><td>12</td><td>18</td><td>Left: 18 s</td></tr>
+    <tr><td>10</td><td>39.5</td><td>29.5</td><td>0.5</td><td>Left: 1 s</td></tr>
+    <tr><td>10</td><td>40</td><td>30</td><td>—</td><td>Time is up!</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Тут тривалість = 30 (секунд). Час вийшов, коли «минуло» вже не менше за «тривалість».</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Пісок на екрані: 16 крупинок</h2>
+  <div class="grid2">
+    <div>
+      <p><b>крупинки = підлога із (лишилось × 16 / тривалість) + 1</b></p>
+      <div class="tablewrap"><table>
+        <tr><th>лишилось</th><th>крупинок</th><th>Другий рядок</th></tr>
+        <tr><td>30</td><td>16</td><td><code>################</code></td></tr>
+        <tr><td>15</td><td>9</td><td><code>#########</code></td></tr>
+        <tr><td>1</td><td>1</td><td><code>#</code></td></tr>
+      </table></div>
+      <p class="small muted" style="margin-top:8px">«+ 1» — щоб остання крупинка зникла лише разом із часом, а не за дві секунди до кінця.</p>
+    </div>
+    <div>
+      <div class="card"><h3>стеля із лишилось</h3><p class="muted">Секунди з округленням угору. Лишилось 18.5 с — покажемо 19 с, а не 18. Нуль на екрані не з’явиться: замість нього «Time is up!».</p></div>
+      <div class="card" style="margin-top:10px"><h3>підлога із …</h3><p class="muted">Дробова частина відкидається: 15 × 16 / 30 = 8.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Світлодіод L — уже на платі</h2>
+  <div class="grid3">
+    <div class="card"><h3>Без дротів</h3><p class="muted">На Arduino Uno біля піна 13 є крихітний світлодіод з підписом L. Він підключений до піна 13 зсередини.</p></div>
+    <div class="card"><h3>світло = 1 − світло</h3><p class="muted">Перемикач, як «напрям» у темі 14: 1 стає 0 і навпаки. Кожні пів секунди — блим.</p></div>
+    <div class="card"><h3>якщо світло = 1</h3><p class="muted">Тоді цифровий порт 13 — HIGH, інакше — LOW.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Що він показує.</b> Блимає — годинник іде. Світить постійно — час вийшов. Не світить — годинник ще не запускали.</p></div>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Arduino Uno і макетка</td><td>Беремо схему з теми 15</td></tr>
+    <tr><td>1</td><td>Дисплей LCD 1602</td><td>З потенціометром контрасту і резистором 220 Ом — без змін</td></tr>
+    <tr><td>2</td><td>Кнопки</td><td>1 — перевернути годинник, 2 — додати 10 секунд</td></tr>
+    <tr><td>2</td><td>Резистори 10 кОм</td><td>Підтягують піни кнопок до 5V — лишаються з теми 15</td></tr>
+    <tr><td>на платі</td><td>Світлодіод L</td><td>Вбудований, пін 13. Нічого підключати не треба</td></tr>
+    <tr><td>0</td><td>Нових дротів</td><td>Нові не потрібні — лише прибираємо зайві</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Прибери з теми 15</b> сервопривід, кнопку 3 (стовпчики 28–30), її резистор 10 кОм (i28) і п’ять дротів серво та кнопки 3.</p></div>
+
+  <h2 style="margin-top:32px">Кнопки з підтягувальними резисторами</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кнопка</th><th>читати цифровий порт</th><th>Чому</th></tr>
+    <tr><td>Відпущена</td><td>1</td><td>Резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>Натиснута</td><td>0</td><td>Кнопка з’єднує пін із GND</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Як у темах 14 і 15: блок «читати цифровий порт» вмикає звичайний вхід без внутрішнього резистора, тому на кожну кнопку ставимо свій.</p>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: дисплей LCD 1602 під макеткою підключений як у темі 11; дві кнопки через жолобок у стовпчиках 22–24 і 25–27; жовтий дріт з d22 на пін 6, синій з d25 на пін 7; чорні дроти з g24 і g27 на мінус; два резистори 10 кОм з верхньої плюсової рейки в i22 та i25" width="1070" height="1078">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Рейки</h3><p class="muted">GND Arduino → «−», 5V → «+».</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Дисплей без змін</h3><p class="muted">RS → 12, E → 11, D4–D7 → 5, 4, 3, 2. Контраст — потенціометр, підсвітка — через 220 Ом.</p></div>
+      <div class="card" style="border-left:8px solid #F5C518;margin-bottom:10px"><h3>Кнопка 1 — перевернути</h3><p class="muted">Стовпчики 22–24: d22 → пін 6 (жовтий), g24 → «−».</p></div>
+      <div class="card" style="border-left:8px solid #2E9BD6;margin-bottom:10px"><h3>Кнопка 2 — +10 секунд</h3><p class="muted">Стовпчики 25–27: d25 → пін 7 (синій), g27 → «−».</p></div>
+      <div class="card" style="border-left:8px solid #C8873A;margin-bottom:10px"><h3>Резистори 10 кОм</h3><p class="muted">З верхньої «+» рейки в i22 та i25.</p></div>
+      <div class="card" style="border-left:8px solid #F28C28"><h3>Світлодіод L</h3><p class="muted">Пін 13 — уже на платі, біля напису L.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 15:</b> від’єднай сервопривід і три його дроти.</li>
+    <li><b>Кнопка 3:</b> вийми її зі стовпчиків 28–30 разом із дротами до піна 8 і «−» та резистором з i28.</li>
+    <li><b>Дисплей</b> залиш як є. Перевір рейки: GND → «−», 5V → «+».</li>
+    <li><b>Кнопка 1:</b> d22 → пін 6, g24 → «−», резистор «+» → i22.</li>
+    <li><b>Кнопка 2:</b> d25 → пін 7, g27 → «−», резистор «+» → i25.</li>
+    <li>Знайди на платі <b>світлодіод L</b> біля піна 13 — він блиматиме.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Чекаємо:</b> «Press 1: start», L не світить.</li>
+    <li><b>Кнопка 1:</b> старт = зараз, годинник іде.</li>
+    <li><b>Кожні 0.5 с:</b> L блимає, екран показує секунди і пісок.</li>
+    <li><b>Час вийшов:</b> «Time is up!», L світить.</li>
+  </ol>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Що відбувається</th><th>На екрані</th></tr>
+    <tr><td>Старт</td><td>Press 1: start</td></tr>
+    <tr><td>Іде відлік (кнопка 2 додає 10 секунд)</td><td>Left: 18 s<br><code>##########</code></td></tr>
+    <tr><td>Кінець</td><td>Time is up!<br>Press 1: again</td></tr>
+  </table></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення і змінні</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>.</li>
+    <li>Додай розширення <b>lcd1602lib</b>, як у темі 11: <b>розширення</b> → пошук <b>LCD1602</b> → <b>+ Додати</b>.</li>
+    <li>Блоки <b>таймер</b> шукай у категорії «Датчик».</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Тест: секунди на екрані і блимання</h2>
+  <p>Спочатку перевіримо таймер окремою програмою. Змінні: <b>зараз</b>, <b>останній</b>, <b>світло</b>.</p>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; PRINT Timer test text to screen; задати останній значення 0; задати світло значення 0; завжди: задати зараз значення таймер; SET cursor position to row 2 and column 1; PRINT об'єднати зараз конвертувати у ціле число і s; якщо не зараз мінус останній менше 0.5 тоді задати останній значення зараз, задати світло значення 1 мінус світло, якщо світло = 1 тоді встановити цифровий порт 13 виводу на HIGH інакше LOW" width="939" height="1118"></div>
+  <div class="card note" style="margin-top:16px"><h3>Перевірено в Tinkercad</h3><p>Секунди в другому рядку ростуть, а світлодіод L біля піна 13 блимає двічі на секунду.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Годинник: змінні і блок «перевірити кнопки»</h2>
+  <p>Створи змінні: <b>тривалість</b>, <b>старт</b>, <b>останній</b>, <b>йде</b>, <b>світло</b>, <b>було1</b>, <b>було2</b>, <b>зараз</b>, <b>кнопка</b>, <b>минуло</b>, <b>лишилось</b>, <b>крупинки</b>, <b>позиція</b>. У «Моїх блоках» — <b>перевірити кнопки</b>, <b>показати пісок</b>, <b>час вийшов</b>.</p>
+  <div class="blocks"><img src="img/blocks-btn.png" alt="Визначити перевірити кнопки: задати кнопка значення читати цифровий порт 6; якщо кнопка = 0 і було1 = 1 тоді задати старт значення зараз, задати йде значення 1, CLEAR screen, чекати 0.05 сек; задати було1 значення кнопка; задати кнопка значення читати цифровий порт 7; якщо кнопка = 0 і було2 = 1 тоді змінити значення тривалість на 10 одиниць, чекати 0.05 сек; задати було2 значення кнопка" width="716" height="929"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>старт = зараз</h3><p class="muted">Запам’ятали момент старту — від нього рахуємо.</p></div>
+    <div class="card"><h3>тривалість + 10</h3><p class="muted">Працює і під час відліку, і до старту. Було 30 с, стало 40 — смужка трохи коротшає, бо частина вже «висипалась».</p></div>
+    <div class="card"><h3>було1, було2</h3><p class="muted">Реагуємо лише на мить натискання, а не поки кнопку тримають.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «показати пісок»</h2>
+  <div class="blocks"><img src="img/blocks-sand.png" alt="Визначити показати пісок: задати лишилось значення тривалість мінус минуло; SET cursor position to row 1 and column 1; PRINT Left: ; PRINT стеля із лишилось конвертувати у ціле число; PRINT s ; задати крупинки значення лишилось * 16 / тривалість; задати крупинки значення підлога із крупинки + 1; SET cursor position to row 2 and column 1; задати позиція значення 0; повторити 16: якщо позиція менше крупинки тоді PRINT # інакше PRINT пробіл; змінити значення позиція на 1 одиниць" width="924" height="1122"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>«Left: », число, « s »</h3><p class="muted">Пробіл у кінці стирає зайву цифру, коли 10 стає 9.</p></div>
+    <div class="card"><h3>повторити 16</h3><p class="muted">16 клітинок рядка: «#» поки позиція менша за крупинки, далі — пробіл.</p></div>
+    <div class="card"><h3>Без CLEAR</h3><p class="muted">Ми переписуємо рядки поверх, тому екран не мерехтить.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «час вийшов»</h2>
+  <div class="blocks"><img src="img/blocks-up.png" alt="Визначити час вийшов: задати йде значення 0; встановити цифровий порт 13 виводу на HIGH; CLEAR screen; PRINT Time is up! text to screen; SET cursor position to row 2 and column 1; PRINT Press 1: again text to screen" width="631" height="469"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>йде = 0</h3><p class="muted">Годинник зупинився, екран більше не оновлюється.</p></div>
+    <div class="card"><h3>порт 13 — HIGH</h3><p class="muted">L світить постійно.</p></div>
+    <div class="card"><h3>Press 1: again</h3><p class="muted">Підказка: кнопка 1 перевертає годинник знову.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins; задати тривалість 30, йде 0, світло 0, було1 1, було2 1, останній 0; PRINT Press 1: start; завжди: задати зараз значення таймер; перевірити кнопки; якщо йде = 1 і не зараз мінус останній менше 0.5 тоді задати останній значення зараз, задати минуло значення зараз мінус старт, якщо не минуло менше тривалість тоді час вийшов інакше задати світло значення 1 мінус світло, якщо світло = 1 тоді порт 13 HIGH інакше LOW, показати пісок" width="854" height="1616"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>йде = 1 і …</h3><p class="muted">Обидві умови: годинник іде і будильник «задзвонив».</p></div>
+    <div class="card"><h3>не &lt;минуло &lt; тривалість&gt;</h3><p class="muted">Час вийшов — зупиняємо годинник, L світить постійно.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>«Left: 24 s» і 13 крупинок; після кнопки 2 — з 21 на 29 с; у кінці «Time is up!», L світить; кнопка 1 знову — «Left: 38 s» з повною смужкою.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p><b>Головну програму став вище за визначення своїх блоків.</b> mBlock пише код у тому порядку, у якому блоки лежать на полотні, а дисплей має бути оголошений раніше, ніж його використовують.</p></div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Той самий годинник кодом</h2>
+  <p>Ось ця програма мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">hourglass.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Пісочний годинник · Тема 16</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> START_PIN = <span class="n">6</span>; <span class="m">// кнопка 1: перевернути</span>
+<span class="k">const int</span> ADD_PIN = <span class="n">7</span>; <span class="m">// кнопка 2: +10 секунд</span>
+<span class="k">const int</span> LED_PIN = <span class="n">13</span>; <span class="m">// світлодіод L на платі</span>
+const <span class="k">unsigned long</span> TICK = <span class="n">500</span>; <span class="m">// крок 0,5 с</span>
+
+<span class="k">unsigned long</span> duration = <span class="n">30000</span>; <span class="m">// 30 секунд</span>
+<span class="k">unsigned long</span> startTime = <span class="n">0</span>;
+<span class="k">unsigned long</span> lastTick = <span class="n">0</span>;
+<span class="k">bool</span> running = <span class="n">false</span>;
+<span class="k">bool</span> ledOn = <span class="n">false</span>;
+<span class="k">int</span> lastStart = <span class="n">HIGH</span>;
+<span class="k">int</span> lastAdd = <span class="n">HIGH</span>;
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(START_PIN, <span class="n">INPUT_PULLUP</span>);
+  <span class="f">pinMode</span>(ADD_PIN, <span class="n">INPUT_PULLUP</span>);
+  <span class="f">pinMode</span>(LED_PIN, <span class="n">OUTPUT</span>);
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Press 1: start"</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">unsigned long</span> now = <span class="f">millis</span>();
+
+  <span class="k">int</span> start = <span class="f">digitalRead</span>(START_PIN);
+  <span class="k">if</span> (start == <span class="n">LOW</span> &amp;&amp; lastStart == <span class="n">HIGH</span>) {
+    startTime = now;
+    running = <span class="n">true</span>;
+    lcd.<span class="f">clear</span>();
+    <span class="f">delay</span>(<span class="n">50</span>);
+  }
+  lastStart = start;
+
+  <span class="k">int</span> add = <span class="f">digitalRead</span>(ADD_PIN);
+  <span class="k">if</span> (add == <span class="n">LOW</span> &amp;&amp; lastAdd == <span class="n">HIGH</span>) {
+    duration = duration + <span class="n">10000</span>;
+    <span class="f">delay</span>(<span class="n">50</span>);
+  }
+  lastAdd = add;
+
+  <span class="k">if</span> (running &amp;&amp; now - lastTick &gt;= TICK) {
+    lastTick = now;
+    <span class="k">unsigned long</span> passed = now - startTime;
+    <span class="k">if</span> (passed &gt;= duration) {
+      running = <span class="n">false</span>;
+      <span class="f">digitalWrite</span>(LED_PIN, <span class="n">HIGH</span>);
+      lcd.<span class="f">clear</span>();
+      lcd.<span class="f">print</span>(<span class="n">"Time is up!"</span>);
+      lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+      lcd.<span class="f">print</span>(<span class="n">"Press 1: again"</span>);
+    } <span class="k">else</span> {
+      ledOn = !ledOn;
+      <span class="f">digitalWrite</span>(LED_PIN, ledOn);
+      <span class="f">showSand</span>(duration - passed);
+    }
+  }
+}
+
+<span class="k">void</span> <span class="f">showSand</span>(<span class="k">unsigned long</span> left) {
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">0</span>);
+  lcd.<span class="f">print</span>(<span class="n">"Left: "</span>);
+  lcd.<span class="f">print</span>((left + <span class="n">999</span>) / <span class="n">1000</span>);
+  lcd.<span class="f">print</span>(<span class="n">" s "</span>);
+  <span class="k">int</span> grains = left * <span class="n">16</span> / duration + <span class="n">1</span>;
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">16</span>; i++) {
+    <span class="k">if</span> (i &lt; grains) {
+      lcd.<span class="f">print</span>(<span class="n">"#"</span>);
+    } <span class="k">else</span> {
+      lcd.<span class="f">print</span>(<span class="n">" "</span>);
+    }
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>millis()</h3><p class="muted">Мілісекунди від увімкнення: 1 секунда = 1000. Тому тривалість — 30000, крок — 500.</p></div>
+    <div class="card"><h3>unsigned long</h3><p class="muted">Змінна для часу. У <code>int</code> вміщується лише 32 767 — тобто 32 секунди, а <code>unsigned long</code> рахує майже 50 днів.</p></div>
+    <div class="card"><h3>INPUT_PULLUP</h3><p class="muted">У коді Arduino вмикає внутрішні резистори, тож зовнішні не потрібні. З нашими резисторами код теж працює.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код перевірено в симуляції Tinkercad. Програма з mBlock підключає бібліотеку розширення <code>LCD1602Handler</code> — у Tinkercad такої немає, тому для перевірки ми замінили в коді з mBlock два рядки на стандартну <code>LiquidCrystal</code>, як у темі 11.</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо годинник</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Start Simulation — на екрані «Press 1: start».</li>
+        <li>Натисни кнопку 1 — пішов відлік, L блимає.</li>
+        <li>Натисни кнопку 2 — до часу додалось 10 секунд.</li>
+        <li>Дочекайся «Time is up!» — L світить постійно.</li>
+      </ol>
+      <p class="small muted">У Tinkercad тримай кнопку пів секунди — коротке клацання може не спрацювати.</p>
+    </div>
+    <div>
+      <div class="card"><h3>Симуляція повільніша</h3><p class="muted">У Tinkercad секунда на екрані може тривати довше за справжню. На платі час точний.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Кнопки реагують одразу</h3><p class="muted">Натисни кнопку 2 посеред відліку — секунди зміняться за пів секунди. Ніякого «глухого» очікування.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Кнопка 1 нічого не робить</td><td>Дріт не на піні 6 або немає резистора 10 кОм</td><td>d22 → пін 6, g24 → «−», резистор «+» → i22</td></tr>
+    <tr><td>Відлік стартує сам</td><td>Немає резистора — пін «висить у повітрі»</td><td>Резистори з «+» рейки в i22 та i25</td></tr>
+    <tr><td>Після «9 s» видно «9 ss»</td><td>Немає пробілу після s</td><td>PRINT « s » — з пробілом у кінці</td></tr>
+    <tr><td>L не блимає, а екран оновлюється</td><td>Немає «світло = 1 − світло» або блоків порту 13</td><td>Перевір гілку «інакше» в головній програмі</td></tr>
+    <tr><td>Кнопка 2 додає 20 секунд</td><td>Брязкіт контактів справжньої кнопки</td><td>Збільш «чекати 0.05» до «чекати 0.1»</td></tr>
+    <tr><td>Екран мерехтить</td><td>CLEAR screen у кожному оберті</td><td>Очищуй лише на старті і в кінці, як у блоках</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: вдоскональ годинник</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свій час</h3><p class="muted">Зроби годинник на 1 хвилину, а кнопку 2 — на +5 секунд.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Інший пісок</h3><p class="muted">Заміни «#» на «*» або «=». Спробуй, як виглядає краще.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Хвилини і секунди</h3><p class="muted">Показуй «Left: 1:05» замість «Left: 65 s». Підказка: поділи на 60 і візьми остачу від ділення на 60.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Сигнал у кінці</h3><p class="muted">П’єзо на пін 10 (тема 6): нота на 1 секунду, коли час вийшов.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Пауза</h3><p>Друге натискання кнопки 1 ставить годинник на паузу, третє — продовжує.</p></div>
+    <div class="card note"><h3>Підказка до паузи</h3><p>На паузі запам’ятай «лишилось». При продовженні: старт = зараз − (тривалість − лишилось).</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>таймер</h3><p class="muted">секунди від увімкнення</p></div>
+    <div class="card"><h3>зараз − останній ≥ 0.5</h3><p class="muted">будильник без зупинки</p></div>
+    <div class="card"><h3>зараз − старт</h3><p class="muted">скільки минуло від старту</p></div>
+    <div class="card"><h3>стеля і підлога</h3><p class="muted">округлення вгору і вниз</p></div>
+    <div class="card"><h3>Дві справи разом</h3><p class="muted">кнопки й екран без «чекати»</p></div>
+    <div class="card"><h3>Світлодіод L</h3><p class="muted">пін 13, уже на платі</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 17 · Оптопара</h3>
+    <p>Arduino «натискає» кнопку іншого пристрою — без жодного електричного зв’язку між ними, лише світлом усередині мікросхеми. Знайди в наборі дві маленькі мікросхеми 4N35 з 6 ніжками — це оптопари!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-15/">← Тема 15</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 16. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
