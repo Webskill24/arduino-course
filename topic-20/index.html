@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 20 · Фінальний проєкт: розумний дім — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 20 з 20</p>
+    <h1>Фінальний проєкт: розумний дім</h1>
+    <p class="lead">Проєкт уроку: <b>макет розумного будинку</b>. Стемніло — вмикається лампа, жарко — серво відчиняє вікно, одна кнопка перемикає режим «Нікого вдома», а дисплей показує стан усього дому.</p>
+    <div class="tags"><span>датчики → правила → виконавці</span><span>світло у %</span><span>температура</span><span>перемикач</span><span>таймер</span><span>свої блоки</span><span>LCD 1602</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Гра на реакцію: випадкова пауза, таймер і свої блоки — перша справжня гра на двох.</p></div>
+    <div class="card"><h3>Знадобиться</h3><p class="muted">Майже все: фоторезистор (тема 7), TMP36 (8), серво (10), дисплей (11), кнопка (14–16) і таймер (16).</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Фінальний проєкт: збираємо найкращі ідеї курсу в один пристрій — розумний будинок.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Беремо схему метеостанції з теми 11 і додаємо світлодіод, серво та кнопку.</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Автосвітло</h3><p class="muted">Стемніло — «лампа» в будинку вмикається сама. Світло на вулиці — гасне.</p></div>
+    <div class="card"><div class="num">2</div><h3>Провітрювання</h3><p class="muted">Жарко — серво відчиняє «вікно» на 90°. Охололо — зачиняє.</p></div>
+    <div class="card"><div class="num">3</div><h3>«Нікого вдома»</h3><p class="muted">Одна кнопка вимикає світло й зачиняє вікно. Натиснув ще раз — будинок знову працює.</p></div>
+    <div class="card"><div class="num">4</div><h3>Панель стану</h3><p class="muted">Дисплей показує температуру, світло у відсотках і що зараз увімкнено.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Як влаштований розумний дім</h2>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>Датчики відчувають</h3><p class="muted">Світло, температура, натискання кнопки.</p></div>
+    <div class="card"><div class="num">2</div><h3>Контролер вирішує</h3><p class="muted">Arduino порівнює числа з порогами за правилами з програми.</p></div>
+    <div class="card"><div class="num">3</div><h3>Виконавці діють</h3><p class="muted">Лампа світить, серво відчиняє вікно, дисплей показує стан.</p></div>
+  </div>
+  <h3 style="margin-top:20px">Так працюють справжні будинки</h3>
+  <div class="grid3">
+    <div class="card"><h3>Вуличний ліхтар</h3><p class="muted">Сам вмикається в сутінках — як наш фоторезистор.</p></div>
+    <div class="card"><h3>Кондиціонер</h3><p class="muted">Тримає задану температуру — як наш поріг 28 °C.</p></div>
+    <div class="card"><h3>Режим «Пішов з дому»</h3><p class="muted">Одна кнопка вимикає все — як наш режим AWAY.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Хто за що відповідає в нашому будинку</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Деталь</th><th>Пін</th><th>Роль у будинку</th><th>Знайома з теми</th></tr>
+    <tr><td>Фоторезистор + 10 кОм</td><td>A0</td><td>датчик світла</td><td>7</td></tr>
+    <tr><td>TMP36</td><td>A1</td><td>датчик температури</td><td>8</td></tr>
+    <tr><td>Кнопка</td><td>6</td><td>перемикач «Нікого вдома»</td><td>14–16</td></tr>
+    <tr><td>Світлодіод + 220 Ом</td><td>9</td><td>лампа в кімнаті</td><td>1–3</td></tr>
+    <tr><td>Серво SG90</td><td>10</td><td>вікно</td><td>10</td></tr>
+    <tr><td>Дисплей LCD 1602</td><td>12, 11, 5, 4, 3, 2</td><td>панель стану</td><td>11</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Перші три рядки — датчики, наступні три — виконавці. Між ними — твоя програма.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Світло у відсотках</h2>
+  <div class="grid2">
+    <div class="card"><h3>вивести значення від (0, 1023) до (0, 100)</h3><p class="muted">Число 54 людині нічого не каже, а «5 %» — одразу ясно: майже темно. Блок перераховує шкалу, як у темах 13 і 18.</p></div>
+    <div class="card"><h3>Поріг темряви — 30</h3><p class="muted">Менше 30 % світла — вмикаємо лампу. У своїй кімнаті подивись на «L:» на екрані й підбери число.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>читати аналоговий порт 0</th><th>%</th><th>Лампа</th></tr>
+    <tr><td>54</td><td>5</td><td>ON — темно</td></tr>
+    <tr><td>≈ 307</td><td>30</td><td>межа темряви</td></tr>
+    <tr><td>974</td><td>95</td><td>OFF — світло</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Перевірено в Tinkercad: повзунок фоторезистора ліворуч — 54, праворуч — 974.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Температура з TMP36</h2>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>читати аналоговий порт 1</h3><p class="muted">Число 0–1023 — напруга на середній ніжці датчика.</p></div>
+    <div class="card"><div class="num">2</div><h3>× 5 / 1024</h3><p class="muted">Вольти: 0.75 В, 0.93 В…</p></div>
+    <div class="card"><div class="num">3</div><h3>(напруга − 0.5) × 100</h3><p class="muted">Градуси: 0.5 В = 0 °C, кожні +0.01 В = +1 °C.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Порт A1</th><th>Вольти</th><th>°C</th><th>Вікно</th></tr>
+    <tr><td>153</td><td>0.747</td><td>24.7</td><td>0° — зачинене</td></tr>
+    <tr><td>190</td><td>0.928</td><td>42.8</td><td>90° — відчинене</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Температура — число з комою: 24.7, а не 24. Змінні mBlock і так дробові, а в коді Arduino для цього тип <code>float</code>.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Правила будинку</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Якщо…</th><th>Лампа</th><th>Вікно</th></tr>
+    <tr><td>Темно (світла менше 30 %)</td><td>ON</td><td>—</td></tr>
+    <tr><td>Жарко (понад 28 °C)</td><td>—</td><td>90°</td></tr>
+    <tr><td>Темно і жарко</td><td>ON</td><td>90°</td></tr>
+    <tr><td>Світло і прохолодно</td><td>OFF</td><td>0°</td></tr>
+    <tr><td>Нікого вдома (AWAY)</td><td>OFF</td><td>0°</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">«—» означає: це правило не змінює цю деталь, її стан вирішує інше правило.</p>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>лампа = 0, кут = 0</h3><p class="muted">Спочатку — «все вимкнено». Потім правила вмикають тільки те, що треба.</p></div>
+    <div class="card"><h3>якщо відсутні = 0</h3><p class="muted">Правила — лише коли хтось вдома. У режимі AWAY перевірки пропускаються, тож усе лишається вимкненим.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Режим «Нікого вдома»: перемикач однією кнопкою</h2>
+  <div class="grid2">
+    <div class="card"><h3>відсутні: 0 або 1</h3><p class="muted">0 — хтось вдома, 1 — нікого. У коді Arduino для такого «так / ні» є тип <code>bool</code>, у mBlock беремо звичайну змінну з двома значеннями.</p></div>
+    <div class="card"><h3>відсутні = 1 − відсутні</h3><p class="muted">1 − 0 = 1, а 1 − 1 = 0: значення щоразу стає навпаки. Одна кнопка і вмикає, і вимикає. У коді це <code>away = !away</code>.</p></div>
+    <div class="card"><h3>кнопка = 0 і було = 1</h3><p class="muted">Перемикаємо лише в мить натискання, а не весь час, поки кнопку тримають. «було» пам’ятає, якою кнопка була минулого разу, — як у темі 14.</p></div>
+    <div class="card"><h3>чекати 0.05 сек</h3><p class="muted">Контакти справжньої кнопки кілька мілісекунд «підстрибують». Без паузи одне натискання може спрацювати двічі.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Кнопка — завжди, екран — двічі на секунду</h2>
+  <div class="grid2">
+    <div class="card"><h3>чекати 0.5 сек — погано</h3><p class="muted">Пів секунди плата «спить» і нічого не бачить. Коротке натискання кнопки в цей час загубиться.</p></div>
+    <div class="card accent"><h3>таймер − останній — добре</h3><p class="muted">Цикл «завжди» крутиться тисячі разів на секунду й щоразу перевіряє кнопку. Датчики й екран — лише коли від останнього оновлення минуло 0.5 секунди.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Блок</th><th>Що робить</th></tr>
+    <tr><td>таймер</td><td>Секунди від запуску з дробовою частиною, як у темі 16: 0.5 с — це 500 мс</td></tr>
+    <tr><td>якщо не &lt;таймер − останній &lt; 0.5&gt;</td><td>Минуло пів секунди або більше — оновлюємо датчики й екран</td></tr>
+    <tr><td>задати останній значення таймер</td><td>Запам’ятовуємо час оновлення, наступне — через 0.5 с</td></tr>
+    <tr><td>задати останній значення 0</td><td>Після натискання кнопки екран оновиться одразу, без очікування</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">У коді Arduino те саме робить <code>if (millis() - lastUpdate &lt; 500) return;</code> — «ще рано, виходимо з loop()». У mBlock немає блока для <code>return</code>, тому решту роботи кладемо всередину «якщо не …».</p>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="grid3">
+    <figure class="photo">
+      <img src="img/ldr.png" alt="Фоторезистор: круглий корпус із червоною хвилястою доріжкою зверху і дві довгі однакові ніжки" width="356" height="862" style="max-height:300px;width:auto;margin:0 auto">
+      <figcaption>Фоторезистор — тема 7. Фото: Tiia Monto, Wikimedia Commons, CC BY 4.0</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="img/tmp36.png" alt="Датчик TMP36: чорний корпус з пласкою стороною і написом TMP та три срібні ніжки" width="720" height="600" style="max-height:300px;width:auto;margin:0 auto">
+      <figcaption>TMP36 — тема 8. Фото: oomlout, Wikimedia Commons, CC BY-SA 2.0</figcaption>
+    </figure>
+    <figure class="photo">
+      <img src="img/servo.png" alt="Сервопривід Tower Pro SG90: синій прозорий корпус, біла качалка на валу і три дроти — коричневий, червоний, помаранчевий" width="503" height="469" style="max-height:300px;width:auto;margin:0 auto">
+      <figcaption>Серво SG90 — тема 10. Фото: Suyash Dwivedi, Wikimedia Commons, CC BY-SA 4.0</figcaption>
+    </figure>
+  </div>
+  <div class="tablewrap" style="margin-top:16px"><table>
+    <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+    <tr><td>1</td><td>Схема з теми 11</td><td>Arduino, макетка, дисплей з потенціометром, фоторезистор з 10 кОм, TMP36</td></tr>
+    <tr><td>1</td><td>Світлодіод + резистор 220 Ом</td><td>«Лампа» в кімнаті, пін 9</td></tr>
+    <tr><td>1</td><td>Серво SG90</td><td>«Вікно», пін 10</td></tr>
+    <tr><td>1</td><td>Кнопка + резистор 10 кОм</td><td>«Нікого вдома», пін 6</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:32px">Кнопка з підтягувальним резистором</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кнопка</th><th>читати цифровий порт 6</th><th>Чому</th></tr>
+    <tr><td>Відпущена</td><td>1</td><td>Резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>Натиснута</td><td>0</td><td>Кнопка з’єднує пін із «−»</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Як у темах 16 і 19: блок «читати цифровий порт» вмикає звичайний вхід без внутрішнього резистора, тому ставимо свій 10 кОм. У коді Arduino цю роботу робить <code>INPUT_PULLUP</code>, тож у схемі з презентації резистора немає.</p>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: дисплей LCD 1602 під макеткою підключений як у темі 11, фоторезистор з резистором 10 кОм на A0, TMP36 на A1; червоний світлодіод у d29–d30, резистор 220 Ом e30–g30, помаранчевий дріт з h30 на пін 9, чорний з c29 на GND; серво ліворуч: коричневий на мінус, червоний на плюс, помаранчевий на пін 10; кнопка вгорі: синій дріт на пін 6, чорний на мінус, другий синій дріт у h9, резистор 10 кОм з плюсової рейки в i9" width="869" height="1018">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Як у темі 11</h3><p class="muted">Дисплей: RS → 12, E → 11, D4–D7 → 5, 4, 3, 2. Фоторезистор → A0, TMP36 → A1.</p></div>
+      <div class="card" style="border-left:8px solid #E5352B;margin-bottom:10px"><h3>Світлодіод «лампа»</h3><p class="muted">Катод d29, анод d30. c29 → GND Arduino (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #F28C28;margin-bottom:10px"><h3>Резистор 220 Ом</h3><p class="muted">Через жолобок e30–g30, h30 → пін 9 (помаранчевий).</p></div>
+      <div class="card" style="border-left:8px solid #1E88E5;margin-bottom:10px"><h3>Серво «вікно»</h3><p class="muted">Коричневий → «−», червоний → «+», помаранчевий → пін 10.</p></div>
+      <div class="card" style="border-left:8px solid #1E88E5;margin-bottom:10px"><h3>Кнопка «Нікого вдома»</h3><p class="muted">Одна ніжка → пін 6 (синій), інша → «−» (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #F5C518"><h3>Резистор 10 кОм — для mBlock</h3><p class="muted">З «+» верхньої рейки в i9. Синій дріт з h9 — на ту ніжку кнопки, що з’єднана з піном 6.</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 11:</b> дисплей, потенціометр, фоторезистор на A0 і TMP36 на A1 — без змін.</li>
+    <li><b>Світлодіод</b> у d29–d30: коротка ніжка (катод) — у 29, довга — у 30.</li>
+    <li><b>Резистор 220 Ом</b> через жолобок e30–g30, помаранчевий дріт h30 → пін 9.</li>
+    <li><b>Чорний дріт:</b> c29 → GND на нижньому ряду Arduino.</li>
+    <li><b>Серво:</b> коричневий → «−», червоний → «+» верхньої рейки, помаранчевий → пін 10.</li>
+    <li><b>Кнопка:</b> одна ніжка → пін 6, інша → «−». На справжній макетці ставимо її через жолобок.</li>
+    <li><b>Підтяжка для mBlock:</b> резистор 10 кОм з «+» у i9, синій дріт h9 → ніжка кнопки на боці піна 6.</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p><b>Порада:</b> зроби з картону коробку-будинок: світлодіод — у «кімнату», серво з паперовою стулкою — у «вікно», датчики — на дах.</p></div>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Кнопка:</b> щоразу — натиснули, перемкнути «відсутні».</li>
+    <li><b>Час?</b> Від останнього оновлення минуло менше 0.5 с — далі не йдемо.</li>
+    <li><b>Датчики:</b> світло в %, температура в °C.</li>
+    <li><b>Правила:</b> лампа ON/OFF, вікно 0° або 90°.</li>
+    <li><b>Екран:</b> блок «показати стан» пише стан.</li>
+  </ol>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Ситуація</th><th>На екрані</th></tr>
+    <tr><td>Темно, прохолодно</td><td><code>T:24.71C L:5%</code><br><code>Lamp:ON Win:0</code></td></tr>
+    <tr><td>Світло, спека</td><td><code>T:48.14C L:95%</code><br><code>Lamp:OFF Win:90</code></td></tr>
+    <tr><td>Нікого вдома</td><td><code>T:48.14C L:95%</code><br><code>AWAY: all off</code></td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Блок PRINT показує дробове число з двома знаками після коми — 24.71. Код Arduino друкує один знак: 24.7.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення, змінні і свої блоки</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>.</li>
+    <li>Додай розширення <b>lcd1602lib</b>, як у темі 11: <b>розширення</b> → пошук <b>LCD1602</b> → <b>+ Додати</b>.</li>
+    <li>Створи змінні: <b>відсутні</b>, <b>кнопка</b>, <b>було</b>, <b>останній</b>, <b>світло</b>, <b>напруга</b>, <b>температура</b>, <b>лампа</b>, <b>кут</b>.</li>
+    <li>У «Моїх блоках» створи <b>перевірити кнопку</b>, <b>виміряти</b>, <b>вирішити</b> і <b>показати стан</b>.</li>
+    <li>Де шукати: «вивести значення» — категорія «Дані», «таймер» — «Датчик», «і» та «не» — «Оператори».</li>
+  </ol>
+  <div class="card note" style="margin-top:12px"><p>У коді Arduino функція <code>showStatus(temp, light, lampOn, angle)</code> отримує чотири параметри. У блоках усі значення лежать у загальних змінних — тож свої блоки без параметрів простіші.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 6</p>
+  <h2>Тест: датчики, кнопка, лампа і вікно</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; завжди: CLEAR screen; PRINT A0: ; PRINT читати аналоговий порт 0; PRINT A1: ; PRINT читати аналоговий порт 1; SET cursor position to row 2 and column 1; PRINT Button: ; PRINT читати цифровий порт 6; встановити цифровий порт 9 виводу на HIGH; сервомотор контакт 10 встановити кут 90; чекати 1 сек; встановити цифровий порт 9 виводу на LOW; сервомотор контакт 10 встановити кут 0; чекати 1 сек" width="795" height="1051"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Перший рядок</h3><p class="muted">Сирі числа обох датчиків: A0 — світло, A1 — температура.</p></div>
+    <div class="card"><h3>Другий рядок</h3><p class="muted">Кнопка: 1 — відпущена, 0 — натиснута. Так перевіряємо резистор 10 кОм.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>«A0:54 A1:153 / Button: 1», утримуємо кнопку — «Button: 0». Світлодіод блимає, серво щосекунди повертається 0° ↔ 90°.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 6</p>
+  <h2>Блок «перевірити кнопку»</h2>
+  <div class="blocks"><img src="img/blocks-button.png" alt="Визначити перевірити кнопку: задати кнопка значення читати цифровий порт 6; якщо кнопка = 0 і було = 1 тоді задати відсутні значення 1 мінус відсутні, задати останній значення 0, чекати 0.05 сек; задати було значення кнопка" width="716" height="536"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>кнопка = 0 і було = 1</h3><p class="muted">Зараз натиснута, а минулого разу була відпущена — це мить натискання.</p></div>
+    <div class="card"><h3>1 − відсутні</h3><p class="muted">Перемикач: 0 стає 1, а 1 стає 0.</p></div>
+    <div class="card"><h3>задати було значення кнопка</h3><p class="muted">Запам’ятовуємо стан кнопки для наступної перевірки.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 6</p>
+  <h2>Блок «виміряти»</h2>
+  <div class="blocks"><img src="img/blocks-meas.png" alt="Визначити виміряти: задати світло значення читати аналоговий порт 0; задати світло значення вивести значення світло від 0, 1023 до 0, 100; задати напруга значення читати аналоговий порт 1; задати напруга значення напруга помножити на 5 поділити на 1024; задати температура значення напруга мінус 0.5 помножити на 100" width="1100" height="464"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Світло у два кроки</h3><p class="muted">Спершу число з порту, потім «вивести значення» перераховує його у відсотки.</p></div>
+    <div class="card"><h3>Напруга</h3><p class="muted">Число з A1 × 5 / 1024 — вольти на середній ніжці TMP36.</p></div>
+    <div class="card"><h3>Температура</h3><p class="muted">(напруга − 0.5) × 100 — градуси Цельсія.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 6</p>
+  <h2>Блок «вирішити»: правила будинку</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-rules.png" alt="Визначити вирішити: задати лампа значення 0; задати кут значення 0; якщо відсутні = 0 тоді: якщо світло менше 30 тоді задати лампа значення 1; якщо температура більше 28 тоді задати кут значення 90; якщо лампа = 1 тоді встановити цифровий порт 9 виводу на HIGH, інакше встановити цифровий порт 9 виводу на LOW; сервомотор контакт 10 встановити кут кут" width="648" height="986"></div>
+    <div>
+      <div class="card"><h3>Спочатку все вимкнено</h3><p class="muted">лампа = 0, кут = 0 — і лише потім правила.</p></div>
+      <div class="card" style="margin-top:10px"><h3>якщо відсутні = 0</h3><p class="muted">Хтось вдома — перевіряємо світло й температуру. Нікого — все лишається вимкненим.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Два окремі «якщо»</h3><p class="muted">Темно і жарко водночас — увімкнуться і лампа, і вікно.</p></div>
+      <div class="card" style="margin-top:10px"><h3>якщо лампа = 1 … інакше</h3><p class="muted">HIGH і LOW у блоці порту вибираються зі списку, тож лампу вмикаємо через «якщо … інакше». Код Arduino просто передає <code>lampOn</code> у <code>digitalWrite</code>.</p></div>
+      <div class="card" style="margin-top:10px"><h3>встановити кут кут</h3><p class="muted">У серво йде змінна: 0 або 90.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 6</p>
+  <h2>Блок «показати стан»</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-show.png" alt="Визначити показати стан: CLEAR screen; PRINT T: ; PRINT температура; PRINT C L: ; PRINT світло конвертувати у ціле число; PRINT %; SET cursor position to row 2 and column 1; якщо відсутні = 1 тоді PRINT AWAY: all off, інакше: якщо лампа = 1 тоді PRINT Lamp:ON, інакше PRINT Lamp:OFF; PRINT Win: ; PRINT кут конвертувати у ціле число" width="724" height="1121"></div>
+    <div>
+      <div class="card"><h3>Рядок 1: T:24.71C L:5%</h3><p class="muted">Температура з комою, світло — ціле число.</p></div>
+      <div class="card" style="margin-top:10px"><h3>конвертувати у ціле число</h3><p class="muted">Змінні mBlock дробові. Без перетворення екран показав би «L:5.00%».</p></div>
+      <div class="card" style="margin-top:10px"><h3>Рядок 2: режим або стан</h3><p class="muted">Нікого вдома — «AWAY: all off». Інакше — лампа і кут вікна.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 6 з 6</p>
+  <h2>Головна програма</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; сервомотор контакт 10 встановити кут 0; задати відсутні 0, було 1, останній 0; завжди: перевірити кнопку; якщо не таймер мінус останній менше 0.5 тоді задати останній значення таймер, виміряти, вирішити, показати стан" width="795" height="887"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>було = 1</h3><p class="muted">На старті кнопка відпущена — так перше натискання точно спрацює.</p></div>
+    <div class="card"><h3>Кнопка — щоразу</h3><p class="muted">«перевірити кнопку» стоїть до «якщо», тож натискання не загубиться.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>«T:24.71C L:5% / Lamp:ON Win:0». Світло праворуч — «L:95% / Lamp:OFF Win:0», TMP36 вгору — «T:48.14C … Win:90», серво на 90°. Натискання — «AWAY: all off», вікно зачиняється; ще одне — знову «Lamp:OFF Win:90».</p></div>
+  </div>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Розумний дім кодом</h2>
+  <p>Ось програма з презентації мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Кнопці тут не потрібен резистор 10 кОм — його замінює <code>INPUT_PULLUP</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">smart_home.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Розумний дім · Тема 20</span>
+#include &lt;LiquidCrystal.h&gt;
+#include &lt;Servo.h&gt;
+
+<span class="k">const int</span> LAMP_PIN = <span class="n">9</span>; <span class="m">// світло в домі</span>
+<span class="k">const int</span> SERVO_PIN = <span class="n">10</span>; <span class="m">// вікно</span>
+<span class="k">const int</span> BUTTON_PIN = <span class="n">6</span>; <span class="m">// «Нікого вдома»</span>
+
+<span class="k">const int</span> DARK = <span class="n">30</span>; <span class="m">// темно: світла менше 30 %</span>
+const <span class="k">float</span> HOT = <span class="n">28.0</span>; <span class="m">// жарко: понад 28 °C</span>
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+Servo windowServo;
+
+<span class="k">bool</span> away = <span class="n">false</span>;
+<span class="k">int</span> lastButton = <span class="n">HIGH</span>;
+<span class="k">unsigned long</span> lastUpdate = <span class="n">0</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(LAMP_PIN, <span class="n">OUTPUT</span>);
+  <span class="f">pinMode</span>(BUTTON_PIN, <span class="n">INPUT_PULLUP</span>);
+  windowServo.<span class="f">attach</span>(SERVO_PIN);
+  windowServo.<span class="f">write</span>(<span class="n">0</span>);
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">int</span> button = <span class="f">digitalRead</span>(BUTTON_PIN);
+  <span class="k">if</span> (button == <span class="n">LOW</span> &amp;&amp; lastButton == <span class="n">HIGH</span>) {
+    away = !away;
+    lastUpdate = <span class="n">0</span>;
+    <span class="f">delay</span>(<span class="n">50</span>); <span class="m">// пауза від брязкоту контактів</span>
+  }
+  lastButton = button;
+
+  <span class="k">if</span> (<span class="f">millis</span>() - lastUpdate &lt; <span class="n">500</span>) {
+    return;
+  }
+  lastUpdate = <span class="f">millis</span>();
+
+  <span class="k">int</span> light = <span class="f">map</span>(<span class="f">analogRead</span>(A0), <span class="n">0</span>, <span class="n">1023</span>, <span class="n">0</span>, <span class="n">100</span>);
+  <span class="k">float</span> volts = <span class="f">analogRead</span>(A1) * <span class="n">5.0</span> / <span class="n">1024.0</span>;
+  <span class="k">float</span> temp = (volts - <span class="n">0.5</span>) * <span class="n">100</span>;
+
+  <span class="k">bool</span> lampOn = <span class="n">false</span>;
+  <span class="k">int</span> angle = <span class="n">0</span>;
+  <span class="k">if</span> (!away) {
+    <span class="k">if</span> (light &lt; DARK) {
+      lampOn = <span class="n">true</span>;
+    }
+    <span class="k">if</span> (temp &gt; HOT) {
+      angle = <span class="n">90</span>;
+    }
+  }
+  <span class="f">digitalWrite</span>(LAMP_PIN, lampOn);
+  windowServo.<span class="f">write</span>(angle);
+  <span class="f">showStatus</span>(temp, light, lampOn, angle);
+}
+
+<span class="k">void</span> <span class="f">showStatus</span>(<span class="k">float</span> temp, <span class="k">int</span> light, <span class="k">bool</span> lampOn, <span class="k">int</span> angle) {
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"T:"</span>);
+  lcd.<span class="f">print</span>(temp, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(<span class="n">"C L:"</span>);
+  lcd.<span class="f">print</span>(light);
+  lcd.<span class="f">print</span>(<span class="n">"%"</span>);
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  <span class="k">if</span> (away) {
+    lcd.<span class="f">print</span>(<span class="n">"AWAY: all off"</span>);
+    return;
+  }
+  <span class="k">if</span> (lampOn) {
+    lcd.<span class="f">print</span>(<span class="n">"Lamp:ON"</span>);
+  } <span class="k">else</span> {
+    lcd.<span class="f">print</span>(<span class="n">"Lamp:OFF"</span>);
+  }
+  lcd.<span class="f">print</span>(<span class="n">" Win:"</span>);
+  lcd.<span class="f">print</span>(angle);
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>bool away = false</h3><p class="muted">Змінна «так / ні» — як «відсутні» з 0 і 1.</p></div>
+    <div class="card"><h3>away = !away</h3><p class="muted">! означає «навпаки» — те саме, що «1 − відсутні».</p></div>
+    <div class="card"><h3>map(…, 0, 1023, 0, 100)</h3><p class="muted">Той самий блок «вивести значення».</p></div>
+    <div class="card"><h3>float temp</h3><p class="muted">Число з комою. <code>lcd.print(temp, 1)</code> друкує один знак після коми.</p></div>
+    <div class="card"><h3>millis() + return</h3><p class="muted">Кнопка — завжди, екран — раз на 500 мс.</p></div>
+    <div class="card"><h3>showStatus(4 параметри)</h3><p class="muted">Одна функція — увесь екран.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код з презентації перевірено в симуляції Tinkercad: «T:24.7C L:5% / Lamp:ON Win:0», а після натискання кнопки — «T:24.7C L:5% / AWAY: all off».</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Перевіряємо будинок</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Start Simulation: на старті темно — «Lamp:ON Win:0».</li>
+        <li>Клікни фоторезистор, повзунок праворуч — «L:95%», лампа гасне.</li>
+        <li>Клікни TMP36, підніми вище 28 °C — «Win:90», серво повертається.</li>
+        <li>Утримуй кнопку пів секунди — «AWAY: all off», вікно зачиняється.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card"><h3>Ніч і день</h3><p class="muted">На справжній платі накрий фоторезистор долонею — лампа вмикається. Прибери руку — гасне.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Спека</h3><p class="muted">Затисни TMP36 пальцями на хвилину: до 30 °C — і вікно відчиняється.</p></div>
+      <div class="card note" style="margin-top:10px"><p>Не вистачає тепла пальців — тимчасово зменш поріг 28 до 26.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Лампа не вмикається навіть у темряві</td><td>Поріг 30 не підходить до кімнати</td><td>Подивись «L:» на екрані в темряві й постав поріг трохи більшим</td></tr>
+    <tr><td>Температура −50 °C або 400+ °C</td><td>TMP36 перевернутий або не на A1</td><td>Плоский бік до себе: ліва ніжка 5V, середня A1, права GND</td></tr>
+    <tr><td>Вікно не рухається</td><td>Серво не на піні 10 або без живлення</td><td>Помаранчевий → 10, червоний → «+», коричневий → «−»</td></tr>
+    <tr><td>AWAY вмикається й вимикається сам</td><td>Немає резистора 10 кОм — пін 6 «висить у повітрі»</td><td>Резистор з «+» у i9 і дріт h9 → ніжка кнопки на боці піна 6</td></tr>
+    <tr><td>Кнопка перемикає двічі</td><td>Брязкіт контактів</td><td>Перевір «чекати 0.05 сек» після перемикання</td></tr>
+    <tr><td>Плата перезапускається, коли рухається серво</td><td>Серво бере забагато струму з USB</td><td>Живи серво від 4 батарейок АА, з’єднавши їхній «−» з GND</td></tr>
+    <tr><td>Порожній екран</td><td>Контраст дисплея</td><td>Покрути потенціометр контрасту, як у темі 11</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: прокачай будинок</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Свої пороги</h3><p class="muted">Підбери пороги світла й температури під свою кімнату й пору року.</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Сигнал спеки</h3><p class="muted">П’єзо на пін 8: «грати ноту», коли понад 35 °C.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Вікно поступово</h3><p class="muted">Від 28 до 35 °C вікно відчиняється від 0° до 90°, а не одразу.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Плавна лампа</h3><p class="muted">Чим темніше, тим яскравіше: ШІМ замість ON/OFF. Серво вимикає ШІМ на пінах 9 і 10, тож кнопку — на пін 7, лампу — на пін 6.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Охорона</h3><p>Ультразвуковий датчик з теми 9: у режимі AWAY хтось підійшов — «ALARM!» і звук.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для поступового вікна: «вивести значення температура від (28, 35) до (0, 90)» і «обмежити» від 0 до 90, як у темі 13.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>відсутні: 0 або 1</h3><p class="muted">змінна «так / ні»</p></div>
+    <div class="card"><h3>1 − відсутні</h3><p class="muted">перемикач однією кнопкою</p></div>
+    <div class="card"><h3>вивести значення … до (0, 100)</h3><p class="muted">світло у відсотках</p></div>
+    <div class="card"><h3>температура</h3><p class="muted">число з комою</p></div>
+    <div class="card"><h3>таймер − останній</h3><p class="muted">кнопка завжди, екран раз на 0.5 с</p></div>
+    <div class="card"><h3>Чотири свої блоки</h3><p class="muted">кнопка, виміряти, вирішити, показати</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Головна ідея</p>
+    <h3 style="color:#F2F4EE">Датчики → правила → виконавці</h3>
+    <p>Так влаштований будь-який автоматичний пристрій: від нічника до справжнього розумного будинку. Ти вже вмієш кожну з цих трьох частин!</p>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок курсу</p>
+  <h2>20 проєктів, які ти зібрав</h2>
+  <div class="grid4">
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-01/"><div class="num">1</div><h3>RGB-світлофор</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-02/"><div class="num">2</div><h3>Світлофор для пішоходів</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-03/"><div class="num">3</div><h3>Нічник, що «дихає»</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-04/"><div class="num">4</div><h3>Лампа через Serial</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-05/"><div class="num">5</div><h3>Регулятор кольору</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-06/"><div class="num">6</div><h3>Піаніно на кнопках</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-07/"><div class="num">7</div><h3>Автоматичний нічник</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-08/"><div class="num">8</div><h3>Міні-метеостанція</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-09/"><div class="num">9</div><h3>Парктронік</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-10/"><div class="num">10</div><h3>Автоматичний шлагбаум</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-11/"><div class="num">11</div><h3>Метеостанція з екраном</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-12/"><div class="num">12</div><h3>Чарівна куля</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-13/"><div class="num">13</div><h3>Розумний вентилятор</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-14/"><div class="num">14</div><h3>Мотор вперед і назад</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-15/"><div class="num">15</div><h3>Кодовий замок</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-16/"><div class="num">16</div><h3>Пісочний годинник</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-17/"><div class="num">17</div><h3>Оптопара натискає кнопку</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-18/"><div class="num">18</div><h3>Світловий терменвокс</h3></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="../topic-19/"><div class="num">19</div><h3>Гра на реакцію</h3></a>
+    <div class="card accent"><div class="num">20</div><h3>Розумний дім</h3></div>
+  </div>
+  <p class="small muted" style="margin-top:8px">Світлодіоди, кнопки, звук, датчики, мотори, серво, дисплей, час і власні блоки — усе це тепер твої інструменти.</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Курс «Arduino Uno» завершено</p>
+  <h2>Вітаємо! Ти — конструктор</h2>
+  <div class="grid3">
+    <div class="card"><h3>Свій проєкт</h3><p class="muted">Візьми 2–3 ідеї з курсу й поєднай по-своєму: годівниця, теплиця, сигналізація для кімнати.</p></div>
+    <div class="card"><h3>Покажи іншим</h3><p class="muted">Запиши коротке відео або проведи для друзів екскурсію своїм розумним будинком.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Що далі</h3><p>Плата ESP32 має Wi-Fi: з нею такий самий будинок можна бачити й керувати ним з телефона.</p></div>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-19/">← Тема 19</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 20. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits, фото — Wikimedia Commons.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
