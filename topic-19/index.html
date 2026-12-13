@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 19 · Гра на реакцію — курс Arduino з mBlock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="../">Arduino + mBlock · курс</a>
+    <nav>
+      <a href="#theory">Теорія</a>
+      <a href="#circuit">Схема</a>
+      <a href="#blocks">Програма</a>
+      <a href="#code">Код</a>
+      <a href="#run">Запуск</a>
+      <a href="#practice">Завдання</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Тема 19 з 20</p>
+    <h1>Гра на реакцію</h1>
+    <p class="lead">Проєкт уроку: <b>дуель двох гравців</b>. Спалахує світлодіод — хто перший натисне свою кнопку? Рахунок і найкращий час показує дисплей.</p>
+    <div class="tags"><span>випадковий вибір</span><span>таймер × 1000</span><span>фальстарт</span><span>рекорд</span><span>свої блоки</span><span>LCD 1602</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section class="block">
+  <p class="eyebrow">Вступ</p>
+  <h2>Де ми зараз</h2>
+  <div class="grid3">
+    <div class="card"><h3>Минулого разу</h3><p class="muted">Світловий терменвокс: рука над фоторезистором змінювала ноту п’єзо.</p></div>
+    <div class="card"><h3>Знадобиться</h3><p class="muted">Таймер з теми 16, кнопки з резисторами 10 кОм і дисплей LCD з теми 11.</p></div>
+    <div class="card dark"><h3 style="color:#F2F4EE">Сьогодні</h3><p>Перша справжня гра: двоє гравців, випадкова пауза, рахунок і рекорд на одній платі.</p></div>
+  </div>
+  <div class="card note" style="margin-top:12px"><p>Беремо схему пісочного годинника з теми 16 і додаємо червоний світлодіод «Тисни!».</p></div>
+  <h2 style="margin-top:32px">Що ми зробимо сьогодні</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Виміряємо реакцію</h3><p class="muted">Скидаємо таймер у мить сигналу. Скільки він натікав до натискання — це і є час реакції.</p></div>
+    <div class="card"><div class="num">2</div><h3>Зробимо сюрприз</h3><p class="muted">«Випадковий вибір» дає паузу 2–5 секунд, тож сигнал не вгадати.</p></div>
+    <div class="card"><div class="num">3</div><h3>Покараємо фальстарт</h3><p class="muted">Натиснув раніше за сигнал — очко отримує суперник.</p></div>
+    <div class="card"><div class="num">4</div><h3>Рахунок і рекорд</h3><p class="muted">Дисплей показує, хто веде, і найкращий час за всю гру.</p></div>
+  </div>
+</section>
+
+<section class="block" id="theory">
+  <p class="eyebrow">Теорія</p>
+  <h2>Правила гри</h2>
+  <div class="split">
+    <div>
+      <ol class="steps">
+        <li>На екрані «Get ready...», світлодіод не світить.</li>
+        <li>Випадкова пауза від 2 до 5 секунд — чекаємо.</li>
+        <li>Світлодіод спалахує — хто перший натисне, той виграв раунд.</li>
+        <li>Натиснув до сигналу — фальстарт, очко суперникові.</li>
+        <li>3 секунди на результат — і новий раунд.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="tablewrap"><table>
+        <tr><th>Що сталося</th><th>На екрані</th></tr>
+        <tr><td>Старт</td><td><code>Get ready...</code><br><code>0:0 best -</code></td></tr>
+        <tr><td>Перемога</td><td><code>P2 wins! 213ms</code><br><code>0:1 best 213ms</code></td></tr>
+        <tr><td>Фальстарт</td><td><code>P1 too early!</code><br><code>1:4 best 213ms</code></td></tr>
+      </table></div>
+      <p class="small muted" style="margin-top:8px">Другий рядок завжди однаковий: рахунок «гравець 1 : гравець 2» і рекорд.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Що таке час реакції</h2>
+  <div class="grid4">
+    <div class="card"><div class="num">1</div><h3>Очі бачать</h3><p class="muted">Світлодіод спалахнув — світло потрапило в око.</p></div>
+    <div class="card"><div class="num">2</div><h3>Мозок вирішує</h3><p class="muted">«Це сигнал! Тиснути!»</p></div>
+    <div class="card"><div class="num">3</div><h3>Палець рухається</h3><p class="muted">Нерв передає команду м’язам.</p></div>
+    <div class="card"><div class="num">4</div><h3>Кнопка</h3><p class="muted">Arduino помічає мить натискання.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card accent"><h3>≈ 250 мс</h3><p class="muted">звичайна реакція людини на світло — чверть секунди.</p></div>
+    <div class="card"><h3>1 мс</h3><p class="muted">так точно плата міряє час: вона помітить різницю навіть у кілька мілісекунд.</p></div>
+    <div class="card"><h3>213 мс</h3><p class="muted">найкращий результат у перевірці з презентації в Tinkercad.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Випадкова пауза і вимірювання часу</h2>
+  <div class="grid2">
+    <div class="card"><h3>випадковий вибір від 2000 до 5000</h3><p class="muted">Блок з категорії «Оператори» дає число від 2000 до 5000 — це пауза в мілісекундах, від 2 до 5 секунд. Якби сигнал був завжди через 3 секунди, гравці рахували б подумки й тиснули наперед.</p></div>
+    <div class="card"><h3>таймер × 1000</h3><p class="muted">«Таймер» з теми 16 рахує <b>секунди</b> з дробовою частиною: 0.213. Множимо на 1000 — і маємо мілісекунди: 213. Так пауза і реакція міряються в одних одиницях.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Мить</th><th>Блок</th><th>Що відбувається</th></tr>
+    <tr><td>Початок паузи</td><td>скинути таймер</td><td>Таймер знову рахує від 0</td></tr>
+    <tr><td>Пауза</td><td>повторювати, доки таймер × 1000 &gt; пауза</td><td>Чекаємо й стежимо за кнопками</td></tr>
+    <tr><td>Сигнал</td><td>встановити цифровий порт 9 на HIGH, скинути таймер</td><td>Світлодіод світить, таймер знову з 0</td></tr>
+    <tr><td>Натискання</td><td>задати реакція = таймер × 1000</td><td>0.213 с → 213 мс</td></tr>
+  </table></div>
+  <div class="card note" style="margin-top:12px"><p><b>Чому паузи повторюються?</b> У коді Arduino є <code>randomSeed(analogRead(A0))</code> — «нове зерно» випадковості щоразу після ввімкнення. У mBlock такого блока немає, тому після кожного RESET паузи йдуть у тому самому порядку: наприклад, 3,2 с, потім 4,7 с, потім 2,4 с. Для гри це не біда — запам’ятати цілий ряд пауз майже неможливо.</p></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Фальстарт: раунд закінчується достроково</h2>
+  <div class="grid2">
+    <div class="card"><h3>Стежимо під час паузи</h3><p class="muted">Поки світлодіод не світить, натискання — порушення, як у бігуна, що рвонув до пострілу. Номер порушника записуємо в змінну <b>порушник</b>.</p></div>
+    <div class="card"><h3>повторювати, доки … або порушник &gt; 0</h3><p class="muted">Цикл паузи зупиняється з двох причин: час минув <b>або</b> хтось натиснув. Далі «якщо порушник &gt; 0» вирішує: фальстарт чи сигнал.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Хто натиснув рано</th><th>Хто отримує очко</th><th>На екрані</th></tr>
+    <tr><td>Гравець 1</td><td>Гравець 2</td><td><code>P1 too early!</code></td></tr>
+    <tr><td>Гравець 2</td><td>Гравець 1</td><td><code>P2 too early!</code></td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">У коді Arduino для цього є <code>return</code> — він одразу завершує оберт <code>loop()</code>. У блоках ту саму роботу робить умова циклу і «якщо … інакше».</p>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Рекорд гри: пошук найменшого</h2>
+  <div class="grid3">
+    <div class="card"><h3>рекорд = 99999</h3><p class="muted">«Рекорду ще немає». Починаємо з величезного числа — 100 секунд. Будь-яка справжня реакція буде швидшою.</p></div>
+    <div class="card"><h3>якщо реакція &lt; рекорд</h3><p class="muted">Швидше за рекорд — переписуємо. Повільніше — рекорд лишається.</p></div>
+    <div class="card"><h3>рекорд &lt; 99999 ?</h3><p class="muted">Так — показуємо час і «ms». Ні — риску «-»: ще ніхто не вигравав.</p></div>
+  </div>
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Раунд</th><th>реакція</th><th>рекорд після раунду</th></tr>
+    <tr><td>Старт</td><td>—</td><td>99999 → на екрані «-»</td></tr>
+    <tr><td>P2 wins!</td><td>213</td><td>213 (213 &lt; 99999)</td></tr>
+    <tr><td>P1 wins!</td><td>845</td><td>213 (845 повільніше)</td></tr>
+  </table></div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Теорія</p>
+  <h2>Три свої блоки</h2>
+  <div class="grid3">
+    <div class="card"><h3>показати рахунок</h3><p class="muted">Другий рядок дисплея: «0:1 best 213ms». Потрібен і на старті раунду, і після перемоги, і після фальстарту — тому окремий блок.</p></div>
+    <div class="card"><h3>фальстарт</h3><p class="muted">Очко суперникові, «P1 too early!», 3 секунди. Кого карати, блок дізнається зі змінної «порушник».</p></div>
+    <div class="card"><h3>сигнал</h3><p class="muted">Світлодіод, хто перший, час реакції, очко, рекорд і «P2 wins! 213ms».</p></div>
+  </div>
+  <p class="small muted" style="margin-top:8px">У коді Arduino функція <code>falseStart(int player)</code> отримує номер гравця як параметр. У блоках номер лежить у загальній змінній — так кожен блок простіший.</p>
+</section>
+
+<section class="block" id="circuit">
+  <p class="eyebrow">Збираємо схему</p>
+  <h2>Що потрібно для проєкту</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/lcd.png" alt="Дисплей LCD 1602 на зеленій платі з рядом із 16 виводів угорі, поруч синій потенціометр" width="1043" height="717">
+      <figcaption>Дисплей LCD 1602. Фото: oomlout, Wikimedia Commons, CC BY-SA 2.0</figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <tr><th>Кількість</th><th>Деталь</th><th>Навіщо</th></tr>
+      <tr><td>1</td><td>Схема з теми 16</td><td>Arduino, макетка, дисплей з потенціометром і 220 Ом</td></tr>
+      <tr><td>2</td><td>Кнопки + 2 × 10 кОм</td><td>Гравець 1 — пін 6, гравець 2 — пін 7</td></tr>
+      <tr><td>1</td><td>Червоний світлодіод</td><td>Сигнал «Тисни!» на піні 9 — нова деталь</td></tr>
+      <tr><td>1</td><td>Резистор 220 Ом</td><td>Для світлодіода</td></tr>
+      <tr><td>2</td><td>Нові дроти</td><td>Помаранчевий до піна 9, чорний до «−»</td></tr>
+    </table></div>
+  </div>
+
+  <h2 style="margin-top:32px">Кнопки з підтягувальними резисторами</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Кнопка</th><th>читати цифровий порт</th><th>Чому</th></tr>
+    <tr><td>Відпущена</td><td>1</td><td>Резистор 10 кОм тягне пін до 5V</td></tr>
+    <tr><td>Натиснута</td><td>0</td><td>Кнопка з’єднує пін із GND</td></tr>
+  </table></div>
+  <p class="small muted" style="margin-top:8px">Як у темі 16: блок «читати цифровий порт» вмикає звичайний вхід без внутрішнього резистора, тому на кожну кнопку ставимо свій. У коді Arduino цю роботу робить <code>INPUT_PULLUP</code>.</p>
+
+  <h2 style="margin-top:32px">Схема підключення</h2>
+  <div class="split">
+    <figure class="photo">
+      <img src="img/scheme.png" alt="Схема в Tinkercad: дисплей LCD 1602 під макеткою підключений як у темі 11; дві кнопки через жолобок у стовпчиках 22–24 і 25–27; жовтий дріт з d22 на пін 6, синій з d25 на пін 7; два резистори 10 кОм з верхньої плюсової рейки в i22 та i25; червоний світлодіод у h28–h29, резистор 220 Ом f29–d29, помаранчевий дріт з c29 на пін 9, чорний з g28 на мінус" width="1068" height="1081">
+      <figcaption>Схема зібрана в Tinkercad Circuits і перевірена симуляцією</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="border-left:8px solid #14242B;margin-bottom:10px"><h3>Дисплей без змін</h3><p class="muted">RS → 12, E → 11, D4–D7 → 5, 4, 3, 2 — як у темах 11–16.</p></div>
+      <div class="card" style="border-left:8px solid #F5C518;margin-bottom:10px"><h3>Кнопка гравця 1</h3><p class="muted">Стовпчики 22–24: d22 → пін 6 (жовтий), g24 → «−», 10 кОм «+» → i22.</p></div>
+      <div class="card" style="border-left:8px solid #1E88E5;margin-bottom:10px"><h3>Кнопка гравця 2</h3><p class="muted">Стовпчики 25–27: d25 → пін 7 (синій), g27 → «−», 10 кОм «+» → i25.</p></div>
+      <div class="card" style="border-left:8px solid #E5352B;margin-bottom:10px"><h3>Світлодіод «Тисни!» — нове</h3><p class="muted">Катод h28, анод h29. g28 → «−» (чорний).</p></div>
+      <div class="card" style="border-left:8px solid #F28C28"><h3>Резистор 220 Ом — нове</h3><p class="muted">Через жолобок f29–d29, c29 → пін 9 (помаранчевий).</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">Збираємо крок за кроком</h2>
+  <ol class="steps">
+    <li><b>Схема з теми 16:</b> дисплей, дві кнопки і їхні резистори 10 кОм залишаються як були.</li>
+    <li><b>Світлодіод</b> у h28–h29: коротка ніжка (катод) — у 28, довга — у 29.</li>
+    <li><b>Резистор 220 Ом</b> через жолобок: f29–d29.</li>
+    <li><b>Помаранчевий дріт:</b> c29 → пін 9.</li>
+    <li><b>Чорний дріт:</b> g28 → «−» верхньої рейки.</li>
+    <li>Розсади гравців так, щоб кожен легко дотягувався до своєї кнопки.</li>
+  </ol>
+</section>
+
+<section class="block" id="blocks">
+  <p class="eyebrow">Програмуємо в mBlock</p>
+  <h2>Що робить програма</h2>
+  <ol class="steps">
+    <li><b>Get ready:</b> рахунок на екрані, випадкова пауза.</li>
+    <li><b>Рано?</b> Натиснули в паузі — блок «фальстарт».</li>
+    <li><b>Сигнал:</b> світлодіод, таймер з нуля, чекаємо першого.</li>
+    <li><b>Результат:</b> очко, час, рекорд, 3 секунди — і новий раунд.</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 0</p>
+  <h2>Розширення, змінні і свої блоки</h2>
+  <ol class="steps">
+    <li>Обери пристрій <b>Arduino Uno</b>.</li>
+    <li>Додай розширення <b>lcd1602lib</b>, як у темі 11: <b>розширення</b> → пошук <b>LCD1602</b> → <b>+ Додати</b>.</li>
+    <li>Створи змінні: <b>рахунок1</b>, <b>рахунок2</b>, <b>рекорд</b>, <b>пауза</b>, <b>порушник</b>, <b>гравець</b>, <b>реакція</b>.</li>
+    <li>У «Моїх блоках» створи <b>показати рахунок</b>, <b>фальстарт</b> і <b>сигнал</b>.</li>
+    <li>Де шукати: «таймер» і «скинути таймер» — категорія «Датчик», «випадковий вибір» і «або» — «Оператори», «повторювати, доки» — «Управління».</li>
+  </ol>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 1 з 5</p>
+  <h2>Тест: кнопки на екрані і блимання</h2>
+  <div class="blocks"><img src="img/blocks-step1.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; завжди: встановити цифровий порт 9 виводу на HIGH; SET cursor position to row 1 and column 1; PRINT P1: ; PRINT читати цифровий порт 6; PRINT P2: ; PRINT читати цифровий порт 7; чекати 0.3 сек; встановити цифровий порт 9 виводу на LOW; чекати 0.3 сек" width="795" height="763"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>PRINT читати цифровий порт 6</h3><p class="muted">На екрані 1 — кнопка відпущена, 0 — натиснута.</p></div>
+    <div class="card"><h3>Порт 9: HIGH, потім LOW</h3><p class="muted">Світлодіод блимає раз на 0,6 секунди — перевіряємо, що він під’єднаний правильно.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>Світлодіод блимає. Без натискань — «P1: 1 P2: 1», тримаємо кнопку 1 — «P1: 0 P2: 1».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 2 з 5</p>
+  <h2>Блок «показати рахунок»</h2>
+  <div class="blocks"><img src="img/blocks-score.png" alt="Визначити показати рахунок: SET cursor position to row 2 and column 1; PRINT рахунок1 конвертувати у ціле число; PRINT двокрапка; PRINT рахунок2 конвертувати у ціле число; PRINT best; якщо рекорд менше 99999 тоді PRINT рекорд конвертувати у ціле число, PRINT ms, інакше PRINT риска" width="760" height="756"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>row 2, column 1</h3><p class="muted">Другий рядок, перша клітинка. У lcd1602lib рядки й стовпчики рахуються з 1.</p></div>
+    <div class="card"><h3>конвертувати у ціле число</h3><p class="muted">Змінні mBlock дробові. Без перетворення екран показав би «0.00:1.00».</p></div>
+    <div class="card"><h3>рекорд &lt; 99999</h3><p class="muted">Поки ніхто не вигравав, замість часу — риска «-».</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 3 з 5</p>
+  <h2>Блок «фальстарт»</h2>
+  <div class="blocks"><img src="img/blocks-early.png" alt="Визначити фальстарт: якщо порушник = 1 тоді змінити значення рахунок2 на 1 одиниць, інакше змінити значення рахунок1 на 1 одиниць; CLEAR screen; PRINT P; PRINT порушник конвертувати у ціле число; PRINT too early!; показати рахунок; чекати 3 сек" width="770" height="738"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>порушник = 1 → рахунок2 + 1</h3><p class="muted">Порушив перший — очко другому, і навпаки.</p></div>
+    <div class="card"><h3>P + порушник + too early!</h3><p class="muted">Три PRINT поспіль складають «P1 too early!».</p></div>
+    <div class="card"><h3>чекати 3 сек</h3><p class="muted">Час прочитати, хто порушив, і прибрати пальці з кнопок.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 4 з 5</p>
+  <h2>Блок «сигнал»: хто перший</h2>
+  <div class="split">
+    <div class="blocks"><img src="img/blocks-signal.png" alt="Визначити сигнал: встановити цифровий порт 9 виводу на HIGH; скинути таймер; задати гравець значення 0; повторювати, доки гравець більше 0: якщо читати цифровий порт 6 = 0 тоді задати гравець 1, інакше якщо читати цифровий порт 7 = 0 тоді задати гравець 2; задати реакція значення таймер помножити на 1000 конвертувати у ціле число; встановити цифровий порт 9 виводу на LOW; якщо гравець = 1 тоді змінити рахунок1 на 1, інакше змінити рахунок2 на 1; якщо реакція менше рекорд тоді задати рекорд значення реакція; CLEAR screen; PRINT P; PRINT гравець; PRINT wins!; PRINT реакція; PRINT ms; показати рахунок; чекати 3 сек" width="998" height="1803"></div>
+    <div>
+      <div class="card"><h3>скинути таймер</h3><p class="muted">У мить, коли спалахнув світлодіод, таймер починає з 0.</p></div>
+      <div class="card" style="margin-top:10px"><h3>повторювати, доки гравець &gt; 0</h3><p class="muted">Тисячі перевірок кнопок на секунду, поки хтось не натисне.</p></div>
+      <div class="card" style="margin-top:10px"><h3>якщо … інакше якщо</h3><p class="muted">Гравця 2 перевіряємо, лише якщо 1 не натиснув.</p></div>
+      <div class="card" style="margin-top:10px"><h3>реакція = таймер × 1000</h3><p class="muted">Секунди → цілі мілісекунди.</p></div>
+      <div class="card" style="margin-top:10px"><h3>реакція &lt; рекорд</h3><p class="muted">Швидше за рекорд — новий рекорд.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Програмуємо · крок 5 з 5</p>
+  <h2>Головна програма: пауза і перевірка фальстарту</h2>
+  <div class="blocks"><img src="img/blocks-main.png" alt="when Arduino Uno starts up; SET screen pins to RS 12 EN 11 D4 5 D5 4 D6 3 D7 2; задати рахунок1 0, рахунок2 0, рекорд 99999; завжди: CLEAR screen; PRINT Get ready...; показати рахунок; задати пауза значення випадковий вибір від 2000 до 5000; задати порушник 0; скинути таймер; повторювати, доки таймер помножити на 1000 більше пауза або порушник більше 0: якщо читати цифровий порт 6 = 0 тоді задати порушник 1, інакше якщо читати цифровий порт 7 = 0 тоді задати порушник 2; якщо порушник більше 0 тоді фальстарт, інакше сигнал" width="1027" height="1511"></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>Один оберт «завжди» — один раунд</h3><p class="muted">Get ready, пауза, а потім «фальстарт» або «сигнал». Після них цикл починає новий раунд.</p></div>
+    <div class="card"><h3>Два «повторювати, доки» поспіль</h3><p class="muted">Перший (тут) чекає час, другий (у «сигналі») — гравця.</p></div>
+    <div class="card note"><h3>Перевірено в Tinkercad</h3><p>«Get ready... / 0:0 best -». Перемога гравця 2 — «0:1 best 10ms», потім гравця 1 за 1461 мс — «1:1», рекорд 10 мс лишився. Фальстарти: «P1 too early!» — «1:3», «P2 too early!» — «2:3».</p></div>
+  </div>
+  <p class="small muted" style="margin-top:8px">10 мс — бо в симуляції кнопку натискав скрипт одразу після спалаху. Людина мишкою в Tinkercad дасть кілька сотень мілісекунд.</p>
+</section>
+
+<section class="block" id="code">
+  <p class="eyebrow">Код Arduino</p>
+  <h2>Гра на реакцію кодом</h2>
+  <p>Ось програма з презентації мовою Arduino (C++). Її можна вставити в Arduino IDE або в Tinkercad Circuits і запустити без змін. Кнопкам тут не потрібні резистори 10 кОм — їх замінює <code>INPUT_PULLUP</code>.</p>
+  <div class="codebox">
+    <div class="bar"><span class="fname">reaction.ino</span><button class="copy" type="button">Копіювати код</button></div>
+<pre><code><span class="m">// Гра на реакцію · Тема 19</span>
+#include &lt;LiquidCrystal.h&gt;
+
+<span class="k">const int</span> BUTTON_1 = <span class="n">6</span>; <span class="m">// гравець 1</span>
+<span class="k">const int</span> BUTTON_2 = <span class="n">7</span>; <span class="m">// гравець 2</span>
+<span class="k">const int</span> LED_PIN = <span class="n">9</span>; <span class="m">// сигнал «Тисни!»</span>
+
+<span class="k">int</span> score1 = <span class="n">0</span>;
+<span class="k">int</span> score2 = <span class="n">0</span>;
+<span class="k">unsigned long</span> best = <span class="n">99999</span>;
+
+LiquidCrystal <span class="f">lcd</span>(<span class="n">12</span>, <span class="n">11</span>, <span class="n">5</span>, <span class="n">4</span>, <span class="n">3</span>, <span class="n">2</span>);
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(BUTTON_1, <span class="n">INPUT_PULLUP</span>);
+  <span class="f">pinMode</span>(BUTTON_2, <span class="n">INPUT_PULLUP</span>);
+  <span class="f">pinMode</span>(LED_PIN, <span class="n">OUTPUT</span>);
+  lcd.<span class="f">begin</span>(<span class="n">16</span>, <span class="n">2</span>);
+  <span class="f">randomSeed</span>(<span class="f">analogRead</span>(A0));
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"Get ready..."</span>);
+  <span class="f">showScore</span>();
+  <span class="k">unsigned long</span> waitTime = <span class="f">random</span>(<span class="n">2000</span>, <span class="n">5000</span>);
+  <span class="k">unsigned long</span> start = <span class="f">millis</span>();
+  <span class="k">while</span> (<span class="f">millis</span>() - start &lt; waitTime) {
+    <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_1) == <span class="n">LOW</span>) {
+      <span class="f">falseStart</span>(<span class="n">1</span>);
+      return;
+    }
+    <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_2) == <span class="n">LOW</span>) {
+      <span class="f">falseStart</span>(<span class="n">2</span>);
+      return;
+    }
+  }
+
+  <span class="f">digitalWrite</span>(LED_PIN, <span class="n">HIGH</span>);
+  <span class="k">unsigned long</span> goTime = <span class="f">millis</span>();
+  <span class="k">int</span> winner = <span class="n">0</span>;
+  <span class="k">while</span> (winner == <span class="n">0</span>) {
+    <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_1) == <span class="n">LOW</span>) {
+      winner = <span class="n">1</span>;
+    } <span class="k">else</span> <span class="k">if</span> (<span class="f">digitalRead</span>(BUTTON_2) == <span class="n">LOW</span>) {
+      winner = <span class="n">2</span>;
+    }
+  }
+  <span class="k">unsigned long</span> reaction = <span class="f">millis</span>() - goTime;
+  <span class="f">digitalWrite</span>(LED_PIN, <span class="n">LOW</span>);
+
+  <span class="k">if</span> (winner == <span class="n">1</span>) {
+    score1++;
+  } <span class="k">else</span> {
+    score2++;
+  }
+  <span class="k">if</span> (reaction &lt; best) {
+    best = reaction;
+  }
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"P"</span>);
+  lcd.<span class="f">print</span>(winner);
+  lcd.<span class="f">print</span>(<span class="n">" wins! "</span>);
+  lcd.<span class="f">print</span>(reaction);
+  lcd.<span class="f">print</span>(<span class="n">"ms"</span>);
+  <span class="f">showScore</span>();
+  <span class="f">delay</span>(<span class="n">3000</span>);
+}
+
+<span class="k">void</span> <span class="f">falseStart</span>(<span class="k">int</span> player) {
+  <span class="k">if</span> (player == <span class="n">1</span>) {
+    score2++;
+  } <span class="k">else</span> {
+    score1++;
+  }
+  lcd.<span class="f">clear</span>();
+  lcd.<span class="f">print</span>(<span class="n">"P"</span>);
+  lcd.<span class="f">print</span>(player);
+  lcd.<span class="f">print</span>(<span class="n">" too early!"</span>);
+  <span class="f">showScore</span>();
+  <span class="f">delay</span>(<span class="n">3000</span>);
+}
+
+<span class="k">void</span> <span class="f">showScore</span>() {
+  lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
+  lcd.<span class="f">print</span>(score1);
+  lcd.<span class="f">print</span>(<span class="n">":"</span>);
+  lcd.<span class="f">print</span>(score2);
+  lcd.<span class="f">print</span>(<span class="n">" best "</span>);
+  <span class="k">if</span> (best &lt; <span class="n">99999</span>) {
+    lcd.<span class="f">print</span>(best);
+    lcd.<span class="f">print</span>(<span class="n">"ms"</span>);
+  } <span class="k">else</span> {
+    lcd.<span class="f">print</span>(<span class="n">"-"</span>);
+  }
+}</code></pre>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><h3>random(2000, 5000)</h3><p class="muted">Той самий «випадковий вибір»: від 2000 до 4999. <code>randomSeed(analogRead(A0))</code> робить паузи щоразу іншими.</p></div>
+    <div class="card"><h3>millis() - goTime</h3><p class="muted">Те саме, що «скинути таймер» і «таймер × 1000», тільки одразу в мілісекундах.</p></div>
+    <div class="card"><h3>return;</h3><p class="muted">Фальстарт: одразу завершує оберт <code>loop()</code>, сигнал не спалахне.</p></div>
+    <div class="card"><h3>unsigned long best = 99999</h3><p class="muted"><code>int</code> вміщує лише до 32767, тому для часу — <code>unsigned long</code>.</p></div>
+    <div class="card"><h3>falseStart(int player)</h3><p class="muted">Функція з параметром: виклик кладе в «коробку» player 1 або 2.</p></div>
+    <div class="card"><h3>score1++</h3><p class="muted">++ додає 1 — як «змінити значення на 1».</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Код з презентації перевірено в симуляції Tinkercad: «P2 wins! 213ms / 0:1 best 213ms», а після фальстарту — «P1 too early! / 1:4 best 213ms».</p>
+</section>
+
+<section class="block" id="run">
+  <p class="eyebrow">Запуск</p>
+  <h2>Граємо!</h2>
+  <div class="grid2">
+    <div>
+      <h3>У Tinkercad</h3>
+      <ol class="steps">
+        <li>Start Simulation — «Get ready...» і «0:0 best -».</li>
+        <li>Дочекайся червоного світлодіода і натисни кнопку мишкою.</li>
+        <li>Натисни під час «Get ready...» — побачиш «too early!».</li>
+        <li>Час у симуляції більший за справжній: миша і Tinkercad повільніші за палець.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="card"><h3>Турнір у класі</h3><p class="muted">Грайте до 5 очок, переможець грає з наступним. Рекорд класу записуйте на дошці.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Чесна гра</h3><p class="muted">Руки на столі, пальці над кнопками, але не на них.</p></div>
+      <div class="card note" style="margin-top:10px"><p>Новий матч — кнопка RESET на платі обнуляє рахунок і рекорд.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Запуск</p>
+  <h2>Якщо щось не так</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Що бачимо</th><th>Можлива причина</th><th>Що зробити</th></tr>
+    <tr><td>Одразу «too early!» раз за разом</td><td>Кнопку тримають, вона замкнена або немає резистора 10 кОм</td><td>Відпусти кнопку; перевір, що вона стоїть через жолобок і має резистор «+» → i22 / i25</td></tr>
+    <tr><td>Світлодіод не спалахує</td><td>Перевернутий або не на піні 9</td><td>Довга ніжка — у h29 до резистора, c29 → пін 9</td></tr>
+    <tr><td>Завжди виграє гравець 1</td><td>Обидва тиснуть одночасно — гравця 1 перевіряємо першим</td><td>Це рідкість: різниця має бути менша за мілісекунду</td></tr>
+    <tr><td>Після RESET паузи ті самі</td><td>У mBlock немає блока «нове зерно» випадковості</td><td>Так і має бути. У коді Arduino це виправляє <code>randomSeed(analogRead(A0))</code></td></tr>
+    <tr><td>На екрані «0.00:1.00»</td><td>Змінні виведені без перетворення</td><td>Вклади кожну змінну в «конвертувати у ціле число»</td></tr>
+    <tr><td>Порожній екран</td><td>Контраст дисплея</td><td>Покрути потенціометр контрасту, як у темі 11</td></tr>
+  </table></div>
+</section>
+
+<section class="block" id="practice">
+  <p class="eyebrow">Практика</p>
+  <h2>Завдання: прокачай гру</h2>
+  <div class="grid3">
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Довша інтрига</h3><p class="muted">Пауза від 1 до 8 секунд: зміни числа у «випадковий вибір».</p></div>
+    <div class="card"><span class="badge">Легко</span><h3 style="margin-top:8px">Звук старту</h3><p class="muted">П’єзо на пін 10: «грати ноту» разом зі світлодіодом у блоці «сигнал».</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Гра до 5</h3><p class="muted">Хто першим набрав 5 очок — «P1 champion!», рахунок обнуляється.</p></div>
+    <div class="card"><span class="badge">Середньо</span><h3 style="margin-top:8px">Рекорд кожного</h3><p class="muted">Змінні рекорд1 і рекорд2 — окремий найкращий час для кожного гравця.</p></div>
+    <div class="card dark"><span class="badge">Складно</span><h3 style="margin-top:8px;color:#F2F4EE">Хибний сигнал</h3><p>Іноді замість червоного блимає жовтий світлодіод — на нього тиснути не можна.</p></div>
+    <div class="card note"><h3>Підказка</h3><p>Для хибного сигналу: «якщо випадковий вибір від 1 до 4 = 1» — це «пастка», один раз із чотирьох.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <p class="eyebrow">Підсумок</p>
+  <h2>Що ми сьогодні вивчили</h2>
+  <div class="grid3">
+    <div class="card"><h3>випадковий вибір</h3><p class="muted">пауза-сюрприз 2–5 с</p></div>
+    <div class="card"><h3>таймер × 1000</h3><p class="muted">час реакції в мілісекундах</p></div>
+    <div class="card"><h3>повторювати, доки … або …</h3><p class="muted">дострокове закінчення паузи</p></div>
+    <div class="card"><h3>рекорд = 99999</h3><p class="muted">пошук найменшого</p></div>
+    <div class="card"><h3>Три свої блоки</h3><p class="muted">рахунок, фальстарт, сигнал</p></div>
+    <div class="card"><h3>Перша гра</h3><p class="muted">двоє гравців, рахунок, правила</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px">
+    <p class="eyebrow" style="color:var(--orange)">Наступна тема</p>
+    <h3 style="color:#F2F4EE">Тема 20 · Фінальний проєкт: розумний дім</h3>
+    <p>Збираємо все разом: датчики світла й температури, дисплей, кнопка і серво — макет розумного будинку. Згадай свої улюблені проєкти курсу!</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="../topic-18/">← Тема 18</a>
+  <a href="../">Зміст курсу</a>
+</nav>
+
+</main>
+
+<footer>
+  <div class="wrap">Курс «Arduino Uno + mBlock» · Тема 19. Блоки зняті з ide.mblock.cc (пристрій Arduino Uno, розширення lcd1602lib), схема — Tinkercad Circuits.</div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
